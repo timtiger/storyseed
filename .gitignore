@@ -1,0 +1,8 @@
+target/
+zzbuild/
+
+ref_*.png
+scene_*.png
+aa_*.png
+
+*.tmp
