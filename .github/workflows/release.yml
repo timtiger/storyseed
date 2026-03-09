@@ -46,12 +46,16 @@ jobs:
       - name: Install Python build tools
         run: pip install build wheel
 
+      - name: Verify Rust binary exists
+        run: ls -la target/${{ matrix.rust-target }}/release/${{ matrix.binary }}
+        shell: bash
+
       - name: Build wheel
         working-directory: packages/omnidraw-python
         env:
           OMNIDRAW_PACKAGE_BINARY: ${{ github.workspace }}/target/${{ matrix.rust-target }}/release/${{ matrix.binary }}
           OMNIDRAW_PLAT_NAME: ${{ matrix.plat-name }}
-        run: python -m build --wheel
+        run: python -m build --wheel --no-isolation
 
       - name: Upload wheel artifact
         uses: actions/upload-artifact@v4
