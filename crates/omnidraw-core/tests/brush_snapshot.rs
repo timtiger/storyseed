@@ -21,7 +21,9 @@ use std::path::PathBuf;
 // ---------------------------------------------------------------------------
 
 fn snapshot_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("snapshots")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join("snapshots")
 }
 
 /// Standard S-curve path used for all stroke demos.
@@ -78,7 +80,8 @@ fn save_and_verify(canvas: &Canvas, name: &str) {
         let expected = std::fs::read_to_string(&hash_path).unwrap();
         let expected = expected.trim();
         assert_eq!(
-            hash, expected,
+            hash,
+            expected,
             "Snapshot mismatch for `{name}`.\n\
              Expected: {expected}\n\
              Got:      {hash}\n\
@@ -95,8 +98,10 @@ fn save_and_verify(canvas: &Canvas, name: &str) {
 fn also_copy_to_root(name: &str) {
     let src = snapshot_dir().join(format!("{name}.png"));
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent().unwrap()
-        .parent().unwrap()
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
         .join(format!("{name}.png"));
     if src.exists() {
         let _ = std::fs::copy(&src, &root);
@@ -163,7 +168,12 @@ fn ref_opacity_hardness() {
 /// 2. BrushType × Angle — 4 types × 6 angles
 #[test]
 fn ref_brushtype_angle() {
-    let types = [BrushType::Round, BrushType::Flat, BrushType::Fan, BrushType::Texture];
+    let types = [
+        BrushType::Round,
+        BrushType::Flat,
+        BrushType::Fan,
+        BrushType::Texture,
+    ];
     let angles = [0.0, 30.0, 60.0, 90.0, 120.0, 150.0];
     let mut c = grid_canvas(6, 4, "#f5f0eb");
 
@@ -309,7 +319,10 @@ fn ref_diffuse() {
             // We create a temp layer, draw a dot, diffuse, then select back.
             let layer_name = format!("d_{row}_{col}");
             c.apply_commands(&[
-                DrawCommand::LayerCreate { name: layer_name.clone(), opacity: 1.0 },
+                DrawCommand::LayerCreate {
+                    name: layer_name.clone(),
+                    opacity: 1.0,
+                },
                 DrawCommand::Stroke {
                     points: vec![Point::new(
                         PAD + col as f32 * CELL + CELL / 2.0,
@@ -325,7 +338,8 @@ fn ref_diffuse() {
             ])
             .unwrap();
             if steps > 0 {
-                c.apply_commands(&[DrawCommand::Diffuse { steps, strength }]).unwrap();
+                c.apply_commands(&[DrawCommand::Diffuse { steps, strength }])
+                    .unwrap();
             }
         }
     }
@@ -379,10 +393,10 @@ fn ref_gradient_stroke() {
     let mut c = grid_canvas(4, 4, "#f5f0eb");
 
     let configs: [(Option<&str>, Option<f32>); 4] = [
-        (None, None),                             // plain
-        (Some("#e05555"), None),                   // color gradient only
-        (None, Some(2.0)),                         // size taper only
-        (Some("#3366cc"), Some(2.0)),              // both
+        (None, None),                 // plain
+        (Some("#e05555"), None),      // color gradient only
+        (None, Some(2.0)),            // size taper only
+        (Some("#3366cc"), Some(2.0)), // both
     ];
     let sizes = [10.0, 18.0, 28.0, 40.0];
 
@@ -499,14 +513,29 @@ fn ref_scatter() {
 fn draw_l_marker(c: &mut Canvas, cx: f32, cy: f32, color: &str) {
     c.apply_commands(&[
         DrawCommand::Rect {
-            x: cx - 20.0, y: cy - 20.0, width: 10.0, height: 40.0,
-            radius: 0.0, fill: Some(color.into()), stroke: None, stroke_width: 0.0, opacity: 1.0,
+            x: cx - 20.0,
+            y: cy - 20.0,
+            width: 10.0,
+            height: 40.0,
+            radius: 0.0,
+            fill: Some(color.into()),
+            stroke: None,
+            stroke_width: 0.0,
+            opacity: 1.0,
         },
         DrawCommand::Rect {
-            x: cx - 20.0, y: cy + 10.0, width: 30.0, height: 10.0,
-            radius: 0.0, fill: Some(color.into()), stroke: None, stroke_width: 0.0, opacity: 1.0,
+            x: cx - 20.0,
+            y: cy + 10.0,
+            width: 30.0,
+            height: 10.0,
+            radius: 0.0,
+            fill: Some(color.into()),
+            stroke: None,
+            stroke_width: 0.0,
+            opacity: 1.0,
         },
-    ]).unwrap();
+    ])
+    .unwrap();
 }
 
 /// 13. Translate — shift by varying dx/dy
@@ -518,11 +547,14 @@ fn ref_translate() {
     for (col, &(dx, dy)) in offsets.iter().enumerate() {
         let layer_name = format!("tr_{col}");
         let (cx, cy) = cell_center(col, 0);
-        c.apply_commands(&[
-            DrawCommand::LayerCreate { name: layer_name.clone(), opacity: 1.0 },
-        ]).unwrap();
+        c.apply_commands(&[DrawCommand::LayerCreate {
+            name: layer_name.clone(),
+            opacity: 1.0,
+        }])
+        .unwrap();
         draw_l_marker(&mut c, cx, cy, "#2a4a6a");
-        c.apply_commands(&[DrawCommand::Translate { dx, dy }]).unwrap();
+        c.apply_commands(&[DrawCommand::Translate { dx, dy }])
+            .unwrap();
     }
 
     save_and_verify(&c, "ref_translate");
@@ -538,13 +570,18 @@ fn ref_rotate() {
     for (col, &angle) in angles.iter().enumerate() {
         let layer_name = format!("rot_{col}");
         let (cx, cy) = cell_center(col, 0);
-        c.apply_commands(&[
-            DrawCommand::LayerCreate { name: layer_name.clone(), opacity: 1.0 },
-        ]).unwrap();
+        c.apply_commands(&[DrawCommand::LayerCreate {
+            name: layer_name.clone(),
+            opacity: 1.0,
+        }])
+        .unwrap();
         draw_l_marker(&mut c, cx, cy, "#6a2a2a");
         c.apply_commands(&[DrawCommand::Rotate {
-            cx: Some(cx), cy: Some(cy), angle,
-        }]).unwrap();
+            cx: Some(cx),
+            cy: Some(cy),
+            angle,
+        }])
+        .unwrap();
     }
 
     save_and_verify(&c, "ref_rotate");
@@ -555,21 +592,31 @@ fn ref_rotate() {
 #[test]
 fn ref_scale() {
     let scales: [(f32, Option<f32>); 6] = [
-        (0.5, None), (0.75, None), (1.0, None),
-        (1.5, None), (2.0, None), (1.5, Some(0.5)),
+        (0.5, None),
+        (0.75, None),
+        (1.0, None),
+        (1.5, None),
+        (2.0, None),
+        (1.5, Some(0.5)),
     ];
     let mut c = grid_canvas(6, 1, "#f5f0eb");
 
     for (col, &(sx, sy)) in scales.iter().enumerate() {
         let layer_name = format!("sc_{col}");
         let (cx, cy) = cell_center(col, 0);
-        c.apply_commands(&[
-            DrawCommand::LayerCreate { name: layer_name.clone(), opacity: 1.0 },
-        ]).unwrap();
+        c.apply_commands(&[DrawCommand::LayerCreate {
+            name: layer_name.clone(),
+            opacity: 1.0,
+        }])
+        .unwrap();
         draw_l_marker(&mut c, cx, cy, "#2a6a2a");
         c.apply_commands(&[DrawCommand::Scale {
-            cx: Some(cx), cy: Some(cy), sx, sy,
-        }]).unwrap();
+            cx: Some(cx),
+            cy: Some(cy),
+            sx,
+            sy,
+        }])
+        .unwrap();
     }
 
     save_and_verify(&c, "ref_scale");
@@ -579,22 +626,35 @@ fn ref_scale() {
 /// 16. Flip — original, horizontal, vertical, both
 #[test]
 fn ref_flip() {
-    let flips: [Option<&str>; 4] = [None, Some("horizontal"), Some("vertical"), Some("horizontal")];
+    let flips: [Option<&str>; 4] = [
+        None,
+        Some("horizontal"),
+        Some("vertical"),
+        Some("horizontal"),
+    ];
     let mut c = grid_canvas(4, 1, "#f5f0eb");
 
     for (col, flip) in flips.iter().enumerate() {
         let layer_name = format!("fl_{col}");
         let (cx, cy) = cell_center(col, 0);
-        c.apply_commands(&[
-            DrawCommand::LayerCreate { name: layer_name.clone(), opacity: 1.0 },
-        ]).unwrap();
+        c.apply_commands(&[DrawCommand::LayerCreate {
+            name: layer_name.clone(),
+            opacity: 1.0,
+        }])
+        .unwrap();
         draw_l_marker(&mut c, cx, cy, "#4a2a6a");
         if let Some(dir) = flip {
-            c.apply_commands(&[DrawCommand::Flip { direction: dir.to_string() }]).unwrap();
+            c.apply_commands(&[DrawCommand::Flip {
+                direction: dir.to_string(),
+            }])
+            .unwrap();
         }
         // For col 3: apply both flips (h then v)
         if col == 3 {
-            c.apply_commands(&[DrawCommand::Flip { direction: "vertical".to_string() }]).unwrap();
+            c.apply_commands(&[DrawCommand::Flip {
+                direction: "vertical".to_string(),
+            }])
+            .unwrap();
         }
     }
 
@@ -638,7 +698,7 @@ fn make_star_tip(size: u32) -> String {
 
     let mut png_bytes = Vec::new();
     {
-        use image::{ImageEncoder, ColorType};
+        use image::{ColorType, ImageEncoder};
         image::codecs::png::PngEncoder::new(&mut png_bytes)
             .write_image(&pixels, size, size, ColorType::Rgba8.into())
             .unwrap();

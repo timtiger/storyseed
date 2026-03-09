@@ -208,7 +208,10 @@ fn ref_image_mask_clip_path_and_inspect() {
     let mut canvas = Canvas::new(360, 240, 72, Some("#f8fafc")).unwrap();
     canvas
         .apply_commands(&[
-            DrawCommand::LayerCreate { name: "art".into(), opacity: 1.0 },
+            DrawCommand::LayerCreate {
+                name: "art".into(),
+                opacity: 1.0,
+            },
             DrawCommand::Image {
                 x: 36.0,
                 y: 40.0,
@@ -240,7 +243,12 @@ fn ref_image_mask_clip_path_and_inspect() {
             DrawCommand::PathStroke {
                 segments: vec![
                     PathSegment::MoveTo { x: 36.0, y: 200.0 },
-                    PathSegment::QuadTo { cx: 110.0, cy: 160.0, x: 180.0, y: 200.0 },
+                    PathSegment::QuadTo {
+                        cx: 110.0,
+                        cy: 160.0,
+                        x: 180.0,
+                        y: 200.0,
+                    },
                 ],
                 brush: {
                     let mut b = demo_brush("#d9485f");
@@ -263,7 +271,10 @@ fn ref_image_mask_clip_path_and_inspect() {
                 data: embedded.clone(),
                 invert: false,
             },
-            DrawCommand::LayerCreate { name: "mask_src".into(), opacity: 1.0 },
+            DrawCommand::LayerCreate {
+                name: "mask_src".into(),
+                opacity: 1.0,
+            },
             DrawCommand::Ellipse {
                 cx: 250.0,
                 cy: 110.0,
@@ -274,8 +285,13 @@ fn ref_image_mask_clip_path_and_inspect() {
                 stroke_width: 0.0,
                 opacity: 1.0,
             },
-            DrawCommand::LayerSelect { layer: "art".into() },
-            DrawCommand::MaskLayer { layer: "mask_src".into(), invert: false },
+            DrawCommand::LayerSelect {
+                layer: "art".into(),
+            },
+            DrawCommand::MaskLayer {
+                layer: "mask_src".into(),
+                invert: false,
+            },
         ])
         .unwrap();
 
@@ -290,7 +306,10 @@ fn ref_image_mask_clip_path_and_inspect() {
     canvas.save_project(path.to_str().unwrap()).unwrap();
     let loaded = Canvas::load_project(path.to_str().unwrap()).unwrap();
     let after = loaded.render();
-    assert_eq!(before, after, "v0.10 replay should preserve image/path/mask/clip scene");
+    assert_eq!(
+        before, after,
+        "v0.10 replay should preserve image/path/mask/clip scene"
+    );
     let _ = std::fs::remove_file(path);
     save_and_verify(&loaded, "ref_image_mask_clip_path_and_inspect");
 }

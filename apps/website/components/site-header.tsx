@@ -1,0 +1,36 @@
+import Link from "next/link";
+
+import { cn } from "@/lib/utils";
+
+const navItems = [
+  { href: "/", label: "Home" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/docs/install", label: "Install" },
+  { href: "/examples", label: "Examples" },
+  { href: "/faq", label: "FAQ" },
+];
+
+export function SiteHeader() {
+  return (
+    <header className="border-b border-zinc-200 bg-white/90 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-10">
+        <Link href="/" className="text-lg font-semibold tracking-tight text-zinc-950">
+          OmniDraw
+        </Link>
+        <nav className="hidden items-center gap-6 md:flex">
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950",
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </header>
+  );
+}

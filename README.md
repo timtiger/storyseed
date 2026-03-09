@@ -1,67 +1,128 @@
 # OmniDraw
 
-AI drawing engine — a headless tool that gives AI a paintbrush to create any type of artwork: sketches, oil paintings, ink wash, and anything a human artist could draw on paper.
+AI-only drawing engine for MCP workflows. OmniDraw gives an LLM a deterministic canvas, scene model, and export pipeline so it can generate static visual output without a GUI.
+
+Current focus: `0.1.0` static production foundation.
 
 ## Architecture
 
-```
-AI (Claude/GPT/etc.)
-  ↓ MCP protocol (stdio)
-omnidraw-mcp (MCP server binary)
+```text
+AI (Cursor / Claude / GPT / agent)
+  ↓ MCP stdio
+omnidraw-mcp
   ↓
-omnidraw-core (pure Rust library)
+omnidraw-core
   ↓
-pixel rendering → PNG/JPEG/WebP export
+scene/document replay → layer compositing → PNG/JPEG/WebP export
 ```
 
-- `omnidraw-core`: document/layer model, brush engine, pixel rendering, image export
-- `omnidraw-mcp`: MCP server exposing 8 tools via stdio
+- `omnidraw-core`: scene/document model, layer system, brush engine, vector/path rendering, image import, mask/clip, text rendering, pixel export
+- `omnidraw-mcp`: MCP server binary exposing project/composition/asset tools via stdio
+- Repository is MCP-only; legacy HTTP server flow has been removed
 
-## MCP Tools
+## Repository Layout
 
-| Tool | Description |
-|------|-------------|
-| `create_canvas` | Create a new drawing canvas |
-| `draw` | Execute drawing commands (stroke, fill, erase, layers) |
-| `get_canvas` | Get current canvas state and image |
-| `undo` | Undo last operation(s) |
-| `redo` | Redo undone operation(s) |
-| `export` | Export canvas as PNG/JPEG/WebP |
-| `list_canvases` | List all open canvases |
-| `close_canvas` | Close a canvas and free memory |
+OmniDraw is evolving toward a single monorepo with separate layers for engine/runtime, install adapters, and future apps.
 
-## Draw Commands
+Current source layout:
 
-| Command | Purpose |
-|---------|---------|
-| `layer_create` | Create a new layer |
-| `layer_select` | Switch active layer |
-| `layer_set_opacity` | Set layer opacity |
-| `layer_set_visible` | Show/hide layer |
-| `stroke` | Draw a brush stroke |
-| `fill` | Fill active layer with color |
-| `erase` | Erase along a path |
-| `scatter` | Scatter dabs in a region |
-| `fill_path` | Fill an arbitrary polygon |
-| `bezier` | Draw a bezier-guided stroke |
-| `smudge` | Smudge existing paint |
-| `text` | Render text |
-| `text_box` | Wrapped/aligned text layout |
-| `rect` | Rounded rectangle |
-| `ellipse` | Ellipse or circle |
-| `line` | Straight line |
-| `arrow` | Arrow line |
-| `polygon` | Regular polygon |
-| `gradient` | Linear or radial gradient |
-| `shadow` | Drop shadow |
-| `blur` | Blur active layer |
-| `translate` | Move active layer |
-| `rotate` | Rotate active layer |
-| `scale` | Scale active layer |
-| `flip` | Flip active layer |
-| `clear_layer` | Clear active layer |
+- `crates/omnidraw-core`: Rust drawing engine
+- `crates/omnidraw-mcp`: Rust MCP runtime
+- `packages/omnidraw-python`: Python launcher package for local installable MCP packaging
+- `apps/website`: placeholder for the future website app
+- `docs/`: release, install, and repository design docs
 
-## Brush Parameters
+Planned long-term layout:
+
+- `crates/`: Rust source of truth
+- `packages/`: distribution adapters such as the Python launcher package
+- `apps/website`: future web app for landing page, pricing, install docs, and payment entry
+
+See `docs/monorepo-layout.md` for the repository boundary rules.
+
+## What Is Shipped
+
+### MCP tools
+
+OmniDraw currently exposes 19 MCP tools:
+
+- `create_project`
+- `open_project`
+- `get_project_info`
+- `save_project`
+- `create_composition`
+- `list_compositions`
+- `get_composition_info`
+- `rename_composition`
+- `delete_composition`
+- `import_asset`
+- `list_assets`
+- `get_asset_info`
+- `draw`
+- `get_canvas`
+- `inspect_canvas`
+- `undo`
+- `redo`
+- `export`
+- `export_composition`
+
+### Authoring coverage
+
+- Layers: create/select/set opacity/set visibility/clear
+- Freeform paint: `stroke`, `fill`, `erase`, `scatter`, `fill_path`, `bezier`, `smudge`
+- Paths and shapes: `path_stroke`, `path_shape`, `rect`, `ellipse`, `line`, `arrow`, `polygon`
+- Text: `text`, `text_box`
+- Image: `image`
+- Effects: `diffuse`, `set_paper_grain`, `gradient`, `shadow`, `blur`
+- Compositing: `clip_rect`, `clip_ellipse`, `clip_path`, `mask_image`, `mask_layer`
+- Transform: `translate`, `rotate`, `scale`, `flip`
+
+## Project Model
+
+OmniDraw is now project-aware. One project can contain multiple editable compositions.
+
+```text
+<parent-dir>/
+  <project-name>/
+    project.omnidraw
+    assets/
+    exports/
+```
+
+- `project.omnidraw`: the saved source of truth for the whole project
+- `assets/`: imported external assets copied into the project
+- `exports/`: rendered PNG/JPEG/WebP outputs
+- `composition_id`: stable ID for one screen/artboard/keyframe-sized drawing surface
+- `asset_id`: stable ID returned by `import_asset`
+
+Recommended workflow:
+
+1. `create_project` or `open_project`
+2. `create_composition`
+3. `import_asset` if you want reusable images
+4. `draw`
+5. `save_project`
+6. `export_composition`
+
+## Static Foundation Status
+
+The current `v0.10` / `0.1.0` static baseline has been validated for:
+
+- Scene-state unification across preview, undo/redo, save/load, and supersampling export
+- Project-aware save/load with multiple compositions in a single `project.omnidraw`
+- Imported asset management via `asset_id` and project-local `assets/`
+- Embedded raster image import
+- Destructive clip and mask operations
+- Rich path abstraction (`move_to`, `line_to`, `quad_to`, `cubic_to`, `close`)
+- Chinese text rendering via embedded `Noto Sans SC`
+- AI-facing structural inspection via `inspect_canvas`
+- Deterministic save/load replay for validated scenarios
+
+Real online PNG import has also been verified against public GitHub-hosted PNG assets.
+
+## Brush System
+
+Brush fields:
 
 ```json
 {
@@ -76,69 +137,216 @@ pixel rendering → PNG/JPEG/WebP export
 }
 ```
 
-- `type`: round, flat, fan, texture
-- `size`: brush diameter in pixels (1-500)
-- `hardness`: edge hardness, 0.0 (soft) to 1.0 (hard)
-- `opacity`: overall stroke opacity (0.0-1.0)
-- `color`: hex color (#RGB or #RRGGBB)
-- `spacing`: stamp spacing relative to brush size (0.01-2.0)
-- `flow`: ink flow per stamp (0.0-1.0)
-- `blend_mode`: normal, multiply, screen, overlay, soft_light, color_dodge, color_burn
-- `tip_image`: base64 PNG custom tip
-- `angle_follow_stroke`: angle follows path direction
-- `position_jitter`: perpendicular stamp jitter
-- `wetness`: blend toward existing paint
+- Types: `round`, `flat`, `fan`, `texture`
+- Textures: `none`, `pencil`, `charcoal`, `chalk`, `spray`, `bristle`
+- Blend modes: `normal`, `multiply`, `screen`, `overlay`, `soft_light`, `color_dodge`, `color_burn`
+- Supported controls: `angle`, `size_jitter`, `opacity_jitter`, `color_end`, `size_end`, `wetness`, `tip_image`, `angle_follow_stroke`, `position_jitter`
 
-## Points Format
+Compact point formats:
 
-Compact arrays to save tokens:
-- `[x, y]` — default pressure 1.0
-- `[x, y, pressure]` — with pressure (0.0-1.0)
-- `[x, y, pressure, opacity]` — with per-point opacity override
+- `[x, y]`
+- `[x, y, pressure]`
+- `[x, y, pressure, opacity]`
 
-## Example Usage (MCP)
+## Text Support
+
+- Embedded Inter Regular/Bold
+- Embedded `Noto Sans SC` fallback for Simplified Chinese
+- Deterministic offline rendering with no system font dependency
+- `text_box` supports wrapping, alignment, and custom line height
+
+## Example MCP Usage
 
 ```json
-// 1. Create canvas
-{ "tool": "create_canvas", "arguments": { "width": 2048, "height": 2048, "background": "#FFFFFF" } }
+{
+  "tool": "create_project",
+  "arguments": {
+    "project_name": "landing-demo",
+    "parent_dir": "C:/Users/me/Documents/OmniDrawProjects"
+  }
+}
+```
 
-// 2. Draw
-{ "tool": "draw", "arguments": {
-    "canvas_id": "abc123",
+```json
+{
+  "tool": "create_composition",
+  "arguments": {
+    "name": "Hero Screen",
+    "width": 1600,
+    "height": 900,
+    "background": "#F6F4EF",
+    "kind": "ui_screen"
+  }
+}
+```
+
+```json
+{
+  "tool": "import_asset",
+  "arguments": {
+    "path": "C:/Users/me/Downloads/logo.png"
+  }
+}
+```
+
+```json
+{
+  "tool": "draw",
+  "arguments": {
+    "composition_id": "cmp_001",
     "commands": [
-      { "type": "layer_create", "name": "sketch" },
-      { "type": "stroke",
-        "points": [[100,100], [150,120,0.8], [200,180,0.6]],
-        "brush": { "size": 5, "hardness": 0.3, "opacity": 0.9, "color": "#333", "spacing": 0.15 }
+      { "type": "layer_create", "name": "art", "opacity": 1.0 },
+      {
+        "type": "image",
+        "asset_id": "ast_001",
+        "x": 120,
+        "y": 120,
+        "width": 220,
+        "height": 220,
+        "opacity": 1.0
+      },
+      {
+        "type": "text",
+        "x": 120,
+        "y": 420,
+        "text": "静态生产基础",
+        "font_size": 42,
+        "color": "#1F2937",
+        "font_weight": "bold",
+        "opacity": 1.0
       }
     ]
   }
 }
-
-// 3. Export
-{ "tool": "export", "arguments": { "canvas_id": "abc123", "format": "png" } }
 ```
 
-## Build (no admin required)
+```json
+{
+  "tool": "export_composition",
+  "arguments": {
+    "composition_id": "cmp_001",
+    "filename": "hero-screen.png"
+  }
+}
+```
+
+## Build
 
 Toolchain: `x86_64-pc-windows-gnullvm`
 
 ```powershell
-& "$env:USERPROFILE\.cargo\bin\cargo.exe" build -p omnidraw-mcp
+& "$env:USERPROFILE\.cargo\bin\cargo.exe" build -p omnidraw-mcp --release
 ```
 
-Binary output: `omnidraw/zzbuild/debug/omnidraw.exe`
+Binary output:
 
-## MCP Configuration
+- `omnidraw/zzbuild/release/omnidraw.exe`
 
-Add to your MCP client config (e.g. Cursor `mcp.json`):
+## Local Installable MCP
+
+OmniDraw now ships a minimal Python launcher package so the MCP server can be installed with `pip` instead of pointing Cursor directly at a repo-local Rust binary.
+
+Current status:
+
+- local packaging flow is implemented
+- current documented path is Windows-first
+- the Python package bundles an already-built `omnidraw` Rust binary
+- runtime override is supported with `OMNIDRAW_BIN`
+
+### 1. Build the Rust MCP binary
+
+Recommended local build path:
+
+```powershell
+$env:CARGO_TARGET_DIR="zzbuild-live"
+& "$env:USERPROFILE\.cargo\bin\cargo.exe" build -p omnidraw-mcp --release
+```
+
+Expected binary:
+
+- `omnidraw/zzbuild-live/release/omnidraw.exe`
+
+You can also override the packaged binary path during `pip install` with `OMNIDRAW_PACKAGE_BINARY`.
+
+### 2. Install the launcher package
+
+From the repository root:
+
+```powershell
+pip install ./packages/omnidraw-python
+```
+
+For the usual local dev loop, you can also run:
+
+```powershell
+.\scripts\reinstall-omnidraw-local.ps1
+```
+
+To build distributable Python package artifacts instead of reinstalling locally:
+
+```powershell
+.\scripts\build-omnidraw-python-dist.ps1
+```
+
+What happens during install:
+
+- `setup.py` looks for a built OmniDraw binary in `zzbuild-live/release/`, `zzbuild-live2/release/`, `zzbuild/release/`, or `target/release/`
+- the discovered binary is copied into the installed Python package
+- `pip` exposes a console command named `omnidraw`
+- the launcher package lives in `packages/omnidraw-python`
+
+### 3. Point your MCP client at the installed command
+
+Once installed, the MCP command becomes simply:
 
 ```json
 {
   "mcpServers": {
     "omnidraw": {
-      "command": "C:\\path\\to\\omnidraw.exe"
+      "command": "omnidraw",
+      "args": []
     }
   }
 }
 ```
+
+### Optional environment variables
+
+- `OMNIDRAW_BIN`: override the packaged runtime binary path
+- `OMNIDRAW_PACKAGE_BINARY`: override which binary gets bundled during `pip install`
+- `OMNIDRAW_LICENSE_KEY`: Pro license key
+- `OMNIDRAW_LICENSE_PROVIDER`: `creem`, `mcp_marketplace`, or `offline`
+- `OMNIDRAW_PRODUCT_SLUG`: product slug for hosted license providers
+- `OMNIDRAW_OFFLINE_KEY`: accepted key when `OMNIDRAW_LICENSE_PROVIDER=offline`
+
+### Launcher diagnostics
+
+After reinstalling, these commands help confirm which Rust binary the Python launcher is using:
+
+```powershell
+omnidraw --print-binary-path
+omnidraw --launcher-diagnostics
+```
+
+## Cursor MCP Configuration
+
+```json
+{
+  "mcpServers": {
+    "omnidraw": {
+      "command": "omnidraw",
+      "args": []
+    }
+  }
+}
+```
+
+## Release Notes
+
+For the `0.1.0` static release scope and acceptance criteria, see `docs/release-0.1.0-static.md`.
+
+For install/distribution notes, see `docs/installable-mcp-plan.md`.
+
+For long-term repository structure, see `docs/monorepo-layout.md`.
+
+For Python package release steps, see `docs/python-package-release.md`.

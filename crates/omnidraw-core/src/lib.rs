@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::io::Cursor;
 
+use base64::Engine as _;
 use image::{
     codecs::jpeg::JpegEncoder, codecs::png::PngEncoder, codecs::webp::WebPEncoder, ColorType,
     ImageEncoder,
 };
-use base64::Engine as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
@@ -196,7 +196,9 @@ fn decode_raster_image(base64_image: &str) -> Option<RasterImage> {
 
 fn decode_tip_image(base64_png: &str) -> Option<TipImage> {
     use image::GenericImageView;
-    let bytes = base64::engine::general_purpose::STANDARD.decode(base64_png).ok()?;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(base64_png)
+        .ok()?;
     let img = image::load_from_memory(&bytes).ok()?;
     let (w, h) = img.dimensions();
     let rgba = img.to_rgba8();
@@ -204,11 +206,16 @@ fn decode_tip_image(base64_png: &str) -> Option<TipImage> {
     for pixel in rgba.pixels() {
         // Use luminance of RGB as the tip alpha (white = opaque, black = transparent).
         // If the image has actual alpha, multiply it in.
-        let lum = (pixel[0] as f32 * 0.299 + pixel[1] as f32 * 0.587 + pixel[2] as f32 * 0.114) / 255.0;
+        let lum =
+            (pixel[0] as f32 * 0.299 + pixel[1] as f32 * 0.587 + pixel[2] as f32 * 0.114) / 255.0;
         let a = pixel[3] as f32 / 255.0;
         alpha.push(lum * a);
     }
-    Some(TipImage { width: w as usize, height: h as usize, alpha })
+    Some(TipImage {
+        width: w as usize,
+        height: h as usize,
+        alpha,
+    })
 }
 
 /// Sample the tip image at a position within the stamp radius.
@@ -339,10 +346,20 @@ pub struct Point {
 
 impl Point {
     pub fn new(x: f32, y: f32, pressure: f32) -> Self {
-        Self { x, y, pressure, opacity: None }
+        Self {
+            x,
+            y,
+            pressure,
+            opacity: None,
+        }
     }
     pub fn with_opacity(x: f32, y: f32, pressure: f32, opacity: f32) -> Self {
-        Self { x, y, pressure, opacity: Some(opacity) }
+        Self {
+            x,
+            y,
+            pressure,
+            opacity: Some(opacity),
+        }
     }
 }
 
@@ -365,9 +382,24 @@ impl<'de> Deserialize<'de> for Point {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let arr: Vec<f32> = Vec::deserialize(deserializer)?;
         match arr.len() {
-            2 => Ok(Point { x: arr[0], y: arr[1], pressure: 1.0, opacity: None }),
-            3 => Ok(Point { x: arr[0], y: arr[1], pressure: arr[2], opacity: None }),
-            4 => Ok(Point { x: arr[0], y: arr[1], pressure: arr[2], opacity: Some(arr[3]) }),
+            2 => Ok(Point {
+                x: arr[0],
+                y: arr[1],
+                pressure: 1.0,
+                opacity: None,
+            }),
+            3 => Ok(Point {
+                x: arr[0],
+                y: arr[1],
+                pressure: arr[2],
+                opacity: None,
+            }),
+            4 => Ok(Point {
+                x: arr[0],
+                y: arr[1],
+                pressure: arr[2],
+                opacity: Some(arr[3]),
+            }),
             _ => Err(serde::de::Error::custom(
                 "point must be [x,y] or [x,y,pressure] or [x,y,pressure,opacity]",
             )),
@@ -394,9 +426,20 @@ pub enum ExportFormat {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum PathSegment {
-    MoveTo { x: f32, y: f32 },
-    LineTo { x: f32, y: f32 },
-    QuadTo { cx: f32, cy: f32, x: f32, y: f32 },
+    MoveTo {
+        x: f32,
+        y: f32,
+    },
+    LineTo {
+        x: f32,
+        y: f32,
+    },
+    QuadTo {
+        cx: f32,
+        cy: f32,
+        x: f32,
+        y: f32,
+    },
     CubicTo {
         cx1: f32,
         cy1: f32,
@@ -724,7 +767,6 @@ pub enum DrawCommand {
     ClearLayer,
 
     // -- Transform commands ---------------------------------------------------
-
     /// Translate (move) the active layer by dx/dy pixels.
     Translate {
         dx: f32,
@@ -943,7 +985,12 @@ pub struct CanvasInfo {
 }
 
 impl Canvas {
-    pub fn new(width: u32, height: u32, dpi: u32, background: Option<&str>) -> anyhow::Result<Self> {
+    pub fn new(
+        width: u32,
+        height: u32,
+        dpi: u32,
+        background: Option<&str>,
+    ) -> anyhow::Result<Self> {
         let bg_color = match background {
             Some("transparent") | None => [0u8, 0, 0, 0],
             Some(hex) => {
@@ -1170,23 +1217,26 @@ impl Canvas {
         &self.scene.commands
     }
 
-    /// Save the canvas as an `.omnidraw` project file.
+    /// Serialize the canvas into the `.omnidraw` binary payload used by save/load.
     ///
     /// Format: JSON header (metadata + command history) + per-layer zlib-compressed pixel data.
-    /// The file is self-contained and can be loaded back with `Canvas::load_project`.
-    pub fn save_project(&self, path: &str) -> anyhow::Result<()> {
+    pub fn to_project_bytes(&self) -> anyhow::Result<Vec<u8>> {
         use flate2::write::ZlibEncoder;
         use flate2::Compression;
         use std::io::Write;
 
-        let layer_meta: Vec<serde_json::Value> = self.layers.iter().map(|l| {
-            serde_json::json!({
-                "name": l.name,
-                "opacity": l.opacity,
-                "visible": l.visible,
-                "pixel_bytes": l.pixels.len(),
+        let layer_meta: Vec<serde_json::Value> = self
+            .layers
+            .iter()
+            .map(|l| {
+                serde_json::json!({
+                    "name": l.name,
+                    "opacity": l.opacity,
+                    "visible": l.visible,
+                    "pixel_bytes": l.pixels.len(),
+                })
             })
-        }).collect();
+            .collect();
 
         let header = serde_json::json!({
             "omnidraw_version": "0.6",
@@ -1205,30 +1255,37 @@ impl Canvas {
         let header_bytes = serde_json::to_vec(&header)?;
         let header_len = header_bytes.len() as u64;
 
-        let mut file = std::fs::File::create(path)?;
+        let mut bytes = Vec::new();
         // Magic bytes + header length + header JSON + compressed pixel data per layer
-        file.write_all(b"ODRAW1")?;
-        file.write_all(&header_len.to_le_bytes())?;
-        file.write_all(&header_bytes)?;
+        bytes.write_all(b"ODRAW1")?;
+        bytes.write_all(&header_len.to_le_bytes())?;
+        bytes.write_all(&header_bytes)?;
 
         for layer in &self.layers {
             let mut encoder = ZlibEncoder::new(Vec::new(), Compression::fast());
             encoder.write_all(&layer.pixels)?;
             let compressed = encoder.finish()?;
             let comp_len = compressed.len() as u64;
-            file.write_all(&comp_len.to_le_bytes())?;
-            file.write_all(&compressed)?;
+            bytes.write_all(&comp_len.to_le_bytes())?;
+            bytes.write_all(&compressed)?;
         }
 
+        Ok(bytes)
+    }
+
+    /// Save the canvas as an `.omnidraw` project file.
+    ///
+    /// The file is self-contained and can be loaded back with `Canvas::load_project`.
+    pub fn save_project(&self, path: &str) -> anyhow::Result<()> {
+        let bytes = self.to_project_bytes()?;
+        std::fs::write(path, bytes)?;
         Ok(())
     }
 
-    /// Load a canvas from an `.omnidraw` project file.
-    pub fn load_project(path: &str) -> anyhow::Result<Self> {
+    /// Deserialize a canvas from the `.omnidraw` binary payload used by save/load.
+    pub fn from_project_bytes(data: &[u8]) -> anyhow::Result<Self> {
         use flate2::read::ZlibDecoder;
         use std::io::Read;
-
-        let data = std::fs::read(path)?;
         if data.len() < 14 || &data[0..6] != b"ODRAW1" {
             anyhow::bail!("not a valid .omnidraw file");
         }
@@ -1245,7 +1302,10 @@ impl Canvas {
         let height = header["height"].as_u64().unwrap_or(100) as u32;
         let dpi = header["dpi"].as_u64().unwrap_or(72) as u32;
         let revision = header["revision"].as_u64().unwrap_or(1);
-        let active_layer = header["active_layer"].as_str().unwrap_or("base").to_string();
+        let active_layer = header["active_layer"]
+            .as_str()
+            .unwrap_or("base")
+            .to_string();
         let background_rgba = match header.get("background_rgba").and_then(|v| v.as_array()) {
             Some(arr) if arr.len() == 4 => [
                 arr[0].as_u64().unwrap_or(0).clamp(0, 255) as u8,
@@ -1256,7 +1316,8 @@ impl Canvas {
             _ => [0, 0, 0, 0],
         };
 
-        let layer_metas = header["layers"].as_array()
+        let layer_metas = header["layers"]
+            .as_array()
             .ok_or_else(|| anyhow::anyhow!("missing layers in project file"))?;
 
         let command_history: Vec<DrawCommand> = match header.get("command_history") {
@@ -1291,7 +1352,12 @@ impl Canvas {
             decoder.read_to_end(&mut pixels)?;
             offset += comp_len;
 
-            layers.push(Layer { name, opacity, visible, pixels });
+            layers.push(Layer {
+                name,
+                opacity,
+                visible,
+                pixels,
+            });
         }
 
         let mut canvas = Self {
@@ -1317,6 +1383,12 @@ impl Canvas {
         canvas.restore_scene(canvas.scene.clone())?;
         canvas.revision = revision;
         Ok(canvas)
+    }
+
+    /// Load a canvas from an `.omnidraw` project file.
+    pub fn load_project(path: &str) -> anyhow::Result<Self> {
+        let data = std::fs::read(path)?;
+        Self::from_project_bytes(&data)
     }
 
     // -- private -------------------------------------------------------------
@@ -1460,16 +1532,32 @@ impl Canvas {
             DrawCommand::Fill { color, opacity } => {
                 self.fill_layer(color, *opacity)?;
             }
-            DrawCommand::Erase { points, size, hardness } => {
+            DrawCommand::Erase {
+                points,
+                size,
+                hardness,
+            } => {
                 if points.is_empty() {
                     return Err(OmniDrawError::EmptyStroke.into());
                 }
                 self.erase_stroke(points, *size, *hardness);
             }
-            DrawCommand::Scatter { cx, cy, rx, ry, count, brush, seed } => {
+            DrawCommand::Scatter {
+                cx,
+                cy,
+                rx,
+                ry,
+                count,
+                brush,
+                seed,
+            } => {
                 self.draw_scatter(*cx, *cy, *rx, *ry, *count, brush, *seed)?;
             }
-            DrawCommand::FillPath { vertices, color, opacity } => {
+            DrawCommand::FillPath {
+                vertices,
+                color,
+                opacity,
+            } => {
                 if vertices.len() < 3 {
                     anyhow::bail!("fill_path requires at least 3 vertices");
                 }
@@ -1478,7 +1566,11 @@ impl Canvas {
             DrawCommand::Bezier { points, brush } => {
                 self.draw_bezier_stroke(points, brush)?;
             }
-            DrawCommand::Smudge { points, size, strength } => {
+            DrawCommand::Smudge {
+                points,
+                size,
+                strength,
+            } => {
                 if points.is_empty() {
                     return Err(OmniDrawError::EmptyStroke.into());
                 }
@@ -1500,10 +1592,30 @@ impl Canvas {
             self.push_undo();
         }
         match cmd {
-            DrawCommand::Text { x, y, text, font_size, color, font_weight, opacity } => {
+            DrawCommand::Text {
+                x,
+                y,
+                text,
+                font_size,
+                color,
+                font_weight,
+                opacity,
+            } => {
                 self.draw_text(*x, *y, text, *font_size, color, font_weight, *opacity)?;
             }
-            DrawCommand::TextBox { x, y, width, height, text, font_size, color, font_weight, align, line_height, opacity } => {
+            DrawCommand::TextBox {
+                x,
+                y,
+                width,
+                height,
+                text,
+                font_size,
+                color,
+                font_weight,
+                align,
+                line_height,
+                opacity,
+            } => {
                 self.draw_text_box(
                     *x,
                     *y,
@@ -1518,7 +1630,17 @@ impl Canvas {
                     *opacity,
                 )?;
             }
-            DrawCommand::Rect { x, y, width, height, radius, fill, stroke, stroke_width, opacity } => {
+            DrawCommand::Rect {
+                x,
+                y,
+                width,
+                height,
+                radius,
+                fill,
+                stroke,
+                stroke_width,
+                opacity,
+            } => {
                 self.draw_rect(
                     *x,
                     *y,
@@ -1531,7 +1653,16 @@ impl Canvas {
                     *opacity,
                 )?;
             }
-            DrawCommand::Ellipse { cx, cy, rx, ry, fill, stroke, stroke_width, opacity } => {
+            DrawCommand::Ellipse {
+                cx,
+                cy,
+                rx,
+                ry,
+                fill,
+                stroke,
+                stroke_width,
+                opacity,
+            } => {
                 self.draw_ellipse(
                     *cx,
                     *cy,
@@ -1543,14 +1674,41 @@ impl Canvas {
                     *opacity,
                 )?;
             }
-            DrawCommand::Line { x1, y1, x2, y2, width, color, opacity } => {
+            DrawCommand::Line {
+                x1,
+                y1,
+                x2,
+                y2,
+                width,
+                color,
+                opacity,
+            } => {
                 self.draw_line(*x1, *y1, *x2, *y2, *width, color, *opacity)?;
             }
-            DrawCommand::Arrow { x1, y1, x2, y2, width, color, head_size, opacity } => {
+            DrawCommand::Arrow {
+                x1,
+                y1,
+                x2,
+                y2,
+                width,
+                color,
+                head_size,
+                opacity,
+            } => {
                 let hs = head_size.unwrap_or(*width * 3.0);
                 self.draw_arrow(*x1, *y1, *x2, *y2, *width, color, hs, *opacity)?;
             }
-            DrawCommand::Polygon { cx, cy, r, sides, rotation, fill, stroke, stroke_width, opacity } => {
+            DrawCommand::Polygon {
+                cx,
+                cy,
+                r,
+                sides,
+                rotation,
+                fill,
+                stroke,
+                stroke_width,
+                opacity,
+            } => {
                 self.draw_polygon(
                     *cx,
                     *cy,
@@ -1563,10 +1721,29 @@ impl Canvas {
                     *opacity,
                 )?;
             }
-            DrawCommand::PathShape { segments, fill, stroke, stroke_width, opacity } => {
-                self.draw_path_shape(segments, fill.as_deref(), stroke.as_deref(), *stroke_width, *opacity)?;
+            DrawCommand::PathShape {
+                segments,
+                fill,
+                stroke,
+                stroke_width,
+                opacity,
+            } => {
+                self.draw_path_shape(
+                    segments,
+                    fill.as_deref(),
+                    stroke.as_deref(),
+                    *stroke_width,
+                    *opacity,
+                )?;
             }
-            DrawCommand::Image { x, y, width, height, data, opacity } => {
+            DrawCommand::Image {
+                x,
+                y,
+                width,
+                height,
+                data,
+                opacity,
+            } => {
                 self.draw_image(*x, *y, *width, *height, data, *opacity)?;
             }
             _ => unreachable!(),
@@ -1582,10 +1759,36 @@ impl Canvas {
             self.push_undo();
         }
         match cmd {
-            DrawCommand::Gradient { gradient_type, x1, y1, x2, y2, radius, color_start, color_end, opacity } => {
-                self.draw_gradient(gradient_type, *x1, *y1, *x2, *y2, *radius, color_start, color_end, *opacity)?;
+            DrawCommand::Gradient {
+                gradient_type,
+                x1,
+                y1,
+                x2,
+                y2,
+                radius,
+                color_start,
+                color_end,
+                opacity,
+            } => {
+                self.draw_gradient(
+                    gradient_type,
+                    *x1,
+                    *y1,
+                    *x2,
+                    *y2,
+                    *radius,
+                    color_start,
+                    color_end,
+                    *opacity,
+                )?;
             }
-            DrawCommand::Shadow { offset_x, offset_y, blur_radius, color, opacity } => {
+            DrawCommand::Shadow {
+                offset_x,
+                offset_y,
+                blur_radius,
+                color,
+                opacity,
+            } => {
                 self.apply_shadow(*offset_x, *offset_y, *blur_radius, color, *opacity)?;
             }
             DrawCommand::Blur { radius } => {
@@ -1599,7 +1802,13 @@ impl Canvas {
                 self.scene.surface.paper_grain_type = grain.clone();
                 self.scene.surface.paper_grain_intensity = *intensity;
             }
-            DrawCommand::ClipRect { x, y, width, height, radius } => {
+            DrawCommand::ClipRect {
+                x,
+                y,
+                width,
+                height,
+                radius,
+            } => {
                 self.clip_rect(*x, *y, *width, *height, *radius);
             }
             DrawCommand::ClipEllipse { cx, cy, rx, ry } => {
@@ -1608,7 +1817,14 @@ impl Canvas {
             DrawCommand::ClipPath { vertices } => {
                 self.clip_path(vertices);
             }
-            DrawCommand::MaskImage { x, y, width, height, data, invert } => {
+            DrawCommand::MaskImage {
+                x,
+                y,
+                width,
+                height,
+                data,
+                invert,
+            } => {
                 self.mask_with_image(*x, *y, *width, *height, data, *invert)?;
             }
             DrawCommand::MaskLayer { layer, invert } => {
@@ -1622,7 +1838,11 @@ impl Canvas {
         Ok(())
     }
 
-    fn apply_transform_command(&mut self, cmd: &DrawCommand, track_undo: bool) -> anyhow::Result<()> {
+    fn apply_transform_command(
+        &mut self,
+        cmd: &DrawCommand,
+        track_undo: bool,
+    ) -> anyhow::Result<()> {
         if track_undo {
             self.push_undo();
         }
@@ -1869,19 +2089,40 @@ impl Canvas {
 
         if has_gradient {
             self.draw_stroke_gradient(
-                points, base_color, end_color, base_size, end_size, w, h, hardness,
-                spacing_ratio, flow, opacity, angle_rad, size_jitter, opacity_jitter,
-                aspect, &texture_mask, total_length, plan.pigment.blend_mode, wetness,
-                tip.as_ref(), angle_follow,
+                points,
+                base_color,
+                end_color,
+                base_size,
+                end_size,
+                w,
+                h,
+                hardness,
+                spacing_ratio,
+                flow,
+                opacity,
+                angle_rad,
+                size_jitter,
+                opacity_jitter,
+                aspect,
+                &texture_mask,
+                total_length,
+                plan.pigment.blend_mode,
+                wetness,
+                tip.as_ref(),
+                angle_follow,
             )
         } else {
             let mut stroke_alpha = vec![0.0f32; pixel_count];
             let mut stamp_idx: u32 = 0;
             let mut prev = points[0];
 
-            let do_stamp = |cx: f32, cy: f32, pressure: f32, point_opacity: Option<f32>,
-                                stamp_idx: u32, stroke_alpha: &mut [f32],
-                                seg_angle: f32| {
+            let do_stamp = |cx: f32,
+                            cy: f32,
+                            pressure: f32,
+                            point_opacity: Option<f32>,
+                            stamp_idx: u32,
+                            stroke_alpha: &mut [f32],
+                            seg_angle: f32| {
                 let jitter_hash = deterministic_hash(stamp_idx);
                 let size_factor = 1.0 - size_jitter * jitter_hash_channel(jitter_hash, 0);
                 let opacity_factor = 1.0 - opacity_jitter * jitter_hash_channel(jitter_hash, 1);
@@ -1889,36 +2130,70 @@ impl Canvas {
                 let stamp_flow = flow * opacity_factor;
                 let opacity_cap = point_opacity.unwrap_or(opacity);
 
-                let effective_angle = if angle_follow { seg_angle + angle_offset } else { angle_rad };
+                let effective_angle = if angle_follow {
+                    seg_angle + angle_offset
+                } else {
+                    angle_rad
+                };
 
                 // Position jitter: offset perpendicular to path direction
                 let (jx, jy) = if pos_jitter > 0.0 {
                     let pos_hash = deterministic_hash(stamp_idx.wrapping_mul(31));
-                    let offset = (jitter_hash_channel(pos_hash, 2) * 2.0 - 1.0) * pos_jitter * radius;
+                    let offset =
+                        (jitter_hash_channel(pos_hash, 2) * 2.0 - 1.0) * pos_jitter * radius;
                     let normal_angle = seg_angle + std::f32::consts::FRAC_PI_2;
-                    (cx + offset * normal_angle.cos(), cy + offset * normal_angle.sin())
-                } else { (cx, cy) };
+                    (
+                        cx + offset * normal_angle.cos(),
+                        cy + offset * normal_angle.sin(),
+                    )
+                } else {
+                    (cx, cy)
+                };
 
                 stamp_to_alpha(
-                    stroke_alpha, w, h, jx, jy, radius, aspect, effective_angle,
-                    hardness, stamp_flow, opacity_cap, &texture_mask, stamp_idx,
-                    grain_ref, tip.as_ref(),
+                    stroke_alpha,
+                    w,
+                    h,
+                    jx,
+                    jy,
+                    radius,
+                    aspect,
+                    effective_angle,
+                    hardness,
+                    stamp_flow,
+                    opacity_cap,
+                    &texture_mask,
+                    stamp_idx,
+                    grain_ref,
+                    tip.as_ref(),
                 );
             };
 
             // First stamp: use direction to next point if available
             let initial_angle = if points.len() > 1 {
                 (points[1].y - points[0].y).atan2(points[1].x - points[0].x)
-            } else { 0.0 };
-            do_stamp(prev.x, prev.y, prev.pressure, prev.opacity,
-                     stamp_idx, &mut stroke_alpha, initial_angle);
+            } else {
+                0.0
+            };
+            do_stamp(
+                prev.x,
+                prev.y,
+                prev.pressure,
+                prev.opacity,
+                stamp_idx,
+                &mut stroke_alpha,
+                initial_angle,
+            );
             stamp_idx += 1;
 
             for pt in points.iter().skip(1) {
                 let dx = pt.x - prev.x;
                 let dy = pt.y - prev.y;
                 let seg_len = (dx * dx + dy * dy).sqrt();
-                if seg_len < 0.01 { prev = *pt; continue; }
+                if seg_len < 0.01 {
+                    prev = *pt;
+                    continue;
+                }
 
                 let seg_angle = dy.atan2(dx);
 
@@ -1930,7 +2205,9 @@ impl Canvas {
                     let step_size = (cur_radius * spacing_ratio).max(0.5);
 
                     walked += step_size;
-                    if walked > seg_len { break; }
+                    if walked > seg_len {
+                        break;
+                    }
 
                     let t = walked / seg_len;
                     let x = prev.x + dx * t;
@@ -1942,7 +2219,15 @@ impl Canvas {
                         (None, Some(b)) => Some(opacity + (b - opacity) * t),
                         (None, None) => None,
                     };
-                    do_stamp(x, y, pressure, pt_opacity, stamp_idx, &mut stroke_alpha, seg_angle);
+                    do_stamp(
+                        x,
+                        y,
+                        pressure,
+                        pt_opacity,
+                        stamp_idx,
+                        &mut stroke_alpha,
+                        seg_angle,
+                    );
                     stamp_idx += 1;
                 }
                 prev = *pt;
@@ -2016,16 +2301,24 @@ impl Canvas {
         let mut stamp_idx: u32 = 0;
         let mut prev = points[0];
         let mut dist_so_far: f32 = 0.0;
-        let inv_total = if total_length > 0.0 { 1.0 / total_length } else { 0.0 };
+        let inv_total = if total_length > 0.0 {
+            1.0 / total_length
+        } else {
+            0.0
+        };
 
         let angle_offset = angle_rad;
-        let do_gradient_stamp = |cx: f32, cy: f32, pressure: f32, point_opacity: Option<f32>,
-                                      stamp_idx: u32, path_t: f32,
-                                      stroke_alpha: &mut [f32],
-                                      stroke_r: &mut [f32],
-                                      stroke_g: &mut [f32],
-                                      stroke_b: &mut [f32],
-                                      seg_angle: f32| {
+        let do_gradient_stamp = |cx: f32,
+                                 cy: f32,
+                                 pressure: f32,
+                                 point_opacity: Option<f32>,
+                                 stamp_idx: u32,
+                                 path_t: f32,
+                                 stroke_alpha: &mut [f32],
+                                 stroke_r: &mut [f32],
+                                 stroke_g: &mut [f32],
+                                 stroke_b: &mut [f32],
+                                 seg_angle: f32| {
             let jitter_hash = deterministic_hash(stamp_idx);
             let size_factor = 1.0 - size_jitter * jitter_hash_channel(jitter_hash, 0);
             let opacity_factor = 1.0 - opacity_jitter * jitter_hash_channel(jitter_hash, 1);
@@ -2042,22 +2335,51 @@ impl Canvas {
                 None => base_color,
             };
 
-            let effective_angle = if angle_follow { seg_angle + angle_offset } else { angle_rad };
+            let effective_angle = if angle_follow {
+                seg_angle + angle_offset
+            } else {
+                angle_rad
+            };
 
             stamp_to_alpha_colored(
-                stroke_alpha, stroke_r, stroke_g, stroke_b,
-                w, h, cx, cy, radius, aspect, effective_angle,
-                hardness, stamp_flow, opacity_cap, texture_mask, stamp_idx,
-                color, grain_ref, tip,
+                stroke_alpha,
+                stroke_r,
+                stroke_g,
+                stroke_b,
+                w,
+                h,
+                cx,
+                cy,
+                radius,
+                aspect,
+                effective_angle,
+                hardness,
+                stamp_flow,
+                opacity_cap,
+                texture_mask,
+                stamp_idx,
+                color,
+                grain_ref,
+                tip,
             );
         };
 
         let initial_angle = if points.len() > 1 {
             (points[1].y - points[0].y).atan2(points[1].x - points[0].x)
-        } else { 0.0 };
+        } else {
+            0.0
+        };
         do_gradient_stamp(
-            prev.x, prev.y, prev.pressure, prev.opacity, stamp_idx, 0.0,
-            &mut stroke_alpha, &mut stroke_r, &mut stroke_g, &mut stroke_b,
+            prev.x,
+            prev.y,
+            prev.pressure,
+            prev.opacity,
+            stamp_idx,
+            0.0,
+            &mut stroke_alpha,
+            &mut stroke_r,
+            &mut stroke_g,
+            &mut stroke_b,
             initial_angle,
         );
         stamp_idx += 1;
@@ -2066,7 +2388,10 @@ impl Canvas {
             let dx = pt.x - prev.x;
             let dy = pt.y - prev.y;
             let seg_len = (dx * dx + dy * dy).sqrt();
-            if seg_len < 0.01 { prev = *pt; continue; }
+            if seg_len < 0.01 {
+                prev = *pt;
+                continue;
+            }
 
             let mut walked = 0.0f32;
             loop {
@@ -2081,7 +2406,9 @@ impl Canvas {
                 let step_size = (cur_radius * spacing_ratio).max(0.5);
 
                 walked += step_size;
-                if walked > seg_len { break; }
+                if walked > seg_len {
+                    break;
+                }
 
                 let t = walked / seg_len;
                 let x = prev.x + dx * t;
@@ -2096,8 +2423,16 @@ impl Canvas {
                 };
                 let seg_angle = dy.atan2(dx);
                 do_gradient_stamp(
-                    x, y, pressure, pt_opacity, stamp_idx, path_t,
-                    &mut stroke_alpha, &mut stroke_r, &mut stroke_g, &mut stroke_b,
+                    x,
+                    y,
+                    pressure,
+                    pt_opacity,
+                    stamp_idx,
+                    path_t,
+                    &mut stroke_alpha,
+                    &mut stroke_r,
+                    &mut stroke_g,
+                    &mut stroke_b,
                     seg_angle,
                 );
                 stamp_idx += 1;
@@ -2155,7 +2490,15 @@ impl Canvas {
         let spacing_px = (size * 0.25).max(1.0);
 
         let mut prev = points[0];
-        erase_circle(&mut layer.pixels, w, h, prev.x, prev.y, size * prev.pressure, hardness);
+        erase_circle(
+            &mut layer.pixels,
+            w,
+            h,
+            prev.x,
+            prev.y,
+            size * prev.pressure,
+            hardness,
+        );
 
         for pt in points.iter().skip(1) {
             let dx = pt.x - prev.x;
@@ -2176,8 +2519,14 @@ impl Canvas {
 
     #[allow(clippy::too_many_arguments)]
     fn draw_scatter(
-        &mut self, cx: f32, cy: f32, rx: f32, ry: f32,
-        count: u32, brush: &Brush, seed: u32,
+        &mut self,
+        cx: f32,
+        cy: f32,
+        rx: f32,
+        ry: f32,
+        count: u32,
+        brush: &Brush,
+        seed: u32,
     ) -> anyhow::Result<()> {
         let plan = BrushRenderPlan::from_brush(brush, self.paper_grain.as_deref())?;
         let base_color = plan.pigment.base_color;
@@ -2228,9 +2577,24 @@ impl Canvas {
                 };
 
                 stamp_to_alpha_colored(
-                    &mut stroke_alpha, &mut stroke_r, &mut stroke_g, &mut stroke_b,
-                    w, h, px, py, radius, aspect, angle_rad,
-                    hardness, stamp_flow, opacity, &texture_mask, i, color, grain_ref,
+                    &mut stroke_alpha,
+                    &mut stroke_r,
+                    &mut stroke_g,
+                    &mut stroke_b,
+                    w,
+                    h,
+                    px,
+                    py,
+                    radius,
+                    aspect,
+                    angle_rad,
+                    hardness,
+                    stamp_flow,
+                    opacity,
+                    &texture_mask,
+                    i,
+                    color,
+                    grain_ref,
                     tip.as_ref(),
                 );
             }
@@ -2239,7 +2603,9 @@ impl Canvas {
             let blend_mode = plan.pigment.blend_mode;
             for i in 0..pixel_count {
                 let a = stroke_alpha[i];
-                if a <= 0.0 { continue; }
+                if a <= 0.0 {
+                    continue;
+                }
                 let inv_a = 1.0 / a;
                 let r = (stroke_r[i] * inv_a).clamp(0.0, 255.0) as u8;
                 let g = (stroke_g[i] * inv_a).clamp(0.0, 255.0) as u8;
@@ -2268,8 +2634,20 @@ impl Canvas {
                 let stamp_flow = flow * of;
 
                 stamp_to_alpha(
-                    &mut stroke_alpha, w, h, px, py, radius, aspect, angle_rad,
-                    hardness, stamp_flow, opacity, &texture_mask, i, grain_ref,
+                    &mut stroke_alpha,
+                    w,
+                    h,
+                    px,
+                    py,
+                    radius,
+                    aspect,
+                    angle_rad,
+                    hardness,
+                    stamp_flow,
+                    opacity,
+                    &texture_mask,
+                    i,
+                    grain_ref,
                     tip.as_ref(),
                 );
             }
@@ -2278,7 +2656,9 @@ impl Canvas {
             let blend_mode = plan.pigment.blend_mode;
             for i in 0..pixel_count {
                 let a = stroke_alpha[i];
-                if a <= 0.0 { continue; }
+                if a <= 0.0 {
+                    continue;
+                }
                 let final_a = (a * 255.0).round().clamp(0.0, 255.0) as u8;
                 let src = [base_color[0], base_color[1], base_color[2], final_a];
                 alpha_blend_pixel(&mut layer.pixels, i * 4, src, blend_mode);
@@ -2288,14 +2668,27 @@ impl Canvas {
         Ok(())
     }
 
-    fn fill_polygon(&mut self, vertices: &[Point], color: &str, opacity: f32) -> anyhow::Result<()> {
+    fn fill_polygon(
+        &mut self,
+        vertices: &[Point],
+        color: &str,
+        opacity: f32,
+    ) -> anyhow::Result<()> {
         let rgba = parse_hex_rgba(color, opacity)?;
         let w = self.width;
         let h = self.height;
 
         // Find bounding box
-        let min_y = vertices.iter().map(|p| p.y).fold(f32::INFINITY, f32::min).max(0.0) as u32;
-        let max_y = vertices.iter().map(|p| p.y).fold(f32::NEG_INFINITY, f32::max).min(h as f32 - 1.0) as u32;
+        let min_y = vertices
+            .iter()
+            .map(|p| p.y)
+            .fold(f32::INFINITY, f32::min)
+            .max(0.0) as u32;
+        let max_y = vertices
+            .iter()
+            .map(|p| p.y)
+            .fold(f32::NEG_INFINITY, f32::max)
+            .min(h as f32 - 1.0) as u32;
 
         let layer = self.active_layer_mut()?;
         let n = vertices.len();
@@ -2319,7 +2712,9 @@ impl Canvas {
             intersections.sort_by(|a, b| a.partial_cmp(b).unwrap());
 
             for pair in intersections.chunks(2) {
-                if pair.len() < 2 { break; }
+                if pair.len() < 2 {
+                    break;
+                }
                 let x_start = (pair[0].max(0.0) as u32).min(w - 1);
                 let x_end = (pair[1].min(w as f32 - 1.0) as u32).min(w - 1);
                 for x in x_start..=x_end {
@@ -2414,8 +2809,16 @@ impl Canvas {
 
     #[allow(clippy::too_many_arguments)]
     fn draw_rect(
-        &mut self, x: f32, y: f32, w: f32, h: f32, radius: f32,
-        fill: Option<&str>, stroke: Option<&str>, stroke_width: f32, opacity: f32,
+        &mut self,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        radius: f32,
+        fill: Option<&str>,
+        stroke: Option<&str>,
+        stroke_width: f32,
+        opacity: f32,
     ) -> anyhow::Result<()> {
         let cw = self.width;
         let ch = self.height;
@@ -2446,7 +2849,18 @@ impl Canvas {
             if r < 0.5 {
                 Self::stroke_sharp_rect(&mut layer.pixels, cw, ch, x, y, w, h, stroke_width, rgba);
             } else {
-                Self::stroke_rounded_rect(&mut layer.pixels, cw, ch, x, y, w, h, r, stroke_width, rgba);
+                Self::stroke_rounded_rect(
+                    &mut layer.pixels,
+                    cw,
+                    ch,
+                    x,
+                    y,
+                    w,
+                    h,
+                    r,
+                    stroke_width,
+                    rgba,
+                );
             }
         }
 
@@ -2460,8 +2874,15 @@ impl Canvas {
     }
 
     fn fill_rounded_rect(
-        pixels: &mut [u8], cw: u32, ch: u32,
-        rx: f32, ry: f32, rw: f32, rh: f32, radius: f32, rgba: [u8; 4],
+        pixels: &mut [u8],
+        cw: u32,
+        ch: u32,
+        rx: f32,
+        ry: f32,
+        rw: f32,
+        rh: f32,
+        radius: f32,
+        rgba: [u8; 4],
     ) {
         let y0 = ry.floor().max(0.0) as i32;
         let y1 = ((ry + rh).ceil().min(ch as f32) as i32).min(ch as i32);
@@ -2480,15 +2901,22 @@ impl Canvas {
     }
 
     fn stroke_sharp_rect(
-        pixels: &mut [u8], cw: u32, ch: u32,
-        rx: f32, ry: f32, rw: f32, rh: f32, sw: f32, rgba: [u8; 4],
+        pixels: &mut [u8],
+        cw: u32,
+        ch: u32,
+        rx: f32,
+        ry: f32,
+        rw: f32,
+        rh: f32,
+        sw: f32,
+        rgba: [u8; 4],
     ) {
         let half = sw / 2.0;
         let edges: [(f32, f32, f32, f32); 4] = [
-            (rx - half, ry - half, rw + sw, sw),           // top
-            (rx - half, ry + rh - half, rw + sw, sw),      // bottom
-            (rx - half, ry + half, sw, rh - sw),            // left
-            (rx + rw - half, ry + half, sw, rh - sw),       // right
+            (rx - half, ry - half, rw + sw, sw),      // top
+            (rx - half, ry + rh - half, rw + sw, sw), // bottom
+            (rx - half, ry + half, sw, rh - sw),      // left
+            (rx + rw - half, ry + half, sw, rh - sw), // right
         ];
         for (ex, ey, ew, eh) in edges {
             let y0 = (ey.max(0.0) as u32).min(ch);
@@ -2505,8 +2933,16 @@ impl Canvas {
     }
 
     fn stroke_rounded_rect(
-        pixels: &mut [u8], cw: u32, ch: u32,
-        rx: f32, ry: f32, rw: f32, rh: f32, radius: f32, sw: f32, rgba: [u8; 4],
+        pixels: &mut [u8],
+        cw: u32,
+        ch: u32,
+        rx: f32,
+        ry: f32,
+        rw: f32,
+        rh: f32,
+        radius: f32,
+        sw: f32,
+        rgba: [u8; 4],
     ) {
         let half = sw / 2.0;
         let outer_x = rx - half;
@@ -2546,7 +2982,15 @@ impl Canvas {
     }
 
     #[inline]
-    fn rounded_rect_fill_coverage(px: i32, py: i32, rx: f32, ry: f32, rw: f32, rh: f32, radius: f32) -> f32 {
+    fn rounded_rect_fill_coverage(
+        px: i32,
+        py: i32,
+        rx: f32,
+        ry: f32,
+        rw: f32,
+        rh: f32,
+        radius: f32,
+    ) -> f32 {
         const OFFSETS: [(f32, f32); 4] = [(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)];
         let mut hits = 0u8;
         let pxf = px as f32;
@@ -2582,8 +3026,10 @@ impl Canvas {
         for (ox, oy) in OFFSETS {
             let sx = pxf + ox;
             let sy = pyf + oy;
-            let in_outer = Self::point_in_rounded_rect(sx, sy, outer_x, outer_y, outer_w, outer_h, outer_r);
-            let in_inner = Self::point_in_rounded_rect(sx, sy, inner_x, inner_y, inner_w, inner_h, inner_r);
+            let in_outer =
+                Self::point_in_rounded_rect(sx, sy, outer_x, outer_y, outer_w, outer_h, outer_r);
+            let in_inner =
+                Self::point_in_rounded_rect(sx, sy, inner_x, inner_y, inner_w, inner_h, inner_r);
             if in_outer && !in_inner {
                 hits += 1;
             }
@@ -2625,8 +3071,15 @@ impl Canvas {
 
     #[allow(clippy::too_many_arguments)]
     fn draw_ellipse(
-        &mut self, cx: f32, cy: f32, rx: f32, ry: f32,
-        fill: Option<&str>, stroke: Option<&str>, stroke_width: f32, opacity: f32,
+        &mut self,
+        cx: f32,
+        cy: f32,
+        rx: f32,
+        ry: f32,
+        fill: Option<&str>,
+        stroke: Option<&str>,
+        stroke_width: f32,
+        opacity: f32,
     ) -> anyhow::Result<()> {
         let cw = self.width;
         let ch = self.height;
@@ -2655,7 +3108,8 @@ impl Canvas {
                 for px in x0..x1 {
                     let fx = px as f32 + 0.5 - cx;
                     let fy = py as f32 + 0.5 - cy;
-                    let d_outer = (fx / outer_rx) * (fx / outer_rx) + (fy / outer_ry) * (fy / outer_ry);
+                    let d_outer =
+                        (fx / outer_rx) * (fx / outer_rx) + (fy / outer_ry) * (fy / outer_ry);
                     let d_inner = if inner_rx > 0.0 && inner_ry > 0.0 {
                         (fx / inner_rx) * (fx / inner_rx) + (fy / inner_ry) * (fy / inner_ry)
                     } else {
@@ -2672,15 +3126,31 @@ impl Canvas {
         if fill.is_none() && stroke.is_none() {
             let rgba = parse_hex_rgba("#000000", opacity)?;
             let layer = self.active_layer_mut()?;
-            Self::stroke_ellipse_pixels(&mut layer.pixels, cw, ch, cx, cy, rx, ry, stroke_width, rgba);
+            Self::stroke_ellipse_pixels(
+                &mut layer.pixels,
+                cw,
+                ch,
+                cx,
+                cy,
+                rx,
+                ry,
+                stroke_width,
+                rgba,
+            );
         }
 
         Ok(())
     }
 
     fn fill_ellipse_pixels(
-        pixels: &mut [u8], cw: u32, ch: u32,
-        cx: f32, cy: f32, rx: f32, ry: f32, rgba: [u8; 4],
+        pixels: &mut [u8],
+        cw: u32,
+        ch: u32,
+        cx: f32,
+        cy: f32,
+        rx: f32,
+        ry: f32,
+        rgba: [u8; 4],
     ) {
         let y0 = ((cy - ry).max(0.0) as i32).max(0);
         let y1 = ((cy + ry).min(ch as f32) as i32).min(ch as i32);
@@ -2700,8 +3170,15 @@ impl Canvas {
     }
 
     fn stroke_ellipse_pixels(
-        pixels: &mut [u8], cw: u32, ch: u32,
-        cx: f32, cy: f32, rx: f32, ry: f32, sw: f32, rgba: [u8; 4],
+        pixels: &mut [u8],
+        cw: u32,
+        ch: u32,
+        cx: f32,
+        cy: f32,
+        rx: f32,
+        ry: f32,
+        sw: f32,
+        rgba: [u8; 4],
     ) {
         let half = sw / 2.0;
         let outer_rx = rx + half;
@@ -2734,8 +3211,14 @@ impl Canvas {
 
     #[allow(clippy::too_many_arguments)]
     fn draw_line(
-        &mut self, x1: f32, y1: f32, x2: f32, y2: f32,
-        width: f32, color: &str, opacity: f32,
+        &mut self,
+        x1: f32,
+        y1: f32,
+        x2: f32,
+        y2: f32,
+        width: f32,
+        color: &str,
+        opacity: f32,
     ) -> anyhow::Result<()> {
         let rgba = parse_hex_rgba(color, opacity)?;
         let cw = self.width;
@@ -2746,13 +3229,22 @@ impl Canvas {
     }
 
     fn rasterize_thick_line(
-        pixels: &mut [u8], cw: u32, ch: u32,
-        x1: f32, y1: f32, x2: f32, y2: f32, width: f32, rgba: [u8; 4],
+        pixels: &mut [u8],
+        cw: u32,
+        ch: u32,
+        x1: f32,
+        y1: f32,
+        x2: f32,
+        y2: f32,
+        width: f32,
+        rgba: [u8; 4],
     ) {
         let dx = x2 - x1;
         let dy = y2 - y1;
         let len = (dx * dx + dy * dy).sqrt();
-        if len < 0.001 { return; }
+        if len < 0.001 {
+            return;
+        }
         let nx = -dy / len;
         let ny = dx / len;
         let half = width / 2.0;
@@ -2764,10 +3256,26 @@ impl Canvas {
             (x2 + nx * half, y2 + ny * half),
         ];
 
-        let min_x = corners.iter().map(|c| c.0).fold(f32::INFINITY, f32::min).max(0.0) as i32;
-        let max_x = corners.iter().map(|c| c.0).fold(f32::NEG_INFINITY, f32::max).min(cw as f32 - 1.0) as i32;
-        let min_y = corners.iter().map(|c| c.1).fold(f32::INFINITY, f32::min).max(0.0) as i32;
-        let max_y = corners.iter().map(|c| c.1).fold(f32::NEG_INFINITY, f32::max).min(ch as f32 - 1.0) as i32;
+        let min_x = corners
+            .iter()
+            .map(|c| c.0)
+            .fold(f32::INFINITY, f32::min)
+            .max(0.0) as i32;
+        let max_x = corners
+            .iter()
+            .map(|c| c.0)
+            .fold(f32::NEG_INFINITY, f32::max)
+            .min(cw as f32 - 1.0) as i32;
+        let min_y = corners
+            .iter()
+            .map(|c| c.1)
+            .fold(f32::INFINITY, f32::min)
+            .max(0.0) as i32;
+        let max_y = corners
+            .iter()
+            .map(|c| c.1)
+            .fold(f32::NEG_INFINITY, f32::max)
+            .min(ch as f32 - 1.0) as i32;
 
         for py in min_y..=max_y {
             for px in min_x..=max_x {
@@ -2789,16 +3297,27 @@ impl Canvas {
             let ex = quad[j].0 - quad[i].0;
             let ey = quad[j].1 - quad[i].1;
             let cross = ex * (py - quad[i].1) - ey * (px - quad[i].0);
-            if cross > 0.0 { all_neg = false; }
-            if cross < 0.0 { all_pos = false; }
+            if cross > 0.0 {
+                all_neg = false;
+            }
+            if cross < 0.0 {
+                all_pos = false;
+            }
         }
         all_pos || all_neg
     }
 
     #[allow(clippy::too_many_arguments)]
     fn draw_arrow(
-        &mut self, x1: f32, y1: f32, x2: f32, y2: f32,
-        width: f32, color: &str, head_size: f32, opacity: f32,
+        &mut self,
+        x1: f32,
+        y1: f32,
+        x2: f32,
+        y2: f32,
+        width: f32,
+        color: &str,
+        head_size: f32,
+        opacity: f32,
     ) -> anyhow::Result<()> {
         let rgba = parse_hex_rgba(color, opacity)?;
         let cw = self.width;
@@ -2807,7 +3326,9 @@ impl Canvas {
         let dx = x2 - x1;
         let dy = y2 - y1;
         let len = (dx * dx + dy * dy).sqrt();
-        if len < 0.001 { return Ok(()); }
+        if len < 0.001 {
+            return Ok(());
+        }
         let ux = dx / len;
         let uy = dy / len;
 
@@ -2815,27 +3336,50 @@ impl Canvas {
         let shaft_end_y = y2 - uy * head_size;
 
         let layer = self.active_layer_mut()?;
-        Self::rasterize_thick_line(&mut layer.pixels, cw, ch, x1, y1, shaft_end_x, shaft_end_y, width, rgba);
+        Self::rasterize_thick_line(
+            &mut layer.pixels,
+            cw,
+            ch,
+            x1,
+            y1,
+            shaft_end_x,
+            shaft_end_y,
+            width,
+            rgba,
+        );
 
         let nx = -uy;
         let ny = ux;
         let base_half = head_size * 0.5;
         let arrow_verts = [
             Point::new(x2, y2, 1.0),
-            Point::new(shaft_end_x + nx * base_half, shaft_end_y + ny * base_half, 1.0),
-            Point::new(shaft_end_x - nx * base_half, shaft_end_y - ny * base_half, 1.0),
+            Point::new(
+                shaft_end_x + nx * base_half,
+                shaft_end_y + ny * base_half,
+                1.0,
+            ),
+            Point::new(
+                shaft_end_x - nx * base_half,
+                shaft_end_y - ny * base_half,
+                1.0,
+            ),
         ];
 
         Self::fill_polygon_static(&mut layer.pixels, cw, ch, &arrow_verts, rgba);
         Ok(())
     }
 
-    fn fill_polygon_static(
-        pixels: &mut [u8], cw: u32, ch: u32,
-        vertices: &[Point], rgba: [u8; 4],
-    ) {
-        let min_y = vertices.iter().map(|p| p.y).fold(f32::INFINITY, f32::min).max(0.0) as u32;
-        let max_y = vertices.iter().map(|p| p.y).fold(f32::NEG_INFINITY, f32::max).min(ch as f32 - 1.0) as u32;
+    fn fill_polygon_static(pixels: &mut [u8], cw: u32, ch: u32, vertices: &[Point], rgba: [u8; 4]) {
+        let min_y = vertices
+            .iter()
+            .map(|p| p.y)
+            .fold(f32::INFINITY, f32::min)
+            .max(0.0) as u32;
+        let max_y = vertices
+            .iter()
+            .map(|p| p.y)
+            .fold(f32::NEG_INFINITY, f32::max)
+            .min(ch as f32 - 1.0) as u32;
         let n = vertices.len();
 
         for y in min_y..=max_y {
@@ -2852,7 +3396,9 @@ impl Canvas {
             }
             intersections.sort_by(|a, b| a.partial_cmp(b).unwrap());
             for pair in intersections.chunks(2) {
-                if pair.len() < 2 { break; }
+                if pair.len() < 2 {
+                    break;
+                }
                 let x_start = (pair[0].max(0.0) as u32).min(cw - 1);
                 let x_end = (pair[1].min(cw as f32 - 1.0) as u32).min(cw - 1);
                 for x in x_start..=x_end {
@@ -2867,8 +3413,16 @@ impl Canvas {
 
     #[allow(clippy::too_many_arguments)]
     fn draw_gradient(
-        &mut self, gradient_type: &str, x1: f32, y1: f32, x2: f32, y2: f32,
-        radius: f32, color_start: &str, color_end: &str, opacity: f32,
+        &mut self,
+        gradient_type: &str,
+        x1: f32,
+        y1: f32,
+        x2: f32,
+        y2: f32,
+        radius: f32,
+        color_start: &str,
+        color_end: &str,
+        opacity: f32,
     ) -> anyhow::Result<()> {
         let c0 = parse_hex_rgb(color_start)?;
         let c1 = parse_hex_rgb(color_end)?;
@@ -2882,7 +3436,9 @@ impl Canvas {
                 let dx = x2 - x1;
                 let dy = y2 - y1;
                 let len_sq = dx * dx + dy * dy;
-                if len_sq < 0.001 { return Ok(()); }
+                if len_sq < 0.001 {
+                    return Ok(());
+                }
 
                 for py in 0..h {
                     for px in 0..w {
@@ -2899,15 +3455,27 @@ impl Canvas {
                 }
             }
             "radial" => {
-                let r_max = if radius > 0.0 { radius } else {
-                    let corners = [(0.0f32, 0.0f32), (w as f32, 0.0), (0.0, h as f32), (w as f32, h as f32)];
-                    corners.iter().map(|(cx, cy)| {
-                        let dx = cx - x1;
-                        let dy = cy - y1;
-                        (dx * dx + dy * dy).sqrt()
-                    }).fold(0.0f32, f32::max)
+                let r_max = if radius > 0.0 {
+                    radius
+                } else {
+                    let corners = [
+                        (0.0f32, 0.0f32),
+                        (w as f32, 0.0),
+                        (0.0, h as f32),
+                        (w as f32, h as f32),
+                    ];
+                    corners
+                        .iter()
+                        .map(|(cx, cy)| {
+                            let dx = cx - x1;
+                            let dy = cy - y1;
+                            (dx * dx + dy * dy).sqrt()
+                        })
+                        .fold(0.0f32, f32::max)
                 };
-                if r_max < 0.001 { return Ok(()); }
+                if r_max < 0.001 {
+                    return Ok(());
+                }
 
                 for py in 0..h {
                     for px in 0..w {
@@ -2924,14 +3492,21 @@ impl Canvas {
                     }
                 }
             }
-            _ => anyhow::bail!("gradient_type must be 'linear' or 'radial', got '{}'", gradient_type),
+            _ => anyhow::bail!(
+                "gradient_type must be 'linear' or 'radial', got '{}'",
+                gradient_type
+            ),
         }
         Ok(())
     }
 
     fn apply_shadow(
-        &mut self, offset_x: f32, offset_y: f32, blur_radius: f32,
-        color: &str, opacity: f32,
+        &mut self,
+        offset_x: f32,
+        offset_y: f32,
+        blur_radius: f32,
+        color: &str,
+        opacity: f32,
     ) -> anyhow::Result<()> {
         let [sr, sg, sb] = parse_hex_rgb(color)?;
         let alpha = opacity.clamp(0.0, 1.0);
@@ -2939,7 +3514,10 @@ impl Canvas {
         let h = self.height as i32;
         let uw = self.width;
         let name = self.active_layer.clone();
-        let layer = self.layers.iter().find(|l| l.name == name)
+        let layer = self
+            .layers
+            .iter()
+            .find(|l| l.name == name)
             .ok_or_else(|| OmniDrawError::LayerNotFound(name.clone()))?;
 
         let mut shadow_alpha = vec![0.0f32; (uw * self.height) as usize];
@@ -2948,8 +3526,11 @@ impl Canvas {
 
         for y in 0..h {
             for x in 0..w {
-                let src_a = layer.pixels[((y as u32 * uw + x as u32) * 4 + 3) as usize] as f32 / 255.0;
-                if src_a < 0.004 { continue; }
+                let src_a =
+                    layer.pixels[((y as u32 * uw + x as u32) * 4 + 3) as usize] as f32 / 255.0;
+                if src_a < 0.004 {
+                    continue;
+                }
                 let sx = x + ox;
                 let sy = y + oy;
                 if sx >= 0 && sx < w && sy >= 0 && sy < h {
@@ -2970,7 +3551,9 @@ impl Canvas {
 
         for i in 0..pixel_count {
             let sa = shadow_alpha[i];
-            if sa < 0.004 { continue; }
+            if sa < 0.004 {
+                continue;
+            }
             let a = (sa * 255.0).round() as u8;
             let idx = i * 4;
             alpha_blend_pixel(&mut layer.pixels, idx, [sr, sg, sb, a], BlendMode::Normal);
@@ -2979,7 +3562,9 @@ impl Canvas {
         for i in 0..pixel_count {
             let idx = i * 4;
             let oa = orig[idx + 3];
-            if oa == 0 { continue; }
+            if oa == 0 {
+                continue;
+            }
             layer.pixels[idx] = orig[idx];
             layer.pixels[idx + 1] = orig[idx + 1];
             layer.pixels[idx + 2] = orig[idx + 2];
@@ -2989,12 +3574,15 @@ impl Canvas {
             if sa > 0.004 {
                 let behind_a = (sa * 255.0).round() as u8;
                 let combined = [sr, sg, sb, behind_a];
-                let final_a = combined[3] as f32 / 255.0 + oa as f32 / 255.0 * (1.0 - combined[3] as f32 / 255.0);
+                let final_a = combined[3] as f32 / 255.0
+                    + oa as f32 / 255.0 * (1.0 - combined[3] as f32 / 255.0);
                 if final_a > 0.0 {
                     for c in 0..3 {
                         let sc = orig[idx + c] as f32 / 255.0;
                         let dc = combined[c] as f32 / 255.0;
-                        let out = (sc * (oa as f32 / 255.0) + dc * (combined[3] as f32 / 255.0) * (1.0 - oa as f32 / 255.0)) / final_a;
+                        let out = (sc * (oa as f32 / 255.0)
+                            + dc * (combined[3] as f32 / 255.0) * (1.0 - oa as f32 / 255.0))
+                            / final_a;
                         layer.pixels[idx + c] = (out * 255.0).round().clamp(0.0, 255.0) as u8;
                     }
                     layer.pixels[idx + 3] = (final_a * 255.0).round().clamp(0.0, 255.0) as u8;
@@ -3007,7 +3595,9 @@ impl Canvas {
 
     fn apply_blur(&mut self, radius: f32) {
         let radius = radius.max(0.0);
-        if radius < 0.5 { return; }
+        if radius < 0.5 {
+            return;
+        }
         let w = self.width;
         let h = self.height;
         let name = self.active_layer.clone();
@@ -3075,7 +3665,11 @@ impl Canvas {
         Ok(())
     }
 
-    fn draw_bezier_stroke(&mut self, control_points: &[Point], brush: &Brush) -> anyhow::Result<()> {
+    fn draw_bezier_stroke(
+        &mut self,
+        control_points: &[Point],
+        brush: &Brush,
+    ) -> anyhow::Result<()> {
         if !(control_points.len() == 3 || control_points.len() == 4) {
             anyhow::bail!("bezier requires exactly 3 (quadratic) or 4 (cubic) points");
         }
@@ -3084,7 +3678,10 @@ impl Canvas {
             match d {
                 Some(dv) => {
                     let mt = 1.0 - t;
-                    mt.powi(3) * a + 3.0 * mt.powi(2) * t * b + 3.0 * mt * t.powi(2) * c + t.powi(3) * dv
+                    mt.powi(3) * a
+                        + 3.0 * mt.powi(2) * t * b
+                        + 3.0 * mt * t.powi(2) * c
+                        + t.powi(3) * dv
                 }
                 None => {
                     let mt = 1.0 - t;
@@ -3126,7 +3723,12 @@ impl Canvas {
                     (Some(a), Some(b), Some(c), d) => Some(sample_scalar(t, a, b, c, d)),
                     _ => None,
                 };
-                Point { x, y, pressure, opacity }
+                Point {
+                    x,
+                    y,
+                    pressure,
+                    opacity,
+                }
             })
             .collect::<Vec<_>>();
         self.draw_stroke(&sampled, brush)
@@ -3139,7 +3741,11 @@ impl Canvas {
         let w = self.width as usize;
         let h = self.height as usize;
         let layer_name = self.active_layer.clone();
-        let layer = self.layers.iter_mut().find(|l| l.name == layer_name).unwrap();
+        let layer = self
+            .layers
+            .iter_mut()
+            .find(|l| l.name == layer_name)
+            .unwrap();
         let mut prev = points[0];
 
         for pt in points.iter().skip(1) {
@@ -3170,8 +3776,10 @@ impl Canvas {
                         if local_x * local_x + local_y * local_y > radius * radius {
                             continue;
                         }
-                        let sample_x = (src_x + local_x).round().clamp(0.0, w as f32 - 1.0) as usize;
-                        let sample_y = (src_y + local_y).round().clamp(0.0, h as f32 - 1.0) as usize;
+                        let sample_x =
+                            (src_x + local_x).round().clamp(0.0, w as f32 - 1.0) as usize;
+                        let sample_y =
+                            (src_y + local_y).round().clamp(0.0, h as f32 - 1.0) as usize;
                         let src_idx = (sample_y * w + sample_x) * 4;
                         let dst_idx = (py * w + px) * 4;
                         for c in 0..4 {
@@ -3194,7 +3802,11 @@ impl Canvas {
         let mut prev_char = None;
         for ch in text.chars() {
             let font = if ch.is_ascii() {
-                if bold { &fonts.bold } else { &fonts.regular }
+                if bold {
+                    &fonts.bold
+                } else {
+                    &fonts.regular
+                }
             } else {
                 &fonts.cjk_regular
             };
@@ -3227,7 +3839,12 @@ impl Canvas {
         width
     }
 
-    fn wrap_text_lines(font: &fontdue::Font, text: &str, font_size: f32, max_width: f32) -> Vec<String> {
+    fn wrap_text_lines(
+        font: &fontdue::Font,
+        text: &str,
+        font_size: f32,
+        max_width: f32,
+    ) -> Vec<String> {
         let mut lines = Vec::new();
         for paragraph in text.split('\n') {
             if paragraph.is_empty() {
@@ -3241,17 +3858,23 @@ impl Canvas {
                 } else {
                     format!("{current} {word}")
                 };
-                if Self::measure_text_width(font, &candidate, font_size) <= max_width || current.is_empty() {
+                if Self::measure_text_width(font, &candidate, font_size) <= max_width
+                    || current.is_empty()
+                {
                     current = candidate;
                     continue;
                 }
                 lines.push(current);
                 current = word.to_string();
-                while Self::measure_text_width(font, &current, font_size) > max_width && current.chars().count() > 1 {
+                while Self::measure_text_width(font, &current, font_size) > max_width
+                    && current.chars().count() > 1
+                {
                     let mut chunk = String::new();
                     for ch in current.chars() {
                         let next = format!("{chunk}{ch}");
-                        if !chunk.is_empty() && Self::measure_text_width(font, &next, font_size) > max_width {
+                        if !chunk.is_empty()
+                            && Self::measure_text_width(font, &next, font_size) > max_width
+                        {
                             lines.push(chunk);
                             chunk = ch.to_string();
                         } else {
@@ -3282,7 +3905,11 @@ impl Canvas {
         opacity: f32,
     ) -> anyhow::Result<()> {
         let fonts = embedded_fonts();
-        let font = if font_weight == "bold" { &fonts.bold } else { &fonts.regular };
+        let font = if font_weight == "bold" {
+            &fonts.bold
+        } else {
+            &fonts.regular
+        };
         let bold = font_weight == "bold";
         let line_height = line_height.unwrap_or(font_size * 1.25).max(font_size);
         let max_lines = (height / line_height).floor().max(1.0) as usize;
@@ -3298,7 +3925,15 @@ impl Canvas {
                 "right" => x + (width - line_width).max(0.0),
                 _ => x,
             };
-            self.draw_text(draw_x, line_y, &line, font_size, color, font_weight, opacity)?;
+            self.draw_text(
+                draw_x,
+                line_y,
+                &line,
+                font_size,
+                color,
+                font_weight,
+                opacity,
+            )?;
         }
         Ok(())
     }
@@ -3334,7 +3969,11 @@ impl Canvas {
 
             let is_ascii = ch.is_ascii();
             let font = if is_ascii {
-                if font_weight == "bold" { &fonts.bold } else { &fonts.regular }
+                if font_weight == "bold" {
+                    &fonts.bold
+                } else {
+                    &fonts.regular
+                }
             } else {
                 &fonts.cjk_regular
             };
@@ -3451,7 +4090,10 @@ fn deterministic_hash(seed: u32) -> u32 {
 }
 
 fn deterministic_hash_2d(x: u32, y: u32) -> u32 {
-    deterministic_hash(x.wrapping_mul(374761393).wrapping_add(y.wrapping_mul(668265263)))
+    deterministic_hash(
+        x.wrapping_mul(374761393)
+            .wrapping_add(y.wrapping_mul(668265263)),
+    )
 }
 
 fn jitter_hash_channel(hash: u32, channel: u8) -> f32 {
@@ -3661,10 +4303,14 @@ fn stamp_to_alpha(
                 // Custom tip: use un-aspect-corrected local coords for sampling
                 let lx_raw = dx * cos_a + dy * sin_a;
                 let ly_raw = -dx * sin_a + dy * cos_a;
-                if d2 > r2 * 1.05 { continue; } // small margin for interpolation
+                if d2 > r2 * 1.05 {
+                    continue;
+                } // small margin for interpolation
                 sample_tip(t, lx_raw, ly_raw, radius)
             } else {
-                if d2 > r2 { continue; }
+                if d2 > r2 {
+                    continue;
+                }
                 let dist_ratio = d2.sqrt() / radius;
                 compute_falloff(dist_ratio, hardness)
             };
@@ -3736,10 +4382,14 @@ fn stamp_to_alpha_colored(
             let falloff = if let Some(t) = tip {
                 let lx_raw = dx * cos_a + dy * sin_a;
                 let ly_raw = -dx * sin_a + dy * cos_a;
-                if d2 > r2 * 1.05 { continue; }
+                if d2 > r2 * 1.05 {
+                    continue;
+                }
                 sample_tip(t, lx_raw, ly_raw, radius)
             } else {
-                if d2 > r2 { continue; }
+                if d2 > r2 {
+                    continue;
+                }
                 let dist_ratio = d2.sqrt() / radius;
                 compute_falloff(dist_ratio, hardness)
             };
@@ -3855,7 +4505,9 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             name: name.clone(),
             opacity: *opacity,
         },
-        DrawCommand::LayerSelect { layer } => DrawCommand::LayerSelect { layer: layer.clone() },
+        DrawCommand::LayerSelect { layer } => DrawCommand::LayerSelect {
+            layer: layer.clone(),
+        },
         DrawCommand::LayerSetOpacity { layer, opacity } => DrawCommand::LayerSetOpacity {
             layer: layer.clone(),
             opacity: *opacity,
@@ -3872,12 +4524,24 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             color: color.clone(),
             opacity: *opacity,
         },
-        DrawCommand::Erase { points, size, hardness } => DrawCommand::Erase {
+        DrawCommand::Erase {
+            points,
+            size,
+            hardness,
+        } => DrawCommand::Erase {
             points: scale_points(points, scale),
             size: *size * scale,
             hardness: *hardness,
         },
-        DrawCommand::Scatter { cx, cy, rx, ry, count, brush, seed } => DrawCommand::Scatter {
+        DrawCommand::Scatter {
+            cx,
+            cy,
+            rx,
+            ry,
+            count,
+            brush,
+            seed,
+        } => DrawCommand::Scatter {
             cx: *cx * scale,
             cy: *cy * scale,
             rx: *rx * scale,
@@ -3886,7 +4550,11 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             brush: scale_brush(brush, scale),
             seed: *seed,
         },
-        DrawCommand::FillPath { vertices, color, opacity } => DrawCommand::FillPath {
+        DrawCommand::FillPath {
+            vertices,
+            color,
+            opacity,
+        } => DrawCommand::FillPath {
             vertices: scale_points(vertices, scale),
             color: color.clone(),
             opacity: *opacity,
@@ -3899,7 +4567,15 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             grain: grain.clone(),
             intensity: *intensity,
         },
-        DrawCommand::Text { x, y, text, font_size, color, font_weight, opacity } => DrawCommand::Text {
+        DrawCommand::Text {
+            x,
+            y,
+            text,
+            font_size,
+            color,
+            font_weight,
+            opacity,
+        } => DrawCommand::Text {
             x: *x * scale,
             y: *y * scale,
             text: text.clone(),
@@ -3908,7 +4584,19 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             font_weight: font_weight.clone(),
             opacity: *opacity,
         },
-        DrawCommand::TextBox { x, y, width, height, text, font_size, color, font_weight, align, line_height, opacity } => DrawCommand::TextBox {
+        DrawCommand::TextBox {
+            x,
+            y,
+            width,
+            height,
+            text,
+            font_size,
+            color,
+            font_weight,
+            align,
+            line_height,
+            opacity,
+        } => DrawCommand::TextBox {
             x: *x * scale,
             y: *y * scale,
             width: *width * scale,
@@ -3921,7 +4609,17 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             line_height: line_height.map(|v| v * scale),
             opacity: *opacity,
         },
-        DrawCommand::Rect { x, y, width, height, radius, fill, stroke, stroke_width, opacity } => DrawCommand::Rect {
+        DrawCommand::Rect {
+            x,
+            y,
+            width,
+            height,
+            radius,
+            fill,
+            stroke,
+            stroke_width,
+            opacity,
+        } => DrawCommand::Rect {
             x: *x * scale,
             y: *y * scale,
             width: *width * scale,
@@ -3932,7 +4630,16 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             stroke_width: *stroke_width * scale,
             opacity: *opacity,
         },
-        DrawCommand::Ellipse { cx, cy, rx, ry, fill, stroke, stroke_width, opacity } => DrawCommand::Ellipse {
+        DrawCommand::Ellipse {
+            cx,
+            cy,
+            rx,
+            ry,
+            fill,
+            stroke,
+            stroke_width,
+            opacity,
+        } => DrawCommand::Ellipse {
             cx: *cx * scale,
             cy: *cy * scale,
             rx: *rx * scale,
@@ -3942,7 +4649,15 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             stroke_width: *stroke_width * scale,
             opacity: *opacity,
         },
-        DrawCommand::Line { x1, y1, x2, y2, width, color, opacity } => DrawCommand::Line {
+        DrawCommand::Line {
+            x1,
+            y1,
+            x2,
+            y2,
+            width,
+            color,
+            opacity,
+        } => DrawCommand::Line {
             x1: *x1 * scale,
             y1: *y1 * scale,
             x2: *x2 * scale,
@@ -3951,7 +4666,16 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             color: color.clone(),
             opacity: *opacity,
         },
-        DrawCommand::Arrow { x1, y1, x2, y2, width, color, head_size, opacity } => DrawCommand::Arrow {
+        DrawCommand::Arrow {
+            x1,
+            y1,
+            x2,
+            y2,
+            width,
+            color,
+            head_size,
+            opacity,
+        } => DrawCommand::Arrow {
             x1: *x1 * scale,
             y1: *y1 * scale,
             x2: *x2 * scale,
@@ -3961,7 +4685,17 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             head_size: head_size.map(|h| h * scale),
             opacity: *opacity,
         },
-        DrawCommand::Polygon { cx, cy, r, sides, rotation, fill, stroke, stroke_width, opacity } => DrawCommand::Polygon {
+        DrawCommand::Polygon {
+            cx,
+            cy,
+            r,
+            sides,
+            rotation,
+            fill,
+            stroke,
+            stroke_width,
+            opacity,
+        } => DrawCommand::Polygon {
             cx: *cx * scale,
             cy: *cy * scale,
             r: *r * scale,
@@ -3976,7 +4710,17 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             points: scale_points(points, scale),
             brush: scale_brush(brush, scale),
         },
-        DrawCommand::Gradient { gradient_type, x1, y1, x2, y2, radius, color_start, color_end, opacity } => DrawCommand::Gradient {
+        DrawCommand::Gradient {
+            gradient_type,
+            x1,
+            y1,
+            x2,
+            y2,
+            radius,
+            color_start,
+            color_end,
+            opacity,
+        } => DrawCommand::Gradient {
             gradient_type: gradient_type.clone(),
             x1: *x1 * scale,
             y1: *y1 * scale,
@@ -3987,7 +4731,13 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             color_end: color_end.clone(),
             opacity: *opacity,
         },
-        DrawCommand::Shadow { offset_x, offset_y, blur_radius, color, opacity } => DrawCommand::Shadow {
+        DrawCommand::Shadow {
+            offset_x,
+            offset_y,
+            blur_radius,
+            color,
+            opacity,
+        } => DrawCommand::Shadow {
             offset_x: *offset_x * scale,
             offset_y: *offset_y * scale,
             blur_radius: *blur_radius * scale,
@@ -4016,7 +4766,11 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
         DrawCommand::Flip { direction } => DrawCommand::Flip {
             direction: direction.clone(),
         },
-        DrawCommand::Smudge { points, size, strength } => DrawCommand::Smudge {
+        DrawCommand::Smudge {
+            points,
+            size,
+            strength,
+        } => DrawCommand::Smudge {
             points: scale_points(points, scale),
             size: *size * scale,
             strength: *strength,
@@ -4025,16 +4779,27 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             segments: scale_path_segments(segments, scale),
             brush: scale_brush(brush, scale),
         },
-        DrawCommand::PathShape { segments, fill, stroke, stroke_width, opacity } => {
-            DrawCommand::PathShape {
-                segments: scale_path_segments(segments, scale),
-                fill: fill.clone(),
-                stroke: stroke.clone(),
-                stroke_width: *stroke_width * scale,
-                opacity: *opacity,
-            }
-        }
-        DrawCommand::Image { x, y, width, height, data, opacity } => DrawCommand::Image {
+        DrawCommand::PathShape {
+            segments,
+            fill,
+            stroke,
+            stroke_width,
+            opacity,
+        } => DrawCommand::PathShape {
+            segments: scale_path_segments(segments, scale),
+            fill: fill.clone(),
+            stroke: stroke.clone(),
+            stroke_width: *stroke_width * scale,
+            opacity: *opacity,
+        },
+        DrawCommand::Image {
+            x,
+            y,
+            width,
+            height,
+            data,
+            opacity,
+        } => DrawCommand::Image {
             x: *x * scale,
             y: *y * scale,
             width: *width * scale,
@@ -4042,7 +4807,13 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             data: data.clone(),
             opacity: *opacity,
         },
-        DrawCommand::ClipRect { x, y, width, height, radius } => DrawCommand::ClipRect {
+        DrawCommand::ClipRect {
+            x,
+            y,
+            width,
+            height,
+            radius,
+        } => DrawCommand::ClipRect {
             x: *x * scale,
             y: *y * scale,
             width: *width * scale,
@@ -4058,7 +4829,14 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
         DrawCommand::ClipPath { vertices } => DrawCommand::ClipPath {
             vertices: scale_points(vertices, scale),
         },
-        DrawCommand::MaskImage { x, y, width, height, data, invert } => DrawCommand::MaskImage {
+        DrawCommand::MaskImage {
+            x,
+            y,
+            width,
+            height,
+            data,
+            invert,
+        } => DrawCommand::MaskImage {
             x: *x * scale,
             y: *y * scale,
             width: *width * scale,
@@ -4077,15 +4855,28 @@ fn scale_path_segments(segments: &[PathSegment], scale: f32) -> Vec<PathSegment>
     segments
         .iter()
         .map(|s| match s {
-            PathSegment::MoveTo { x, y } => PathSegment::MoveTo { x: x * scale, y: y * scale },
-            PathSegment::LineTo { x, y } => PathSegment::LineTo { x: x * scale, y: y * scale },
+            PathSegment::MoveTo { x, y } => PathSegment::MoveTo {
+                x: x * scale,
+                y: y * scale,
+            },
+            PathSegment::LineTo { x, y } => PathSegment::LineTo {
+                x: x * scale,
+                y: y * scale,
+            },
             PathSegment::QuadTo { cx, cy, x, y } => PathSegment::QuadTo {
                 cx: cx * scale,
                 cy: cy * scale,
                 x: x * scale,
                 y: y * scale,
             },
-            PathSegment::CubicTo { cx1, cy1, cx2, cy2, x, y } => PathSegment::CubicTo {
+            PathSegment::CubicTo {
+                cx1,
+                cy1,
+                cx2,
+                cy2,
+                x,
+                y,
+            } => PathSegment::CubicTo {
                 cx1: cx1 * scale,
                 cy1: cy1 * scale,
                 cx2: cx2 * scale,
@@ -4378,7 +5169,12 @@ fn flatten_path_segments(segments: &[PathSegment]) -> Vec<(f32, f32)> {
                 cx = *x;
                 cy = *y;
             }
-            PathSegment::QuadTo { cx: qcx, cy: qcy, x, y } => {
+            PathSegment::QuadTo {
+                cx: qcx,
+                cy: qcy,
+                x,
+                y,
+            } => {
                 for i in 1..=8u32 {
                     let t = i as f32 / 8.0;
                     let it = 1.0 - t;
@@ -4389,7 +5185,14 @@ fn flatten_path_segments(segments: &[PathSegment]) -> Vec<(f32, f32)> {
                 cx = *x;
                 cy = *y;
             }
-            PathSegment::CubicTo { cx1, cy1, cx2, cy2, x, y } => {
+            PathSegment::CubicTo {
+                cx1,
+                cy1,
+                cx2,
+                cy2,
+                x,
+                y,
+            } => {
                 for i in 1..=12u32 {
                     let t = i as f32 / 12.0;
                     let it = 1.0 - t;
@@ -4443,7 +5246,11 @@ fn ellipse_fill_coverage(px: f32, py: f32, cx: f32, cy: f32, rx: f32, ry: f32) -
     let dx = (px - cx) / rx;
     let dy = (py - cy) / ry;
     let d2 = dx * dx + dy * dy;
-    if d2 <= 1.0 { 1.0 } else { 0.0 }
+    if d2 <= 1.0 {
+        1.0
+    } else {
+        0.0
+    }
 }
 
 fn count_non_empty_pixels(pixels: &[u8]) -> usize {
@@ -4467,7 +5274,11 @@ fn compute_non_empty_bounds(pixels: &[u8], width: u32, height: u32) -> Option<[u
             found = true;
         }
     }
-    if found { Some([min_x, min_y, max_x, max_y]) } else { None }
+    if found {
+        Some([min_x, min_y, max_x, max_y])
+    } else {
+        None
+    }
 }
 
 impl Canvas {
@@ -4517,9 +5328,15 @@ impl Canvas {
                 let out_a = src_a + dst_a * (1.0 - src_a);
                 if out_a > 0.0 {
                     let inv_out_a = 1.0 / out_a;
-                    pixels[di] = ((src_r as f32 * src_a + pixels[di] as f32 * dst_a * (1.0 - src_a)) * inv_out_a) as u8;
-                    pixels[di + 1] = ((src_g as f32 * src_a + pixels[di + 1] as f32 * dst_a * (1.0 - src_a)) * inv_out_a) as u8;
-                    pixels[di + 2] = ((src_b as f32 * src_a + pixels[di + 2] as f32 * dst_a * (1.0 - src_a)) * inv_out_a) as u8;
+                    pixels[di] = ((src_r as f32 * src_a
+                        + pixels[di] as f32 * dst_a * (1.0 - src_a))
+                        * inv_out_a) as u8;
+                    pixels[di + 1] = ((src_g as f32 * src_a
+                        + pixels[di + 1] as f32 * dst_a * (1.0 - src_a))
+                        * inv_out_a) as u8;
+                    pixels[di + 2] = ((src_b as f32 * src_a
+                        + pixels[di + 2] as f32 * dst_a * (1.0 - src_a))
+                        * inv_out_a) as u8;
                     pixels[di + 3] = (out_a * 255.0).round() as u8;
                 }
             }
@@ -4534,7 +5351,12 @@ impl Canvas {
         }
         let points: Vec<Point> = pts_2d
             .iter()
-            .map(|&(x, y)| Point { x, y, pressure: 1.0, opacity: None })
+            .map(|&(x, y)| Point {
+                x,
+                y,
+                pressure: 1.0,
+                opacity: None,
+            })
             .collect();
         self.draw_stroke(&points, brush)
     }
@@ -4578,7 +5400,12 @@ impl Canvas {
         if let Some(stroke_color) = stroke {
             let points: Vec<Point> = pts_2d
                 .iter()
-                .map(|&(x, y)| Point { x, y, pressure: 1.0, opacity: None })
+                .map(|&(x, y)| Point {
+                    x,
+                    y,
+                    pressure: 1.0,
+                    opacity: None,
+                })
                 .collect();
             let mut b = Brush {
                 r#type: BrushType::Round,
@@ -4721,7 +5548,11 @@ impl Canvas {
             let ty = ty.min(img.height - 1);
             let si = (ty * img.width + tx) * 4;
             let a = img.rgba[si + 3] as f32 / 255.0;
-            if invert { 1.0 - a } else { a }
+            if invert {
+                1.0 - a
+            } else {
+                a
+            }
         })
     }
 
@@ -4735,7 +5566,11 @@ impl Canvas {
             .clone();
         self.apply_active_layer_mask(|i| {
             let a = mask_pixels[i * 4 + 3] as f32 / 255.0;
-            if invert { 1.0 - a } else { a }
+            if invert {
+                1.0 - a
+            } else {
+                a
+            }
         })
     }
 }

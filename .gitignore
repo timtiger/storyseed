@@ -1,8 +1,32 @@
 target/
 zzbuild/
+zzbuild-live/
+zzbuild-live2/
+build/
+dist/
+*.egg-info/
+output/
 
 ref_*.png
 scene_*.png
 aa_*.png
+omnidraw-v010-validation*.png
+omnidraw-v010-validation.omnidraw
+omnidraw-real-png-*.png
+omnidraw-react-real-png-*.png
+rust-topic*.png
+react-topic*.png
 
 *.tmp
+.env.creem
+.env.local
+.env*.local
+
+# Website build
+apps/website/.next/
+apps/website/out/
+apps/website/node_modules/
+apps/website/.vercel/
+
+# OmniDraw project files (examples)
+apps/website/examples/
