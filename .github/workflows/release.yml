@@ -46,7 +46,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Python build tools
-        run: pip install build wheel
+        run: pip install build wheel setuptools
 
       - name: Verify Rust binary exists
         run: ls -la target/${{ matrix.rust-target }}/release/${{ matrix.binary }}
