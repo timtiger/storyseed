@@ -26,9 +26,13 @@ jobs:
           components: clippy
 
       - name: Cargo clippy
+        env:
+          CARGO_TARGET_DIR: target
         run: cargo clippy --workspace --all-targets -- -D warnings -A dead_code
 
       - name: Cargo test
+        env:
+          CARGO_TARGET_DIR: target
         run: cargo test --workspace
 
   python:

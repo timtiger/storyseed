@@ -36,6 +36,8 @@ jobs:
           targets: ${{ matrix.rust-target }}
 
       - name: Build Rust binary
+        env:
+          CARGO_TARGET_DIR: target
         run: cargo build --bin omnidraw --release --target ${{ matrix.rust-target }}
 
       - name: Set up Python
