@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
-use omnidraw_core::{Canvas, CanvasStore, DrawCommand, ExportFormat};
+use omnidraw_core::{Canvas, CanvasInspect, CanvasStore, DrawCommand, ExportFormat};
 use rmcp::{
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
     model::*,
@@ -127,6 +127,24 @@ fn ok_canvas_text_only(c: &Canvas) -> ToolResult {
     Ok(CallToolResult::success(vec![Content::text(canvas_text(c))]))
 }
 
+fn inspect_canvas_text(ins: &CanvasInspect) -> String {
+    let mut out = format!(
+        "canvas_id={}, size={}x{}, dpi={}, revision={}, active_layer={}, command_count={}\nlayers:",
+        ins.id, ins.width, ins.height, ins.dpi, ins.revision, ins.active_layer, ins.command_count
+    );
+    for l in &ins.layers {
+        let bounds_str = match &l.bounds {
+            Some(b) => format!("[{},{},{},{}]", b[0], b[1], b[2], b[3]),
+            None => "empty".to_string(),
+        };
+        out.push_str(&format!(
+            "\n  name={}, opacity={:.2}, visible={}, non_empty_px={}, bounds={}",
+            l.name, l.opacity, l.visible, l.non_empty_pixels, bounds_str
+        ));
+    }
+    out
+}
+
 fn err_result(msg: impl std::fmt::Display) -> ToolResult {
     Ok(CallToolResult::error(vec![Content::text(msg.to_string())]))
 }
@@ -188,7 +206,7 @@ impl OmniDrawServer {
 
     #[tool(
         name = "draw",
-        description = "Execute drawing commands on a canvas. Each command is a JSON object with a \"type\" field.\n\nCore paint commands:\n- stroke, fill, erase, scatter, fill_path, bezier, smudge\n- diffuse, set_paper_grain\n\nVector/text commands:\n- text, text_box, rect, ellipse, line, arrow, polygon\n\nLayer commands:\n- layer_create, layer_select, layer_set_opacity, layer_set_visible, clear_layer\n\nTransform commands:\n- translate, rotate, scale, flip\n\nExamples:\n- {\"type\":\"stroke\", \"points\":[[x,y,pressure],...], \"brush\":{\"size\":10, \"color\":\"#000000\"}}\n- {\"type\":\"bezier\", \"points\":[[x0,y0,p0],[x1,y1,p1],[x2,y2,p2],[x3,y3,p3]], \"brush\":{...}}\n- {\"type\":\"text_box\", \"x\":20, \"y\":40, \"width\":240, \"height\":120, \"text\":\"Hello\", \"font_size\":24, \"color\":\"#000000\", \"align\":\"center\"}\n- {\"type\":\"polygon\", \"cx\":120, \"cy\":120, \"r\":60, \"sides\":6, \"rotation\":30, \"fill\":\"#FFFFFF\", \"stroke\":\"#000000\"}\n- {\"type\":\"smudge\", \"points\":[[x,y,p],...], \"size\":24, \"strength\":0.4}\n\nBrush fields: size, hardness, opacity, color, spacing, flow, blend_mode, angle, size_jitter, opacity_jitter, texture, color_end, size_end, wetness, tip_image, angle_follow_stroke, position_jitter.\nBlend modes: normal, multiply, screen, overlay, soft_light, color_dodge, color_burn.\nPoints: [x,y], [x,y,pressure], or [x,y,pressure,opacity].\nText: font_weight = regular/bold. text_box align = left/center/right.\n\nSet return_image=true only when you need to inspect the canvas. Default false for speed."
+        description = "Execute drawing commands on a canvas. Each command is a JSON object with a \"type\" field.\n\nPaint commands: stroke, fill, erase, scatter, fill_path, bezier, smudge\nEffect commands: diffuse, set_paper_grain\nVector/text: text, text_box, rect, ellipse, line, arrow, polygon\nPath commands: path_stroke, path_shape  (use segments: [{\"type\":\"move_to\",\"x\":0,\"y\":0},{\"type\":\"line_to\",\"x\":100,\"y\":100},{\"type\":\"cubic_to\",\"cx1\":...,\"cy1\":...,\"cx2\":...,\"cy2\":...,\"x\":...,\"y\":...},{\"type\":\"close\"}])\nImage: {\"type\":\"image\",\"x\":0,\"y\":0,\"width\":200,\"height\":200,\"data\":\"<base64>\",\"opacity\":1.0}\nClip commands: clip_rect, clip_ellipse, clip_path  (destructively clip active layer alpha)\nMask commands: mask_image, mask_layer  (multiply active layer alpha by mask)\nLayer commands: layer_create, layer_select, layer_set_opacity, layer_set_visible, clear_layer\nTransform commands: translate, rotate, scale, flip\n\nText supports Chinese (Simplified) characters automatically via embedded Noto Sans SC.\n\nSet return_image=true only when you need to visually inspect the result. Use inspect_canvas for structural scene info."
     )]
     fn draw(&self, Parameters(args): Parameters<DrawArgs>) -> ToolResult {
         let commands: Vec<DrawCommand> = match args
@@ -436,6 +454,21 @@ impl OmniDrawServer {
                 Ok(CallToolResult::success(vec![Content::text(info_text)]))
             }
             Err(e) => err_result(format!("load_project failed: {e}")),
+        }
+    }
+
+    #[tool(
+        name = "inspect_canvas",
+        description = "Return structured canvas inspection data: size, revision, command_count, active_layer, and per-layer visibility/non-empty pixel count/bounds. Use this instead of get_canvas when you need scene structure rather than pixels."
+    )]
+    fn inspect_canvas(&self, Parameters(args): Parameters<CanvasIdArgs>) -> ToolResult {
+        let store = self.store.lock().unwrap();
+        match store.get(&args.canvas_id) {
+            Ok(c) => {
+                let ins = c.inspect();
+                Ok(CallToolResult::success(vec![Content::text(inspect_canvas_text(&ins))]))
+            }
+            Err(e) => err_result(e),
         }
     }
 

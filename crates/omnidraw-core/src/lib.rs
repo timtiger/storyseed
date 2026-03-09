@@ -173,6 +173,27 @@ struct TipImage {
     alpha: Vec<f32>,
 }
 
+#[derive(Debug, Clone)]
+struct RasterImage {
+    width: usize,
+    height: usize,
+    rgba: Vec<u8>,
+}
+
+fn decode_raster_image(base64_image: &str) -> Option<RasterImage> {
+    use image::GenericImageView;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(base64_image)
+        .ok()?;
+    let img = image::load_from_memory(&bytes).ok()?;
+    let (w, h) = img.dimensions();
+    Some(RasterImage {
+        width: w as usize,
+        height: h as usize,
+        rgba: img.to_rgba8().into_raw(),
+    })
+}
+
 fn decode_tip_image(base64_png: &str) -> Option<TipImage> {
     use image::GenericImageView;
     let bytes = base64::engine::general_purpose::STANDARD.decode(base64_png).ok()?;
@@ -367,6 +388,27 @@ pub enum ExportFormat {
 }
 
 // ---------------------------------------------------------------------------
+// Public types — Path segments
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum PathSegment {
+    MoveTo { x: f32, y: f32 },
+    LineTo { x: f32, y: f32 },
+    QuadTo { cx: f32, cy: f32, x: f32, y: f32 },
+    CubicTo {
+        cx1: f32,
+        cy1: f32,
+        cx2: f32,
+        cy2: f32,
+        x: f32,
+        y: f32,
+    },
+    Close,
+}
+
+// ---------------------------------------------------------------------------
 // Public types — Draw commands
 // ---------------------------------------------------------------------------
 
@@ -429,6 +471,23 @@ pub enum DrawCommand {
         #[serde(default = "default_one")]
         opacity: f32,
     },
+    /// Stroke along a richer path (move_to / line_to / quad_to / cubic_to / close).
+    PathStroke {
+        segments: Vec<PathSegment>,
+        brush: Brush,
+    },
+    /// Fill and/or stroke a richer closed path shape.
+    PathShape {
+        segments: Vec<PathSegment>,
+        #[serde(default)]
+        fill: Option<String>,
+        #[serde(default)]
+        stroke: Option<String>,
+        #[serde(default = "default_stroke_width")]
+        stroke_width: f32,
+        #[serde(default = "default_one")]
+        opacity: f32,
+    },
     /// Simulate ink/paint diffusion on the active layer.
     /// Each step spreads colored pixels outward, creating a bleed/bloom effect.
     Diffuse {
@@ -444,6 +503,53 @@ pub enum DrawCommand {
         /// Grain intensity 0.0-1.0 (0 = no effect, 1 = maximum texture)
         #[serde(default = "default_grain_intensity")]
         intensity: f32,
+    },
+    /// Place an embedded raster image (base64 PNG/JPEG/WebP) onto the active layer.
+    Image {
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+        /// Base64-encoded image data (PNG, JPEG, or WebP)
+        data: String,
+        #[serde(default = "default_one")]
+        opacity: f32,
+    },
+    /// Destructively clip the active layer to a (optionally rounded) rectangle.
+    ClipRect {
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+        #[serde(default)]
+        radius: f32,
+    },
+    /// Destructively clip the active layer to an ellipse.
+    ClipEllipse {
+        cx: f32,
+        cy: f32,
+        rx: f32,
+        ry: f32,
+    },
+    /// Destructively clip the active layer to a polygon.
+    ClipPath {
+        vertices: Vec<Point>,
+    },
+    /// Multiply the active layer's alpha by an embedded image's alpha channel.
+    MaskImage {
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+        data: String,
+        #[serde(default)]
+        invert: bool,
+    },
+    /// Multiply the active layer's alpha by another layer's alpha channel.
+    MaskLayer {
+        layer: String,
+        #[serde(default)]
+        invert: bool,
     },
     /// Render text onto the active layer.
     Text {
@@ -712,18 +818,41 @@ pub struct LayerInfo {
     pub visible: bool,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct LayerInspect {
+    pub name: String,
+    pub opacity: f32,
+    pub visible: bool,
+    pub non_empty_pixels: usize,
+    pub bounds: Option<[u32; 4]>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CanvasInspect {
+    pub id: String,
+    pub width: u32,
+    pub height: u32,
+    pub dpi: u32,
+    pub revision: u64,
+    pub active_layer: String,
+    pub command_count: usize,
+    pub layers: Vec<LayerInspect>,
+}
+
 // ---------------------------------------------------------------------------
-// Font system (embedded Inter font)
+// Font system (embedded Inter font + CJK fallback)
 // ---------------------------------------------------------------------------
 
 static FONT_REGULAR: &[u8] = include_bytes!("../fonts/Inter-Regular.ttf");
 static FONT_BOLD: &[u8] = include_bytes!("../fonts/Inter-Bold.ttf");
+static FONT_CJK_REGULAR: &[u8] = include_bytes!("../fonts/NotoSansSC-Regular.ttf");
 
 use std::sync::OnceLock;
 
 struct EmbeddedFonts {
     regular: fontdue::Font,
     bold: fontdue::Font,
+    cjk_regular: fontdue::Font,
 }
 
 fn embedded_fonts() -> &'static EmbeddedFonts {
@@ -733,6 +862,8 @@ fn embedded_fonts() -> &'static EmbeddedFonts {
         EmbeddedFonts {
             regular: fontdue::Font::from_bytes(FONT_REGULAR, settings).expect("bad Inter-Regular"),
             bold: fontdue::Font::from_bytes(FONT_BOLD, settings).expect("bad Inter-Bold"),
+            cjk_regular: fontdue::Font::from_bytes(FONT_CJK_REGULAR, settings)
+                .expect("bad NotoSansSC-Regular"),
         }
     })
 }
@@ -871,6 +1002,29 @@ impl Canvas {
                     name: l.name.clone(),
                     opacity: l.opacity,
                     visible: l.visible,
+                })
+                .collect(),
+        }
+    }
+
+    pub fn inspect(&self) -> CanvasInspect {
+        CanvasInspect {
+            id: self.id.clone(),
+            width: self.width,
+            height: self.height,
+            dpi: self.dpi,
+            revision: self.revision,
+            active_layer: self.active_layer.clone(),
+            command_count: self.scene.commands.len(),
+            layers: self
+                .layers
+                .iter()
+                .map(|l| LayerInspect {
+                    name: l.name.clone(),
+                    opacity: l.opacity,
+                    visible: l.visible,
+                    non_empty_pixels: count_non_empty_pixels(&l.pixels),
+                    bounds: compute_non_empty_bounds(&l.pixels, self.width, self.height),
                 })
                 .collect(),
         }
@@ -1197,6 +1351,7 @@ impl Canvas {
             | DrawCommand::Erase { .. }
             | DrawCommand::Scatter { .. }
             | DrawCommand::FillPath { .. }
+            | DrawCommand::PathStroke { .. }
             | DrawCommand::Bezier { .. }
             | DrawCommand::Smudge { .. } => self.apply_brush_command(cmd, track_undo),
             DrawCommand::Text { .. }
@@ -1205,12 +1360,19 @@ impl Canvas {
             | DrawCommand::Ellipse { .. }
             | DrawCommand::Line { .. }
             | DrawCommand::Arrow { .. }
-            | DrawCommand::Polygon { .. } => self.apply_vector_command(cmd, track_undo),
+            | DrawCommand::Polygon { .. }
+            | DrawCommand::PathShape { .. }
+            | DrawCommand::Image { .. } => self.apply_vector_command(cmd, track_undo),
             DrawCommand::Gradient { .. }
             | DrawCommand::Shadow { .. }
             | DrawCommand::Blur { .. }
             | DrawCommand::Diffuse { .. }
-            | DrawCommand::SetPaperGrain { .. } => self.apply_effect_command(cmd, track_undo),
+            | DrawCommand::SetPaperGrain { .. }
+            | DrawCommand::ClipRect { .. }
+            | DrawCommand::ClipEllipse { .. }
+            | DrawCommand::ClipPath { .. }
+            | DrawCommand::MaskImage { .. }
+            | DrawCommand::MaskLayer { .. } => self.apply_effect_command(cmd, track_undo),
             DrawCommand::Translate { .. }
             | DrawCommand::Rotate { .. }
             | DrawCommand::Scale { .. }
@@ -1322,6 +1484,9 @@ impl Canvas {
                 }
                 self.smudge_stroke(points, *size, *strength);
             }
+            DrawCommand::PathStroke { segments, brush } => {
+                self.draw_path_stroke(segments, brush)?;
+            }
             _ => unreachable!(),
         }
         if track_undo {
@@ -1398,6 +1563,12 @@ impl Canvas {
                     *opacity,
                 )?;
             }
+            DrawCommand::PathShape { segments, fill, stroke, stroke_width, opacity } => {
+                self.draw_path_shape(segments, fill.as_deref(), stroke.as_deref(), *stroke_width, *opacity)?;
+            }
+            DrawCommand::Image { x, y, width, height, data, opacity } => {
+                self.draw_image(*x, *y, *width, *height, data, *opacity)?;
+            }
             _ => unreachable!(),
         }
         if track_undo {
@@ -1427,6 +1598,21 @@ impl Canvas {
                 self.set_paper_grain(grain, *intensity);
                 self.scene.surface.paper_grain_type = grain.clone();
                 self.scene.surface.paper_grain_intensity = *intensity;
+            }
+            DrawCommand::ClipRect { x, y, width, height, radius } => {
+                self.clip_rect(*x, *y, *width, *height, *radius);
+            }
+            DrawCommand::ClipEllipse { cx, cy, rx, ry } => {
+                self.clip_ellipse(*cx, *cy, *rx, *ry);
+            }
+            DrawCommand::ClipPath { vertices } => {
+                self.clip_path(vertices);
+            }
+            DrawCommand::MaskImage { x, y, width, height, data, invert } => {
+                self.mask_with_image(*x, *y, *width, *height, data, *invert)?;
+            }
+            DrawCommand::MaskLayer { layer, invert } => {
+                self.mask_with_layer(layer, *invert)?;
             }
             _ => unreachable!(),
         }
@@ -3001,6 +3187,29 @@ impl Canvas {
         }
     }
 
+    fn measure_text_width_str(text: &str, font_size: f32, bold: bool) -> f32 {
+        let fonts = embedded_fonts();
+        let px = font_size.max(1.0);
+        let mut width = 0.0f32;
+        let mut prev_char = None;
+        for ch in text.chars() {
+            let font = if ch.is_ascii() {
+                if bold { &fonts.bold } else { &fonts.regular }
+            } else {
+                &fonts.cjk_regular
+            };
+            if let Some(prev) = prev_char {
+                if let Some(k) = font.horizontal_kern(prev, ch, px) {
+                    width += k;
+                }
+            }
+            let metrics = font.metrics(ch, px);
+            width += metrics.advance_width;
+            prev_char = Some(ch);
+        }
+        width
+    }
+
     fn measure_text_width(font: &fontdue::Font, text: &str, font_size: f32) -> f32 {
         let px = font_size.max(1.0);
         let mut width = 0.0;
@@ -3074,6 +3283,7 @@ impl Canvas {
     ) -> anyhow::Result<()> {
         let fonts = embedded_fonts();
         let font = if font_weight == "bold" { &fonts.bold } else { &fonts.regular };
+        let bold = font_weight == "bold";
         let line_height = line_height.unwrap_or(font_size * 1.25).max(font_size);
         let max_lines = (height / line_height).floor().max(1.0) as usize;
         let lines = Self::wrap_text_lines(font, text, font_size, width.max(font_size));
@@ -3082,7 +3292,7 @@ impl Canvas {
             if line_y > y + height {
                 break;
             }
-            let line_width = Self::measure_text_width(font, &line, font_size);
+            let line_width = Self::measure_text_width_str(&line, font_size, bold);
             let draw_x = match align {
                 "center" => x + (width - line_width).max(0.0) * 0.5,
                 "right" => x + (width - line_width).max(0.0),
@@ -3106,7 +3316,6 @@ impl Canvas {
         let [cr, cg, cb] = parse_hex_rgb(color)?;
         let alpha = (opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
         let fonts = embedded_fonts();
-        let font = if font_weight == "bold" { &fonts.bold } else { &fonts.regular };
         let px = font_size.max(1.0);
 
         let w = self.width as i32;
@@ -3120,20 +3329,30 @@ impl Canvas {
         for ch in text.chars() {
             if ch == '\n' {
                 cursor_x = x;
-                // skip — vertical advance not implemented yet
                 continue;
             }
 
-            let glyph_idx = font.lookup_glyph_index(ch);
+            let is_ascii = ch.is_ascii();
+            let font = if is_ascii {
+                if font_weight == "bold" { &fonts.bold } else { &fonts.regular }
+            } else {
+                &fonts.cjk_regular
+            };
+
             if let Some(prev) = prev_char {
-                let kern = font.horizontal_kern(prev, ch, px);
-                if let Some(k) = kern {
+                if let Some(k) = font.horizontal_kern(prev, ch, px) {
                     cursor_x += k;
                 }
             }
             prev_char = Some(ch);
 
-            let (metrics, bitmap) = font.rasterize(ch, px);
+            let render_ch = if font.lookup_glyph_index(ch) == 0 && !ch.is_whitespace() {
+                '\u{25A1}'
+            } else {
+                ch
+            };
+
+            let (metrics, bitmap) = font.rasterize(render_ch, px);
             if bitmap.is_empty() || metrics.width == 0 {
                 cursor_x += metrics.advance_width;
                 continue;
@@ -3160,7 +3379,6 @@ impl Canvas {
             }
 
             cursor_x += metrics.advance_width;
-            let _ = glyph_idx;
         }
         Ok(())
     }
@@ -3803,7 +4021,81 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             size: *size * scale,
             strength: *strength,
         },
+        DrawCommand::PathStroke { segments, brush } => DrawCommand::PathStroke {
+            segments: scale_path_segments(segments, scale),
+            brush: scale_brush(brush, scale),
+        },
+        DrawCommand::PathShape { segments, fill, stroke, stroke_width, opacity } => {
+            DrawCommand::PathShape {
+                segments: scale_path_segments(segments, scale),
+                fill: fill.clone(),
+                stroke: stroke.clone(),
+                stroke_width: *stroke_width * scale,
+                opacity: *opacity,
+            }
+        }
+        DrawCommand::Image { x, y, width, height, data, opacity } => DrawCommand::Image {
+            x: *x * scale,
+            y: *y * scale,
+            width: *width * scale,
+            height: *height * scale,
+            data: data.clone(),
+            opacity: *opacity,
+        },
+        DrawCommand::ClipRect { x, y, width, height, radius } => DrawCommand::ClipRect {
+            x: *x * scale,
+            y: *y * scale,
+            width: *width * scale,
+            height: *height * scale,
+            radius: *radius * scale,
+        },
+        DrawCommand::ClipEllipse { cx, cy, rx, ry } => DrawCommand::ClipEllipse {
+            cx: *cx * scale,
+            cy: *cy * scale,
+            rx: *rx * scale,
+            ry: *ry * scale,
+        },
+        DrawCommand::ClipPath { vertices } => DrawCommand::ClipPath {
+            vertices: scale_points(vertices, scale),
+        },
+        DrawCommand::MaskImage { x, y, width, height, data, invert } => DrawCommand::MaskImage {
+            x: *x * scale,
+            y: *y * scale,
+            width: *width * scale,
+            height: *height * scale,
+            data: data.clone(),
+            invert: *invert,
+        },
+        DrawCommand::MaskLayer { layer, invert } => DrawCommand::MaskLayer {
+            layer: layer.clone(),
+            invert: *invert,
+        },
     }
+}
+
+fn scale_path_segments(segments: &[PathSegment], scale: f32) -> Vec<PathSegment> {
+    segments
+        .iter()
+        .map(|s| match s {
+            PathSegment::MoveTo { x, y } => PathSegment::MoveTo { x: x * scale, y: y * scale },
+            PathSegment::LineTo { x, y } => PathSegment::LineTo { x: x * scale, y: y * scale },
+            PathSegment::QuadTo { cx, cy, x, y } => PathSegment::QuadTo {
+                cx: cx * scale,
+                cy: cy * scale,
+                x: x * scale,
+                y: y * scale,
+            },
+            PathSegment::CubicTo { cx1, cy1, cx2, cy2, x, y } => PathSegment::CubicTo {
+                cx1: cx1 * scale,
+                cy1: cy1 * scale,
+                cx2: cx2 * scale,
+                cy2: cy2 * scale,
+                x: x * scale,
+                y: y * scale,
+            },
+            PathSegment::Close => PathSegment::Close,
+        })
+        .collect()
 }
 
 fn downsample_rgba_box(src: &[u8], src_w: usize, src_h: usize, factor: usize) -> Vec<u8> {
@@ -4064,4 +4356,386 @@ fn parse_hex_rgba(hex: &str, opacity: f32) -> anyhow::Result<[u8; 4]> {
     let [r, g, b] = parse_hex_rgb(hex)?;
     let a = (opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
     Ok([r, g, b, a])
+}
+
+// ---------------------------------------------------------------------------
+// v0.10: path, image, clip, mask helpers
+// ---------------------------------------------------------------------------
+
+fn flatten_path_segments(segments: &[PathSegment]) -> Vec<(f32, f32)> {
+    let mut pts: Vec<(f32, f32)> = Vec::new();
+    let mut cx = 0.0f32;
+    let mut cy = 0.0f32;
+    for seg in segments {
+        match seg {
+            PathSegment::MoveTo { x, y } => {
+                pts.push((*x, *y));
+                cx = *x;
+                cy = *y;
+            }
+            PathSegment::LineTo { x, y } => {
+                pts.push((*x, *y));
+                cx = *x;
+                cy = *y;
+            }
+            PathSegment::QuadTo { cx: qcx, cy: qcy, x, y } => {
+                for i in 1..=8u32 {
+                    let t = i as f32 / 8.0;
+                    let it = 1.0 - t;
+                    let px = it * it * cx + 2.0 * it * t * qcx + t * t * x;
+                    let py = it * it * cy + 2.0 * it * t * qcy + t * t * y;
+                    pts.push((px, py));
+                }
+                cx = *x;
+                cy = *y;
+            }
+            PathSegment::CubicTo { cx1, cy1, cx2, cy2, x, y } => {
+                for i in 1..=12u32 {
+                    let t = i as f32 / 12.0;
+                    let it = 1.0 - t;
+                    let px = it * it * it * cx
+                        + 3.0 * it * it * t * cx1
+                        + 3.0 * it * t * t * cx2
+                        + t * t * t * x;
+                    let py = it * it * it * cy
+                        + 3.0 * it * it * t * cy1
+                        + 3.0 * it * t * t * cy2
+                        + t * t * t * y;
+                    pts.push((px, py));
+                }
+                cx = *x;
+                cy = *y;
+            }
+            PathSegment::Close => {
+                if let Some(&(fx, fy)) = pts.first() {
+                    pts.push((fx, fy));
+                    cx = fx;
+                    cy = fy;
+                }
+            }
+        }
+    }
+    pts
+}
+
+fn point_in_polygon(px: f32, py: f32, poly: &[(f32, f32)]) -> bool {
+    let n = poly.len();
+    if n < 3 {
+        return false;
+    }
+    let mut inside = false;
+    let mut j = n - 1;
+    for i in 0..n {
+        let (xi, yi) = poly[i];
+        let (xj, yj) = poly[j];
+        if ((yi > py) != (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi) {
+            inside = !inside;
+        }
+        j = i;
+    }
+    inside
+}
+
+fn ellipse_fill_coverage(px: f32, py: f32, cx: f32, cy: f32, rx: f32, ry: f32) -> f32 {
+    if rx <= 0.0 || ry <= 0.0 {
+        return 0.0;
+    }
+    let dx = (px - cx) / rx;
+    let dy = (py - cy) / ry;
+    let d2 = dx * dx + dy * dy;
+    if d2 <= 1.0 { 1.0 } else { 0.0 }
+}
+
+fn count_non_empty_pixels(pixels: &[u8]) -> usize {
+    pixels.chunks(4).filter(|p| p[3] > 0).count()
+}
+
+fn compute_non_empty_bounds(pixels: &[u8], width: u32, height: u32) -> Option<[u32; 4]> {
+    let mut min_x = width;
+    let mut min_y = height;
+    let mut max_x = 0u32;
+    let mut max_y = 0u32;
+    let mut found = false;
+    for (i, chunk) in pixels.chunks(4).enumerate() {
+        if chunk[3] > 0 {
+            let x = (i as u32) % width;
+            let y = (i as u32) / width;
+            min_x = min_x.min(x);
+            min_y = min_y.min(y);
+            max_x = max_x.max(x);
+            max_y = max_y.max(y);
+            found = true;
+        }
+    }
+    if found { Some([min_x, min_y, max_x, max_y]) } else { None }
+}
+
+impl Canvas {
+    fn draw_image(
+        &mut self,
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+        data: &str,
+        opacity: f32,
+    ) -> anyhow::Result<()> {
+        let img = decode_raster_image(data)
+            .ok_or_else(|| anyhow::anyhow!("failed to decode image data"))?;
+        let cw = self.width;
+        let ch = self.height;
+        let layer = self.active_layer_mut()?;
+        let pixels = &mut layer.pixels;
+
+        let iw = img.width as f32;
+        let ih = img.height as f32;
+        let dst_x0 = x as i32;
+        let dst_y0 = y as i32;
+        let dst_x1 = (x + width) as i32;
+        let dst_y1 = (y + height) as i32;
+
+        for dy in dst_y0..dst_y1 {
+            if dy < 0 || dy >= ch as i32 {
+                continue;
+            }
+            for dx in dst_x0..dst_x1 {
+                if dx < 0 || dx >= cw as i32 {
+                    continue;
+                }
+                let tx = ((dx - dst_x0) as f32 / width * iw) as usize;
+                let ty = ((dy - dst_y0) as f32 / height * ih) as usize;
+                let tx = tx.min(img.width - 1);
+                let ty = ty.min(img.height - 1);
+                let si = (ty * img.width + tx) * 4;
+                let src_r = img.rgba[si];
+                let src_g = img.rgba[si + 1];
+                let src_b = img.rgba[si + 2];
+                let src_a = img.rgba[si + 3] as f32 / 255.0 * opacity;
+
+                let di = (dy as u32 * cw + dx as u32) as usize * 4;
+                let dst_a = pixels[di + 3] as f32 / 255.0;
+                let out_a = src_a + dst_a * (1.0 - src_a);
+                if out_a > 0.0 {
+                    let inv_out_a = 1.0 / out_a;
+                    pixels[di] = ((src_r as f32 * src_a + pixels[di] as f32 * dst_a * (1.0 - src_a)) * inv_out_a) as u8;
+                    pixels[di + 1] = ((src_g as f32 * src_a + pixels[di + 1] as f32 * dst_a * (1.0 - src_a)) * inv_out_a) as u8;
+                    pixels[di + 2] = ((src_b as f32 * src_a + pixels[di + 2] as f32 * dst_a * (1.0 - src_a)) * inv_out_a) as u8;
+                    pixels[di + 3] = (out_a * 255.0).round() as u8;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn draw_path_stroke(&mut self, segments: &[PathSegment], brush: &Brush) -> anyhow::Result<()> {
+        let pts_2d = flatten_path_segments(segments);
+        if pts_2d.is_empty() {
+            return Ok(());
+        }
+        let points: Vec<Point> = pts_2d
+            .iter()
+            .map(|&(x, y)| Point { x, y, pressure: 1.0, opacity: None })
+            .collect();
+        self.draw_stroke(&points, brush)
+    }
+
+    fn draw_path_shape(
+        &mut self,
+        segments: &[PathSegment],
+        fill: Option<&str>,
+        stroke: Option<&str>,
+        stroke_width: f32,
+        opacity: f32,
+    ) -> anyhow::Result<()> {
+        let pts_2d = flatten_path_segments(segments);
+        if let Some(fill_color) = fill {
+            let [fr, fg, fb] = parse_hex_rgb(fill_color)?;
+            let fa = (opacity * 255.0).round() as u8;
+            let cw = self.width;
+            let ch = self.height;
+
+            let min_x = pts_2d.iter().map(|p| p.0).fold(f32::MAX, f32::min) as i32;
+            let max_x = pts_2d.iter().map(|p| p.0).fold(f32::MIN, f32::max).ceil() as i32;
+            let min_y = pts_2d.iter().map(|p| p.1).fold(f32::MAX, f32::min) as i32;
+            let max_y = pts_2d.iter().map(|p| p.1).fold(f32::MIN, f32::max).ceil() as i32;
+
+            let layer = self.active_layer_mut()?;
+            for py in min_y.max(0)..=max_y.min(ch as i32 - 1) {
+                for px in min_x.max(0)..=max_x.min(cw as i32 - 1) {
+                    if point_in_polygon(px as f32 + 0.5, py as f32 + 0.5, &pts_2d) {
+                        let idx = (py as u32 * cw + px as u32) as usize * 4;
+                        alpha_blend_pixel(
+                            &mut layer.pixels,
+                            idx,
+                            [fr, fg, fb, fa],
+                            BlendMode::Normal,
+                        );
+                    }
+                }
+            }
+        }
+
+        if let Some(stroke_color) = stroke {
+            let points: Vec<Point> = pts_2d
+                .iter()
+                .map(|&(x, y)| Point { x, y, pressure: 1.0, opacity: None })
+                .collect();
+            let mut b = Brush {
+                r#type: BrushType::Round,
+                size: stroke_width,
+                hardness: 0.9,
+                opacity,
+                color: stroke_color.to_string(),
+                spacing: 0.1,
+                flow: 1.0,
+                blend_mode: BlendMode::Normal,
+                angle: 0.0,
+                size_jitter: 0.0,
+                opacity_jitter: 0.0,
+                texture: BrushTexture::None,
+                color_end: None,
+                size_end: None,
+                wetness: 0.0,
+                tip_image: None,
+                angle_follow_stroke: false,
+                position_jitter: 0.0,
+            };
+            b.size = stroke_width;
+            self.draw_stroke(&points, &b)?;
+        }
+        Ok(())
+    }
+
+    fn apply_active_layer_mask<F>(&mut self, mask_fn: F) -> anyhow::Result<()>
+    where
+        F: Fn(usize) -> f32,
+    {
+        let layer = self.active_layer_mut()?;
+        let n = layer.pixels.len() / 4;
+        for i in 0..n {
+            let idx = i * 4;
+            let cur_a = layer.pixels[idx + 3] as f32 / 255.0;
+            let mask_a = mask_fn(i);
+            layer.pixels[idx + 3] = (cur_a * mask_a * 255.0).round() as u8;
+            if layer.pixels[idx + 3] == 0 {
+                layer.pixels[idx] = 0;
+                layer.pixels[idx + 1] = 0;
+                layer.pixels[idx + 2] = 0;
+            }
+        }
+        Ok(())
+    }
+
+    fn clip_rect(&mut self, x: f32, y: f32, width: f32, height: f32, radius: f32) {
+        let cw = self.width;
+        let ch = self.height;
+        if let Ok(layer) = self.active_layer_mut() {
+            let pixels = &mut layer.pixels;
+            let n = (cw * ch) as usize;
+            for i in 0..n {
+                let px = (i as u32 % cw) as f32 + 0.5;
+                let py = (i as u32 / cw) as f32 + 0.5;
+                let inside = if radius <= 0.0 {
+                    px >= x && px <= x + width && py >= y && py <= y + height
+                } else {
+                    let ix = px.max(x + radius).min(x + width - radius);
+                    let iy = py.max(y + radius).min(y + height - radius);
+                    let dx = px - ix;
+                    let dy = py - iy;
+                    dx * dx + dy * dy <= radius * radius
+                };
+                if !inside {
+                    let idx = i * 4;
+                    pixels[idx] = 0;
+                    pixels[idx + 1] = 0;
+                    pixels[idx + 2] = 0;
+                    pixels[idx + 3] = 0;
+                }
+            }
+        }
+    }
+
+    fn clip_ellipse(&mut self, cx: f32, cy: f32, rx: f32, ry: f32) {
+        let cw = self.width;
+        let ch = self.height;
+        if let Ok(layer) = self.active_layer_mut() {
+            let pixels = &mut layer.pixels;
+            let n = (cw * ch) as usize;
+            for i in 0..n {
+                let px = (i as u32 % cw) as f32 + 0.5;
+                let py = (i as u32 / cw) as f32 + 0.5;
+                let coverage = ellipse_fill_coverage(px, py, cx, cy, rx, ry);
+                if coverage == 0.0 {
+                    let idx = i * 4;
+                    pixels[idx] = 0;
+                    pixels[idx + 1] = 0;
+                    pixels[idx + 2] = 0;
+                    pixels[idx + 3] = 0;
+                }
+            }
+        }
+    }
+
+    fn clip_path(&mut self, vertices: &[Point]) {
+        let cw = self.width;
+        let ch = self.height;
+        let poly: Vec<(f32, f32)> = vertices.iter().map(|p| (p.x, p.y)).collect();
+        if let Ok(layer) = self.active_layer_mut() {
+            let pixels = &mut layer.pixels;
+            let n = (cw * ch) as usize;
+            for i in 0..n {
+                let px = (i as u32 % cw) as f32 + 0.5;
+                let py = (i as u32 / cw) as f32 + 0.5;
+                if !point_in_polygon(px, py, &poly) {
+                    let idx = i * 4;
+                    pixels[idx] = 0;
+                    pixels[idx + 1] = 0;
+                    pixels[idx + 2] = 0;
+                    pixels[idx + 3] = 0;
+                }
+            }
+        }
+    }
+
+    fn mask_with_image(
+        &mut self,
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+        data: &str,
+        invert: bool,
+    ) -> anyhow::Result<()> {
+        let img = decode_raster_image(data)
+            .ok_or_else(|| anyhow::anyhow!("failed to decode mask image"))?;
+        let cw = self.width;
+        self.apply_active_layer_mask(|i| {
+            let px = (i as u32 % cw) as f32 + 0.5;
+            let py = (i as u32 / cw) as f32 + 0.5;
+            if px < x || px > x + width || py < y || py > y + height {
+                return if invert { 1.0 } else { 0.0 };
+            }
+            let tx = ((px - x) / width * img.width as f32) as usize;
+            let ty = ((py - y) / height * img.height as f32) as usize;
+            let tx = tx.min(img.width - 1);
+            let ty = ty.min(img.height - 1);
+            let si = (ty * img.width + tx) * 4;
+            let a = img.rgba[si + 3] as f32 / 255.0;
+            if invert { 1.0 - a } else { a }
+        })
+    }
+
+    fn mask_with_layer(&mut self, layer_name: &str, invert: bool) -> anyhow::Result<()> {
+        let mask_pixels = self
+            .layers
+            .iter()
+            .find(|l| l.name == layer_name)
+            .ok_or_else(|| OmniDrawError::LayerNotFound(layer_name.to_string()))?
+            .pixels
+            .clone();
+        self.apply_active_layer_mask(|i| {
+            let a = mask_pixels[i * 4 + 3] as f32 / 255.0;
+            if invert { 1.0 - a } else { a }
+        })
+    }
 }

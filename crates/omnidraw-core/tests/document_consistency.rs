@@ -1,3 +1,5 @@
+use base64::Engine;
+use image::ImageEncoder;
 use omnidraw_core::*;
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
@@ -177,6 +179,120 @@ fn ref_smudge_and_reload_consistency() {
     let _ = std::fs::remove_file(path);
 
     save_and_verify(&loaded, "ref_smudge_and_reload_consistency");
+}
+
+fn embedded_test_image() -> String {
+    let w: u32 = 16;
+    let h: u32 = 16;
+    let mut rgba = vec![0u8; (w * h * 4) as usize];
+    for y in 0..h {
+        for x in 0..w {
+            let idx = ((y * w + x) * 4) as usize;
+            rgba[idx] = (x * 16) as u8;
+            rgba[idx + 1] = (y * 16) as u8;
+            rgba[idx + 2] = 128;
+            rgba[idx + 3] = 255;
+        }
+    }
+    let mut png_buf: Vec<u8> = Vec::new();
+    let encoder = image::codecs::png::PngEncoder::new(&mut png_buf);
+    encoder
+        .write_image(&rgba, w, h, image::ExtendedColorType::Rgba8)
+        .unwrap();
+    base64::engine::general_purpose::STANDARD.encode(&png_buf)
+}
+
+#[test]
+fn ref_image_mask_clip_path_and_inspect() {
+    let embedded = embedded_test_image();
+    let mut canvas = Canvas::new(360, 240, 72, Some("#f8fafc")).unwrap();
+    canvas
+        .apply_commands(&[
+            DrawCommand::LayerCreate { name: "art".into(), opacity: 1.0 },
+            DrawCommand::Image {
+                x: 36.0,
+                y: 40.0,
+                width: 140.0,
+                height: 140.0,
+                data: embedded.clone(),
+                opacity: 1.0,
+            },
+            DrawCommand::PathShape {
+                segments: vec![
+                    PathSegment::MoveTo { x: 200.0, y: 40.0 },
+                    PathSegment::LineTo { x: 300.0, y: 40.0 },
+                    PathSegment::CubicTo {
+                        cx1: 340.0,
+                        cy1: 40.0,
+                        cx2: 340.0,
+                        cy2: 180.0,
+                        x: 300.0,
+                        y: 180.0,
+                    },
+                    PathSegment::LineTo { x: 200.0, y: 180.0 },
+                    PathSegment::Close,
+                ],
+                fill: Some("#5b8def".into()),
+                stroke: Some("#1a1a1a".into()),
+                stroke_width: 2.0,
+                opacity: 0.9,
+            },
+            DrawCommand::PathStroke {
+                segments: vec![
+                    PathSegment::MoveTo { x: 36.0, y: 200.0 },
+                    PathSegment::QuadTo { cx: 110.0, cy: 160.0, x: 180.0, y: 200.0 },
+                ],
+                brush: {
+                    let mut b = demo_brush("#d9485f");
+                    b.size = 8.0;
+                    b
+                },
+            },
+            DrawCommand::ClipRect {
+                x: 30.0,
+                y: 35.0,
+                width: 295.0,
+                height: 175.0,
+                radius: 8.0,
+            },
+            DrawCommand::MaskImage {
+                x: 36.0,
+                y: 40.0,
+                width: 140.0,
+                height: 140.0,
+                data: embedded.clone(),
+                invert: false,
+            },
+            DrawCommand::LayerCreate { name: "mask_src".into(), opacity: 1.0 },
+            DrawCommand::Ellipse {
+                cx: 250.0,
+                cy: 110.0,
+                rx: 90.0,
+                ry: 70.0,
+                fill: Some("#ffffff".into()),
+                stroke: None,
+                stroke_width: 0.0,
+                opacity: 1.0,
+            },
+            DrawCommand::LayerSelect { layer: "art".into() },
+            DrawCommand::MaskLayer { layer: "mask_src".into(), invert: false },
+        ])
+        .unwrap();
+
+    let inspect = canvas.inspect();
+    assert_eq!(inspect.command_count, 10);
+    let art = inspect.layers.iter().find(|l| l.name == "art").unwrap();
+    assert!(art.non_empty_pixels > 0);
+    assert!(art.bounds.is_some());
+
+    let before = canvas.render();
+    let path = std::env::temp_dir().join("omnidraw-v010-static.omnidraw");
+    canvas.save_project(path.to_str().unwrap()).unwrap();
+    let loaded = Canvas::load_project(path.to_str().unwrap()).unwrap();
+    let after = loaded.render();
+    assert_eq!(before, after, "v0.10 replay should preserve image/path/mask/clip scene");
+    let _ = std::fs::remove_file(path);
+    save_and_verify(&loaded, "ref_image_mask_clip_path_and_inspect");
 }
 
 #[test]
