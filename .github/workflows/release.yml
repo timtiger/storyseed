@@ -36,7 +36,7 @@ jobs:
           targets: ${{ matrix.rust-target }}
 
       - name: Build Rust binary
-        run: cargo build -p omnidraw-mcp --release --target ${{ matrix.rust-target }}
+        run: cargo build --bin omnidraw --release --target ${{ matrix.rust-target }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
