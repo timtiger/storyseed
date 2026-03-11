@@ -596,7 +596,7 @@ pub enum DrawCommand {
     },
     /// Render text onto the active layer.
     Text {
-        /// Left edge X position
+        /// X position (left edge when align="left", center when align="center", right edge when align="right")
         x: f32,
         /// Baseline Y position
         y: f32,
@@ -609,6 +609,11 @@ pub enum DrawCommand {
         /// Font weight: "regular" or "bold" (default: "regular")
         #[serde(default = "default_font_weight")]
         font_weight: String,
+        /// Horizontal alignment: "left", "center", or "right" (default: "left").
+        /// When "center", x is treated as the center point of the text.
+        /// When "right", x is treated as the right edge.
+        #[serde(default = "default_text_align")]
+        align: String,
         /// Opacity 0.0-1.0 (default: 1.0)
         #[serde(default = "default_one")]
         opacity: f32,
@@ -1599,9 +1604,10 @@ impl Canvas {
                 font_size,
                 color,
                 font_weight,
+                align,
                 opacity,
             } => {
-                self.draw_text(*x, *y, text, *font_size, color, font_weight, *opacity)?;
+                self.draw_text(*x, *y, text, *font_size, color, font_weight, align, *opacity)?;
             }
             DrawCommand::TextBox {
                 x,
@@ -3932,6 +3938,7 @@ impl Canvas {
                 font_size,
                 color,
                 font_weight,
+                "left",
                 opacity,
             )?;
         }
@@ -3946,6 +3953,7 @@ impl Canvas {
         font_size: f32,
         color: &str,
         font_weight: &str,
+        align: &str,
         opacity: f32,
     ) -> anyhow::Result<()> {
         let [cr, cg, cb] = parse_hex_rgb(color)?;
@@ -3953,12 +3961,25 @@ impl Canvas {
         let fonts = embedded_fonts();
         let px = font_size.max(1.0);
 
+        let bold = font_weight == "bold";
+        let start_x = match align {
+            "center" => {
+                let total_w = Self::measure_text_width_str(text, px, bold);
+                x - total_w * 0.5
+            }
+            "right" => {
+                let total_w = Self::measure_text_width_str(text, px, bold);
+                x - total_w
+            }
+            _ => x,
+        };
+
         let w = self.width as i32;
         let h = self.height as i32;
         let canvas_w = self.width;
         let layer = self.active_layer_mut()?;
 
-        let mut cursor_x = x;
+        let mut cursor_x = start_x;
         let mut prev_char: Option<char> = None;
 
         for ch in text.chars() {
@@ -4574,6 +4595,7 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             font_size,
             color,
             font_weight,
+            align,
             opacity,
         } => DrawCommand::Text {
             x: *x * scale,
@@ -4582,6 +4604,7 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             font_size: *font_size * scale,
             color: color.clone(),
             font_weight: font_weight.clone(),
+            align: align.clone(),
             opacity: *opacity,
         },
         DrawCommand::TextBox {

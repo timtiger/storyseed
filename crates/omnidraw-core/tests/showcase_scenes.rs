@@ -163,6 +163,7 @@ fn scene_logo() {
             font_size: 72.0,
             color: "#ffffff".into(),
             font_weight: "bold".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         DrawCommand::Text {
@@ -172,6 +173,7 @@ fn scene_logo() {
             font_size: 20.0,
             color: "#a0a0b0".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 0.8,
         },
     ])
@@ -223,6 +225,7 @@ fn scene_ui_design() {
             font_size: 15.0,
             color: "#000000".into(),
             font_weight: "bold".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
     ])
@@ -284,6 +287,7 @@ fn scene_ui_design() {
             font_size: 24.0,
             color: "#ffffff".into(),
             font_weight: "bold".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         DrawCommand::Text {
@@ -293,6 +297,7 @@ fn scene_ui_design() {
             font_size: 14.0,
             color: "#ffffff".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 0.7,
         },
     ])
@@ -331,6 +336,7 @@ fn scene_ui_design() {
             font_size: 13.0,
             color: "#6c757d".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         // Email input
@@ -352,6 +358,7 @@ fn scene_ui_design() {
             font_size: 15.0,
             color: "#adb5bd".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         // Password field label
@@ -362,6 +369,7 @@ fn scene_ui_design() {
             font_size: 13.0,
             color: "#6c757d".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         // Password input
@@ -383,6 +391,7 @@ fn scene_ui_design() {
             font_size: 15.0,
             color: "#adb5bd".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         // Forgot password
@@ -393,6 +402,7 @@ fn scene_ui_design() {
             font_size: 12.0,
             color: "#4361ee".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         // Sign In button
@@ -414,6 +424,7 @@ fn scene_ui_design() {
             font_size: 17.0,
             color: "#ffffff".into(),
             font_weight: "bold".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
     ])
@@ -442,6 +453,7 @@ fn scene_ui_design() {
             font_size: 12.0,
             color: "#adb5bd".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         DrawCommand::Line {
@@ -472,6 +484,7 @@ fn scene_ui_design() {
             font_size: 20.0,
             color: "#ea4335".into(),
             font_weight: "bold".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         DrawCommand::Rect {
@@ -492,6 +505,7 @@ fn scene_ui_design() {
             font_size: 20.0,
             color: "#1877f2".into(),
             font_weight: "bold".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         // Sign up prompt
@@ -502,6 +516,7 @@ fn scene_ui_design() {
             font_size: 14.0,
             color: "#6c757d".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
     ])
@@ -699,6 +714,7 @@ fn scene_comic() {
             font_size: 18.0,
             color: "#2a2a2a".into(),
             font_weight: "bold".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         // Panel 2: thinking face + thought bubble
@@ -719,6 +735,7 @@ fn scene_comic() {
             font_size: 16.0,
             color: "#2a2a2a".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         // Thought bubble
@@ -739,6 +756,7 @@ fn scene_comic() {
             font_size: 15.0,
             color: "#2a2a2a".into(),
             font_weight: "regular".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
         // Panel 3 action text
@@ -749,6 +767,7 @@ fn scene_comic() {
             font_size: 16.0,
             color: "#e94560".into(),
             font_weight: "bold".into(),
+            align: "left".into(),
             opacity: 0.8,
         },
         // Speed lines
@@ -835,6 +854,7 @@ fn scene_comic() {
             font_size: 20.0,
             color: "#e94560".into(),
             font_weight: "bold".into(),
+            align: "left".into(),
             opacity: 1.0,
         },
     ])

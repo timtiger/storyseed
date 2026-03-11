@@ -5,6 +5,8 @@ const links = [
   { href: "/docs/install", label: "Install" },
   { href: "/examples", label: "Examples" },
   { href: "/faq", label: "FAQ" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Service" },
 ];
 
 export function SiteFooter() {

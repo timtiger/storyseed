@@ -1062,7 +1062,7 @@ impl OmniDrawServer {
 
     #[tool(
         name = "draw",
-        description = "Execute drawing commands on a composition. Each command is a JSON object with a \"type\" field.\n\nPaint commands: stroke, fill, erase, scatter, fill_path, bezier, smudge\nEffect commands: diffuse, set_paper_grain\nVector/text: text, text_box, rect, ellipse, line, arrow, polygon\nPath commands: path_stroke, path_shape\nImage: either provide data:\"<base64>\" directly, or import an asset first and use {\"type\":\"image\",\"asset_id\":\"ast_001\",...}\nClip commands: clip_rect, clip_ellipse, clip_path\nMask commands: mask_image, mask_layer\nLayer commands: layer_create, layer_select, layer_set_opacity, layer_set_visible, clear_layer\nTransform commands: translate, rotate, scale, flip\n\nUse return_image=true only when you need to visually inspect the result. Use inspect_canvas for structural state."
+        description = "Execute drawing commands on a composition. Each command is a JSON object with a \"type\" field.\n\nPaint commands: stroke, fill, erase, scatter, fill_path, bezier, smudge\nEffect commands: diffuse, set_paper_grain, gradient, shadow, blur\nVector/text: text (supports align: left/center/right), text_box, rect, ellipse, line, arrow, polygon\nPath commands: path_stroke, path_shape\nImage: either provide data:\"<base64>\" directly, or import an asset first and use {\"type\":\"image\",\"asset_id\":\"ast_001\",...}\nClip commands: clip_rect, clip_ellipse, clip_path\nMask commands: mask_image, mask_layer\nLayer commands: layer_create, layer_select, layer_set_opacity, layer_set_visible, clear_layer\nTransform commands: translate, rotate, scale, flip\n\nUse return_image=true only when you need to visually inspect the result. Use inspect_canvas for structural state. Call `help` for full command reference with examples."
     )]
     fn draw(&self, Parameters(args): Parameters<DrawArgs>) -> ToolResult {
         let mut state = self.state.lock().unwrap();
@@ -1224,6 +1224,112 @@ impl OmniDrawServer {
             Err(e) => err_result(format!("export_composition failed: {e}")),
         }
     }
+
+    #[tool(
+        name = "help",
+        description = "Show a quick-start guide and list all available MCP tools and drawing commands with usage examples."
+    )]
+    fn help(&self) -> ToolResult {
+        let text = r##"# OmniDraw Quick-Start Guide
+
+## Workflow
+1. `create_project` — create a new project folder
+2. `create_composition` — create a canvas (width × height)
+3. `draw` — execute drawing commands on the composition
+4. `get_canvas` / `inspect_canvas` — preview or inspect the result
+5. `export` / `export_composition` — export to PNG/JPEG/WebP
+
+## MCP Tools
+
+| Tool | Description |
+|---|---|
+| `create_project` | Create a new project folder with project.omnidraw, assets/, exports/ |
+| `open_project` | Open an existing project [Pro] |
+| `get_project_info` | Show current project info |
+| `save_project` | Persist project to disk [Pro] |
+| `create_composition` | Create a new canvas |
+| `list_compositions` | List all compositions |
+| `get_composition_info` | Get composition metadata |
+| `rename_composition` | Rename a composition |
+| `delete_composition` | Delete a composition |
+| `import_asset` | Import an image asset [Pro] |
+| `list_assets` | List imported assets |
+| `get_asset_info` | Get asset metadata |
+| `draw` | Execute drawing commands |
+| `get_canvas` | Get rendered image + metadata |
+| `inspect_canvas` | Get structural state (layers, bounds) |
+| `undo` / `redo` | Undo/redo operations |
+| `export` | Export as base64 image |
+| `export_composition` | Save to exports/ directory [Pro] |
+| `help` | This help guide |
+
+## Drawing Commands (used inside `draw`)
+
+### Layer
+- `layer_create` — `{"type":"layer_create","name":"bg","opacity":1.0}`
+- `layer_select` — `{"type":"layer_select","layer":"bg"}`
+- `layer_set_opacity` — `{"type":"layer_set_opacity","layer":"bg","opacity":0.5}`
+- `layer_set_visible` — `{"type":"layer_set_visible","layer":"bg","visible":false}`
+- `clear_layer` — `{"type":"clear_layer"}`
+
+### Paint
+- `stroke` — `{"type":"stroke","points":[{"x":0,"y":0},{"x":100,"y":100}],"brush":{"size":5,"color":"#ff0000"}}`
+- `fill` — `{"type":"fill","color":"#ffffff","opacity":1.0}`
+- `erase` — `{"type":"erase","points":[...],"size":10}`
+- `scatter` — `{"type":"scatter","cx":100,"cy":100,"rx":50,"ry":50,"count":20,"brush":{...}}`
+- `smudge` — `{"type":"smudge","points":[...],"size":10,"strength":0.5}`
+- `bezier` — `{"type":"bezier","points":[...],"brush":{...}}`
+
+### Shapes
+- `rect` — `{"type":"rect","x":0,"y":0,"width":100,"height":50,"fill":"#2563EB","radius":8}`
+- `ellipse` — `{"type":"ellipse","cx":100,"cy":100,"rx":50,"ry":30,"fill":"#ff0000"}`
+- `line` — `{"type":"line","x1":0,"y1":0,"x2":100,"y2":100,"width":2,"color":"#000"}`
+- `arrow` — `{"type":"arrow","x1":0,"y1":0,"x2":100,"y2":100,"width":2,"color":"#000"}`
+- `polygon` — `{"type":"polygon","cx":100,"cy":100,"r":50,"sides":6,"fill":"#00ff00"}`
+
+### Text
+- `text` — `{"type":"text","x":100,"y":50,"text":"Hello","font_size":24,"color":"#000","align":"center"}`
+  - `align`: "left" (default), "center", or "right". When "center", x is the center point.
+- `text_box` — `{"type":"text_box","x":0,"y":0,"width":200,"height":100,"text":"Wrapped text","font_size":16,"color":"#000","align":"center"}`
+  - Text box with word-wrapping and alignment within a bounding box.
+
+### Path
+- `fill_path` — `{"type":"fill_path","vertices":[{"x":0,"y":0},{"x":100,"y":0},{"x":50,"y":80}],"color":"#ff0"}`
+- `path_stroke` — `{"type":"path_stroke","segments":[{"move_to":{"x":0,"y":0}},{"line_to":{"x":100,"y":100}}],"brush":{...}}`
+- `path_shape` — `{"type":"path_shape","segments":[...],"fill":"#f00","stroke":"#000","stroke_width":2}`
+
+### Image
+- `image` — `{"type":"image","x":0,"y":0,"width":100,"height":100,"data":"<base64>"}`
+- Or use asset_id: `{"type":"image","asset_id":"ast_001","x":0,"y":0,"width":100,"height":100}`
+
+### Clip & Mask
+- `clip_rect` — `{"type":"clip_rect","x":10,"y":10,"width":80,"height":80}`
+- `clip_ellipse` — `{"type":"clip_ellipse","cx":50,"cy":50,"rx":40,"ry":40}`
+- `clip_path` — `{"type":"clip_path","vertices":[...]}`
+- `mask_image` — `{"type":"mask_image","x":0,"y":0,"width":100,"height":100,"data":"<base64>","invert":false}`
+- `mask_layer` — `{"type":"mask_layer","layer":"mask_layer_name","invert":false}`
+
+### Effects
+- `gradient` — `{"type":"gradient","gradient_type":"linear","x1":0,"y1":0,"x2":100,"y2":100,"color_start":"#ff0000","color_end":"#0000ff"}`
+- `shadow` — `{"type":"shadow","offset_x":4,"offset_y":4,"blur_radius":8,"color":"#000000","opacity":0.5}`
+- `blur` — `{"type":"blur","radius":5}`
+- `diffuse` — `{"type":"diffuse","steps":10,"strength":0.3}`
+- `set_paper_grain` — `{"type":"set_paper_grain","grain":"medium","intensity":0.5}`
+
+### Transform
+- `translate` — `{"type":"translate","dx":10,"dy":20}`
+- `rotate` — `{"type":"rotate","angle":45,"cx":50,"cy":50}`
+- `scale` — `{"type":"scale","sx":2.0,"sy":2.0,"cx":50,"cy":50}`
+- `flip` — `{"type":"flip","direction":"horizontal"}`
+
+## Tips
+- Use `return_image: true` in `draw` only when you need to visually inspect the result.
+- Use `inspect_canvas` to check layer structure and pixel bounds without transferring image data.
+- Multiple commands can be batched in a single `draw` call for efficiency.
+- The `text` command now supports `align: "center"` — no need to use `text_box` just for centering.
+"##;
+        ok_json(json!({ "help": text }))
+    }
 }
 
 #[tool_handler]
@@ -1234,6 +1340,7 @@ impl ServerHandler for OmniDrawServer {
         info.server_info = Implementation::new("omnidraw", env!("CARGO_PKG_VERSION"));
         info.instructions = Some(
             "OmniDraw: AI drawing engine with project-aware MCP tools.\n\n\
+             **Start here**: call `help` for a full quick-start guide with all tools and drawing command examples.\n\n\
              Recommended workflow:\n\
              1. create_project or open_project [Pro]\n\
              2. create_composition\n\
@@ -1245,7 +1352,8 @@ impl ServerHandler for OmniDrawServer {
              - A single project can contain multiple compositions.\n\
              - Use asset_id in image commands to avoid repeating large base64 payloads.\n\
              - Use draw with return_image=false for speed.\n\
-             - Use inspect_canvas for structural self-checking.\n\n\
+             - Use inspect_canvas for structural self-checking.\n\
+             - The `text` command supports `align: \"center\"` for horizontal centering.\n\n\
              License:\n\
              - Tools marked [Pro] require OMNIDRAW_LICENSE_KEY in env.\n\
              - Free tier: create_project, create_composition (max 2), draw, inspect, undo/redo, export (no supersampling).\n\
