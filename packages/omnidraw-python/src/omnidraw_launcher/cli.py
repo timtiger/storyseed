@@ -26,7 +26,7 @@ def resolve_binary() -> Path:
             return candidate
     checked = "\n".join(f"- {path}" for path in candidates)
     raise SystemExit(
-        "OmniDraw binary not found.\n"
+        "StorySeed binary not found.\n"
         f"Set {ENV_RUNTIME_BINARY} to a valid omnidraw binary, or reinstall the package.\n"
         f"Checked:\n{checked}"
     )

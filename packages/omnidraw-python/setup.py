@@ -42,7 +42,7 @@ def _resolve_binary_path() -> Path:
             return candidate.resolve()
     checked = "\n".join(f"- {path}" for path in candidates) or "- <none>"
     raise RuntimeError(
-        "Cannot package OmniDraw because no Rust binary was found.\n"
+        "Cannot package StorySeed because no Rust binary was found.\n"
         f"Set {ENV_BUILD_BINARY} to a built omnidraw binary, or build one into one of:\n{checked}"
     )
 

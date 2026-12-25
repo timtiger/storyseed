@@ -11,7 +11,7 @@ export default function SuccessPage() {
     <main className="bg-zinc-50">
       <PageHero
         eyebrow="Purchase complete"
-        title="Welcome to OmniDraw Pro!"
+        title="Welcome to StorySeed Pro!"
         description="Your payment was successful. Follow the steps below to activate your Pro license."
       />
 
@@ -82,7 +82,7 @@ export default function SuccessPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm leading-7 text-zinc-600">
             <p>
-              Reload or restart your MCP client. OmniDraw will automatically verify
+              Reload or restart your MCP client. StorySeed will automatically verify
               your license on startup. You can confirm by asking your AI assistant to
               check the project info — it will show your license tier as
               <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-zinc-800 ml-1">pro</code>.

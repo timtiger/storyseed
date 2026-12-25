@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "omnidraw"
 version = "0.1.1"
-description = "MCP-native AI drawing engine — lets your AI assistant create, edit, and export images"
+description = "StorySeed MCP-native AI drawing engine — lets your AI assistant create, edit, and export images"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
   { name = "Priceless Youth" }
 ]
-keywords = ["mcp", "ai", "drawing", "graphics", "omnidraw", "image-generation"]
+keywords = ["mcp", "ai", "drawing", "graphics", "storyseed", "omnidraw", "image-generation"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
@@ -38,6 +38,7 @@ Issues = "https://github.com/timtiger/omnidraw/issues"
 Documentation = "https://omnidraw.vercel.app/docs/install"
 
 [project.scripts]
+storyseed = "omnidraw_launcher.cli:main"
 omnidraw = "omnidraw_launcher.cli:main"
 
 [project.optional-dependencies]

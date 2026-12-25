@@ -1,4 +1,4 @@
-//! Five showcase scenes to validate OmniDraw across different creative domains.
+//! Five showcase scenes to validate StorySeed across different creative domains.
 
 use omnidraw_core::*;
 use sha2::{Digest, Sha256};
@@ -66,7 +66,7 @@ fn brush(size: f32, color: &str) -> Brush {
 }
 
 // ============================================================================
-// Scene 1: Logo Design — "OmniDraw" logo
+// Scene 1: Logo Design — "StorySeed" logo
 // ============================================================================
 #[test]
 fn scene_logo() {
@@ -150,7 +150,7 @@ fn scene_logo() {
     }])
     .unwrap();
 
-    // Text "OmniDraw"
+    // Text "StorySeed"
     c.apply_commands(&[
         DrawCommand::LayerCreate {
             name: "text".into(),
@@ -159,7 +159,7 @@ fn scene_logo() {
         DrawCommand::Text {
             x: 290.0,
             y: 220.0,
-            text: "OmniDraw".into(),
+            text: "StorySeed".into(),
             font_size: 72.0,
             color: "#ffffff".into(),
             font_weight: "bold".into(),

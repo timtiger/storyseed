@@ -1,8 +1,8 @@
-# OmniDraw Monorepo Layout
+# StorySeed Monorepo Layout
 
 ## Goal
 
-Keep all OmniDraw code in one repository while separating stable product layers:
+Keep all StorySeed code in one repository while separating stable product layers:
 
 - Rust engine and MCP runtime
 - install/distribution adapters
@@ -12,7 +12,7 @@ This document defines the long-term repository shape and the current transition 
 
 ## Current Principle
 
-OmniDraw is primarily an AI-facing product.
+StorySeed is primarily an AI-facing product.
 
 - `crates/omnidraw-core` is the drawing engine
 - `crates/omnidraw-mcp` is the main product runtime exposed to AI clients
@@ -115,8 +115,8 @@ They should never be treated as product boundaries.
 
 If a change answers one of these questions:
 
-- "How does OmniDraw render or save?" -> `crates/`
-- "How does a user install or launch OmniDraw locally?" -> `packages/`
-- "How does a user learn, buy, or manage OmniDraw on the web?" -> `apps/website`
+- "How does StorySeed render or save?" -> `crates/`
+- "How does a user install or launch StorySeed locally?" -> `packages/`
+- "How does a user learn, buy, or manage StorySeed on the web?" -> `apps/website`
 
 use that layer and avoid mixing concerns.

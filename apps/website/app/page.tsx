@@ -18,7 +18,7 @@ const featureCards = [
     icon: Brush,
     title: "AI draws, you get images",
     description:
-      "Tell your AI assistant what to draw. OmniDraw handles shapes, text, colors, and layout — then exports pixel-perfect images.",
+      "Tell your AI assistant what to draw. StorySeed handles shapes, text, colors, and layout — then exports pixel-perfect images.",
   },
   {
     icon: Layers3,
@@ -36,7 +36,7 @@ const featureCards = [
     icon: ShieldCheck,
     title: "Runs 100% locally",
     description:
-      "Your data stays on your machine. OmniDraw runs as a local server — no cloud uploads, no API keys, no latency.",
+      "Your data stays on your machine. StorySeed runs as a local server — no cloud uploads, no API keys, no latency.",
   },
 ];
 
@@ -44,7 +44,7 @@ const highlights = [
   {
     title: "Works with any MCP client",
     body:
-      "OmniDraw speaks the Model Context Protocol. Use it with Cursor, Claude Desktop, or any MCP-compatible AI client.",
+      "StorySeed speaks the Model Context Protocol. Use it with Cursor, Claude Desktop, or any MCP-compatible AI client.",
   },
   {
     title: "From idea to export in seconds",
@@ -54,7 +54,7 @@ const highlights = [
   {
     title: "Free to start, Pro when ready",
     body:
-      "The free tier covers the core drawing workflow. Upgrade to Pro for unlimited projects, asset management, and advanced exports.",
+      "Save, reopen and export your work at up to 8K for free. Pro adds unlimited compositions per project, image asset imports and supersampling.",
   },
 ];
 
@@ -64,7 +64,7 @@ export default function Home() {
       <PageHero
         eyebrow="Now available"
         title="The drawing engine built for AI"
-        description="OmniDraw lets your AI assistant create, edit, and export images — right from the chat. Install it once, and start drawing with natural language."
+        description="StorySeed lets your AI assistant create, edit, and export images — right from the chat. Install it once, and start drawing with natural language."
       >
         <div className="flex flex-wrap gap-3">
           <Link href="/docs/install" className={cn(buttonVariants({ size: "lg" }))}>
@@ -94,7 +94,7 @@ export default function Home() {
               </h2>
               <p className="max-w-2xl leading-8 text-zinc-600">
                 Install with pip, add one line to your MCP client config, and you&apos;re
-                done. OmniDraw shows up as a drawing tool your AI can call instantly.
+                done. StorySeed shows up as a drawing tool your AI can call instantly.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -137,7 +137,7 @@ pip install omnidraw
 
       <section className="mx-auto max-w-6xl px-6 py-20 lg:px-10">
         <div className="mb-10 max-w-2xl space-y-3">
-          <h2 className="text-3xl font-semibold tracking-tight">Why OmniDraw</h2>
+          <h2 className="text-3xl font-semibold tracking-tight">Why StorySeed</h2>
           <p className="text-zinc-600">
             Purpose-built for AI-driven image creation. No GUI needed — your AI does the
             drawing while you focus on the idea.
@@ -188,7 +188,7 @@ pip install omnidraw
             </Badge>
             <CardTitle className="text-3xl text-white">On the roadmap</CardTitle>
             <CardDescription className="max-w-2xl text-zinc-400">
-              OmniDraw is actively evolving. Here&apos;s what&apos;s coming soon.
+              StorySeed is actively evolving. Here&apos;s what&apos;s coming soon.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 text-sm text-zinc-300 md:grid-cols-2">
@@ -221,13 +221,13 @@ pip install omnidraw
           <Link href="/docs/install" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
             <p className="font-medium text-zinc-950">Install</p>
             <p className="mt-2 text-sm leading-7 text-zinc-600">
-              Get OmniDraw running in your MCP client.
+              Get StorySeed running in your MCP client.
             </p>
           </Link>
           <Link href="/examples" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
             <p className="font-medium text-zinc-950">Examples</p>
             <p className="mt-2 text-sm leading-7 text-zinc-600">
-              See what you can create with OmniDraw.
+              See what you can create with StorySeed.
             </p>
           </Link>
           <Link href="/faq" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">

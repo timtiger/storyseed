@@ -11,18 +11,17 @@ const CREEM_CHECKOUT_URL = process.env.NEXT_PUBLIC_CREEM_CHECKOUT_URL || "#";
 
 const freeFeatures = [
   "Unlimited drawing commands",
-  "Create and manage compositions",
+  "Create up to 2 compositions per project",
   "Draw, inspect, undo, redo",
-  "Export images (PNG)",
-  "Up to 2 compositions",
+  "Save and reopen local projects",
+  "Export PNG, JPEG and WebP files up to 8K",
 ];
 
 const proFeatures = [
   "Everything in Free",
-  "Unlimited compositions",
+  "Unlimited compositions per project",
   "Import and reuse image assets",
-  "Save and reopen projects",
-  "Advanced export with supersampling",
+  "2× and 4× supersampling within render limits",
   "Priority support",
 ];
 
@@ -32,7 +31,7 @@ export default function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title="Start free, upgrade when you need more"
-        description="OmniDraw is free for everyday use. Upgrade to Pro to unlock the full project workflow, reusable assets, and high-resolution exports."
+        description="Draw, save and export at up to 8K for free. Choose Pro to manage a series of images in one project, reuse assets and refine edges with supersampling."
       />
 
       <section className="mx-auto max-w-6xl px-6 py-20 lg:px-10">
@@ -44,7 +43,7 @@ export default function PricingPage() {
               </Badge>
               <CardTitle className="text-2xl">$0 / month</CardTitle>
               <CardDescription>
-                Perfect for trying out AI-powered drawing and creating quick compositions.
+                Finish a drawing and come back to edit it later.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -69,8 +68,7 @@ export default function PricingPage() {
               </Badge>
               <CardTitle className="text-2xl text-white">$12 / month</CardTitle>
               <CardDescription className="text-zinc-400">
-                For power users who need the complete creative workflow with reusable
-                assets and high-quality output.
+                Keep every illustration and its reusable assets in one project.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -112,11 +110,11 @@ export default function PricingPage() {
               <tbody>
                 {[
                   ["Drawing commands", "Unlimited", "Unlimited"],
-                  ["Compositions", "Up to 2", "Unlimited"],
-                  ["Image export (PNG)", "Yes", "Yes"],
-                  ["Supersampling export", "—", "Yes"],
+                  ["Compositions per project", "Up to 2", "Unlimited"],
+                  ["PNG, JPEG and WebP export", "Up to 8K", "Up to 8K"],
+                  ["Supersampling", "—", "2× or 4×"],
                   ["Import image assets", "—", "Yes"],
-                  ["Save / open projects", "—", "Yes"],
+                  ["Save / open projects", "Yes", "Yes"],
                   ["Priority support", "—", "Yes"],
                 ].map(([feature, free, pro]) => (
                   <tr key={feature} className="border-b border-zinc-100 last:border-0">
@@ -128,6 +126,12 @@ export default function PricingPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-4 text-sm leading-6 text-zinc-600">
+            Supersampling smooths edges at the original output size. Pro supports up to
+            4× at 4K and 2× at 8K, subject to available memory. If you return to Free,
+            you can still open, edit and export all existing compositions. You can add
+            another when the project contains fewer than two.
+          </p>
         </div>
 
         <section className="mt-16 rounded-xl border border-zinc-200 bg-white p-8">

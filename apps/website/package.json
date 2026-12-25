@@ -1,8 +1,8 @@
 {
-  "name": "@omnidraw/website",
+  "name": "@storyseed/website",
   "version": "0.1.0",
   "private": true,
-  "description": "Static website for OmniDraw",
+  "description": "Static website for StorySeed",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,12 +10,12 @@
     "typecheck": "tsc --noEmit"
   },
   "keywords": [
-    "omnidraw",
+    "storyseed",
     "nextjs",
     "react",
     "tailwindcss"
   ],
-  "author": "OmniDraw Team",
+  "author": "StorySeed Team",
   "license": "MIT",
   "dependencies": {
     "@tailwindcss/postcss": "^4.2.1",

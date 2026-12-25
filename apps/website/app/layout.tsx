@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "OmniDraw",
+  title: "StorySeed",
   description:
     "MCP-native AI drawing engine for static visual generation, project-aware composition workflows, and installable local tooling.",
 };

@@ -6,7 +6,7 @@ export default function PrivacyPage() {
       <PageHero
         eyebrow="Legal"
         title="Privacy Policy"
-        description="How OmniDraw collects, uses, and protects your information."
+        description="How StorySeed collects, uses, and protects your information."
       />
 
       <article className="prose prose-zinc mx-auto max-w-3xl px-6 py-20 lg:px-10">
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
 
         <h2>1. Introduction</h2>
         <p>
-          OmniDraw (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;) is a local
+          StorySeed (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;) is a local
           drawing engine that runs on your machine via the Model Context Protocol (MCP). We
           are committed to protecting your privacy and being transparent about how we handle
           data.
@@ -23,12 +23,12 @@ export default function PrivacyPage() {
         <h2>2. Data We Collect</h2>
         <h3>2.1 Local Usage</h3>
         <p>
-          OmniDraw runs entirely on your local machine. Your drawings, compositions, project
+          StorySeed runs entirely on your local machine. Your drawings, compositions, project
           files, and image assets are stored locally and are never uploaded to our servers.
         </p>
         <h3>2.2 License Validation</h3>
         <p>
-          If you use the Pro tier, OmniDraw sends a minimal license key validation request to
+          If you use the Pro tier, StorySeed sends a minimal license key validation request to
           our licensing service. This request contains only your license key and a
           machine-generated identifier. No drawing data, project content, or personal files
           are transmitted.
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
         <h2>5. Data Security</h2>
         <p>
           We use industry-standard security measures to protect any data we handle. Since
-          OmniDraw runs locally, your creative data never leaves your machine unless you
+          StorySeed runs locally, your creative data never leaves your machine unless you
           explicitly export and share it yourself.
         </p>
 
@@ -79,7 +79,7 @@ export default function PrivacyPage() {
 
         <h2>7. Children&apos;s Privacy</h2>
         <p>
-          OmniDraw is not directed at children under 13. We do not knowingly collect personal
+          StorySeed is not directed at children under 13. We do not knowingly collect personal
           information from children under 13. If we learn that we have collected such
           information, we will promptly delete it.
         </p>

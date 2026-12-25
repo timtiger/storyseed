@@ -1,0 +1,24 @@
+{
+  "composition_id": "cmp_001",
+  "units": "px",
+  "strokes": [
+    {"brush":"graphite","tip":"point","grade":"2h","width":6,"color":"#242426","pressure":[0,0.15,0.5,1,0],"curve":"natural","points":[[50,64],[136,47],[242,56],[371,50],[410,56]]},
+    {"brush":"graphite","tip":"side","grade":"2h","width":46,"color":"#242426","pressure":[0,0.15,0.5,1,0],"curve":"natural","points":[[490,64],[576,47],[682,56],[811,50],[850,56]]},
+    {"brush":"graphite","tip":"point","grade":"hb","width":6,"color":"#242426","pressure":[0,0.15,0.5,1,0],"curve":"natural","points":[[50,130],[136,113],[242,122],[371,116],[410,122]]},
+    {"brush":"graphite","tip":"side","grade":"hb","width":46,"color":"#242426","pressure":[0,0.15,0.5,1,0],"curve":"natural","points":[[490,130],[576,113],[682,122],[811,116],[850,122]]},
+    {"brush":"graphite","tip":"point","grade":"2b","width":6,"color":"#242426","pressure":[0,0.15,0.5,1,0],"curve":"natural","points":[[50,196],[136,179],[242,188],[371,182],[410,188]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":46,"color":"#242426","pressure":[0,0.15,0.5,1,0],"curve":"natural","points":[[490,196],[576,179],[682,188],[811,182],[850,188]]},
+    {"brush":"graphite","tip":"point","grade":"6b","width":6,"color":"#242426","pressure":[0,0.15,0.5,1,0],"curve":"natural","points":[[50,262],[136,245],[242,254],[371,248],[410,254]]},
+    {"brush":"graphite","tip":"side","grade":"6b","width":46,"color":"#242426","pressure":[0,0.15,0.5,1,0],"curve":"natural","points":[[490,262],[576,245],[682,254],[811,248],[850,254]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":83,"color":"#242426","pressure":[0.48,0.48],"points":[[60,354],[197,322]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":83,"color":"#242426","pressure":[0.48,0.48],"points":[[271,354],[408,322]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":83,"color":"#242426","pressure":[0.48,0.48],"points":[[271,354],[408,322]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":83,"color":"#242426","pressure":[0.48,0.48],"points":[[482,354],[619,322]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":83,"color":"#242426","pressure":[0.48,0.48],"points":[[482,354],[619,322]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":83,"color":"#242426","pressure":[0.48,0.48],"points":[[482,354],[619,322]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":83,"color":"#242426","pressure":[0.48,0.48],"points":[[693,354],[830,322]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":83,"color":"#242426","pressure":[0.48,0.48],"points":[[693,354],[830,322]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":83,"color":"#242426","pressure":[0.48,0.48],"points":[[693,354],[830,322]]},
+    {"brush":"graphite","tip":"side","grade":"2b","width":83,"color":"#242426","pressure":[0.48,0.48],"points":[[693,354],[830,322]]}
+  ]
+}

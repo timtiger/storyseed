@@ -1,8 +1,8 @@
-# OmniDraw Installable MCP Plan
+# StorySeed Installable MCP Plan
 
 ## Goal
 
-Make OmniDraw installable as a local MCP command so users can configure:
+Make StorySeed installable as a local MCP command so users can configure:
 
 ```json
 {

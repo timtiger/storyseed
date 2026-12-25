@@ -1,0 +1,134 @@
+{
+  "comic": {
+    "starter_text": {
+      "left": "今天是你第一次上山，走这么远的路会不会累呀？",
+      "right": "才不会呢！\n我还想再陪你翻过一座山！"
+    },
+    "starter_colors": {
+      "coat": "#7D448E",
+      "fur": "#E26C33",
+      "left_sky": "#B2DBC8",
+      "right_sky": "#FFDC86",
+      "ground": "#95BB84"
+    },
+    "starter_figures": {
+      "left_person": {
+        "pose": "stride",
+        "bounds": [
+          5,
+          33,
+          33,
+          93
+        ]
+      },
+      "right_person": {
+        "pose": "jump",
+        "expression": "closed",
+        "mirror": true,
+        "bounds": [
+          52,
+          34,
+          80,
+          92
+        ]
+      },
+      "left_pet": {
+        "subject": "fox",
+        "expression": "surprised"
+      },
+      "right_pet": {
+        "subject": "fox",
+        "expression": "smile",
+        "bounds": [
+          77,
+          48,
+          96,
+          92
+        ]
+      }
+    }
+  },
+  "poster": {
+    "starter_text": {
+      "series": "F I E L D    N O T E S    /    0 9",
+      "title": "海风里的第一堂课\n候鸟迁徙与灯塔夜观",
+      "date": "09.12",
+      "event": "海 岸 自 然 观 察 夜",
+      "time": "18:00    —    20:30",
+      "venue": "西 岬 灯 塔"
+    },
+    "starter_colors": {
+      "sun": "#FFCC76",
+      "sea": "#778FCC",
+      "cliff": "#4E5590",
+      "accent": "#A4D9FF",
+      "shadow": "#19253F"
+    },
+    "background": "#19253F"
+  },
+  "ui": {
+    "starter_text": {
+      "title": "跟着自然向导去海边，在灯塔下记录秋天的第一群候鸟",
+      "subtitle": "自然课堂   /   夜观预约",
+      "route": "西岬灯塔 · 候鸟观察站",
+      "summary": "09 月 12 日    ·    2.5 小时    ·    自备望远镜",
+      "section": "当晚安排",
+      "time1": "18:00",
+      "time2": "19:30",
+      "stop1": "灯塔集合，领取记录卡",
+      "stop2": "海岸观鸟，分享发现",
+      "button": "预约这堂自然课"
+    },
+    "starter_colors": {
+      "sky": "#F9BA8F",
+      "hills": "#778FCC",
+      "coast": "#4E5590",
+      "accent": "#51478A",
+      "ink": "#19253F",
+      "detail": "#A4D9FF"
+    }
+  },
+  "product": {
+    "starter_text": {
+      "name": "橙光",
+      "flavor": "C I T R U S",
+      "caption": "季 节 限 定     /     2 5 0  m L"
+    },
+    "starter_colors": {
+      "bottle": "#4F2742",
+      "leaf": "#A94436",
+      "ink": "#381D36",
+      "seal": "#FA9021"
+    }
+  },
+  "logo": {
+    "starter_text": {
+      "name": "迁 飞",
+      "tagline": "M I G R A T I O N"
+    },
+    "starter_colors": {
+      "wing": "#534A94",
+      "tip": "#859FE8",
+      "sun": "#FA9A52"
+    }
+  },
+  "diagram": {
+    "starter_text": {
+      "title": "第一次记录候鸟",
+      "subtitle": "海岸自然观察课",
+      "step1": "准备",
+      "detail1": "备好望远镜",
+      "step2": "观察",
+      "detail2": "远观不惊扰",
+      "step3": "核对",
+      "detail3": "对照图鉴",
+      "step4": "归档",
+      "detail4": "整理记录卡",
+      "feedback": "看不清就继续观察"
+    },
+    "starter_colors": {
+      "accent": "#4E5590",
+      "highlight": "#AD453E"
+    }
+  }
+}

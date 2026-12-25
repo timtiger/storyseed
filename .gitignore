@@ -30,3 +30,12 @@ apps/website/.vercel/
 
 # OmniDraw project files (examples)
 apps/website/examples/
+
+# Local notes, credentials and generated files
+_vault-docs/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

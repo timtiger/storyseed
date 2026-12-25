@@ -1,4 +1,13 @@
 mod license;
+mod starters;
+use starters::{HelpArgs, Starter};
+mod scene;
+mod freehand;
+mod review;
+use review::ReviewArgs;
+use freehand::CurvesArgs;
+use freehand::figure::FigureArgs;
+use scene::SceneArgs;
 
 use std::{
     collections::HashMap,
@@ -30,7 +39,7 @@ const FREE_TIER_MAX_COMPOSITIONS: usize = 2;
 struct CreateProjectArgs {
     /// Stable project name. Also used as the directory name under parent_dir.
     project_name: String,
-    /// Parent directory where OmniDraw will create <parent_dir>/<project_name>/.
+    /// Parent directory where StorySeed will create <parent_dir>/<project_name>/.
     parent_dir: String,
 }
 
@@ -40,20 +49,87 @@ struct OpenProjectArgs {
     project_root: String,
 }
 
+#[derive(Debug, Clone, Copy, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+enum Resolution {
+    #[serde(rename = "1080p")]
+    FullHd,
+    #[serde(rename = "2k")]
+    Qhd,
+    #[serde(rename = "4k")]
+    Uhd,
+    #[serde(rename = "8k")]
+    Uhd8,
+    Dci2k,
+    Dci4k,
+    Dci8k,
+}
+
 #[derive(Debug, Deserialize, JsonSchema)]
 struct CreateCompositionArgs {
     /// Human-readable composition name.
     name: String,
-    /// Canvas width in pixels (1-8192).
-    width: u32,
-    /// Canvas height in pixels (1-8192).
-    height: u32,
+    /// Optional editable example at its designed size. Omit width, height,
+    /// resolution and portrait. Ask help with the same starter for raw steps.
+    starter: Option<Starter>,
+    #[serde(flatten)]
+    edits: starters::Overrides,
+    /// Custom width in pixels (1-8192). Supply both dimensions or a preset.
+    width: Option<u32>,
+    /// Custom height in pixels (1-8192).
+    height: Option<u32>,
+    /// 1080p, 2k (2560x1440), 4k (3840x2160), 8k (7680x4320), or dci2k/dci4k/dci8k.
+    resolution: Option<Resolution>,
+    /// Swap a preset's width and height. For custom sizes specify dimensions directly.
+    #[serde(default)]
+    portrait: bool,
     /// Resolution in DPI (default: 72).
     dpi: Option<u32>,
     /// Background color "#RRGGBB" or "transparent" (default: transparent).
     background: Option<String>,
     /// Optional product-level type such as "ui_screen", "poster", or "keyframe".
     kind: Option<String>,
+}
+
+impl CreateCompositionArgs {
+    fn dimensions(&self) -> anyhow::Result<(u32, u32)> {
+        if let Some(starter) = self.starter {
+            anyhow::ensure!(
+                self.width.is_none() && self.height.is_none() && self.resolution.is_none() && !self.portrait,
+                "starter sets canvas size and orientation; omit width, height, resolution and portrait"
+            );
+            let page = starter.page();
+            return Ok((page.width, page.height));
+        }
+        anyhow::ensure!(self.edits.is_empty(), "starter_text, starter_colors and starter_figures require a starter");
+        match (self.width, self.height, self.resolution) {
+            (Some(w), Some(h), None) if !self.portrait => {
+                validate_canvas_size(w, h)?;
+                Ok((w, h))
+            }
+            (None, None, Some(preset)) => {
+                let (w, h) = match preset {
+                    Resolution::FullHd => (1920, 1080),
+                    Resolution::Qhd => (2560, 1440),
+                    Resolution::Uhd => (3840, 2160),
+                    Resolution::Uhd8 => (7680, 4320),
+                    Resolution::Dci2k => (2048, 1080),
+                    Resolution::Dci4k => (4096, 2160),
+                    Resolution::Dci8k => (8192, 4320),
+                };
+                Ok(if self.portrait { (h, w) } else { (w, h) })
+            }
+            _ => anyhow::bail!("provide width and height, or resolution with optional portrait"),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+struct PreviewArgs {
+    #[serde(alias = "canvas_id", alias = "compositionId")]
+    composition_id: String,
+    /// Limit the PNG's longest edge in pixels (1-8192). Omit for the native image.
+    max_edge: Option<u32>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -102,7 +178,7 @@ struct ExportArgs {
     format: String,
     /// JPEG quality 1-100 (default: 90).
     quality: Option<u8>,
-    /// Supersampling factor for high-quality export: 1, 2, or 4 (default: by format).
+    /// Free uses 1x. Pro also accepts 2x and 4x and defaults to 2x for PNG.
     supersampling: Option<u8>,
 }
 
@@ -115,7 +191,7 @@ struct ExportCompositionArgs {
     filename: String,
     /// JPEG quality 1-100 (default: 90).
     quality: Option<u8>,
-    /// Supersampling factor for high-quality export: 1, 2, or 4 (default: by format).
+    /// Free uses 1x. Pro also accepts 2x and 4x and defaults to 2x for PNG.
     supersampling: Option<u8>,
 }
 
@@ -126,7 +202,7 @@ struct ImportAssetArgs {
     /// Base64-encoded asset payload. Use this instead of path when the caller already has bytes.
     #[serde(alias = "data", alias = "base64")]
     data_base64: Option<String>,
-    /// Optional filename. Recommended for base64 imports so OmniDraw can infer the extension.
+    /// Optional filename. Recommended for base64 imports so StorySeed can infer the extension.
     filename: Option<String>,
     /// Optional MIME type such as image/png, image/jpeg, or image/webp.
     mime_type: Option<String>,
@@ -342,15 +418,19 @@ impl ServerState {
     }
 
     fn create_composition(&mut self, args: &CreateCompositionArgs) -> anyhow::Result<Value> {
-        validate_canvas_size(args.width, args.height)?;
+        let (width, height) = args.dimensions()?;
         let composition_id = self.next_composition_id()?;
         let mut canvas = Canvas::new(
-            args.width,
-            args.height,
+            width,
+            height,
             args.dpi.unwrap_or(72),
-            args.background.as_deref(),
+            args.background.as_deref().or_else(|| args.starter.map(|s| s.page().background)),
         )?;
         canvas.id = composition_id.clone();
+        // Finish every step on the private canvas before registering or saving it.
+        if let Some(starter) = args.starter {
+            starter.page().paint(&mut canvas, self, &args.edits)?;
+        }
         self.store.insert(canvas);
 
         let meta = CompositionMeta {
@@ -589,13 +669,14 @@ impl ServerState {
 
     fn export_bytes(
         &self,
+        tier: LicenseTier,
         composition_id: &str,
         format_name: &str,
         quality: Option<u8>,
         supersampling: Option<u8>,
     ) -> anyhow::Result<(Vec<u8>, ExportFormat, u8)> {
         let format = parse_format(format_name)?;
-        let factor = supersampling.unwrap_or(default_supersampling(format));
+        let factor = export_factor(tier, format, supersampling)?;
         let canvas = self.store.get(composition_id)?;
         let bytes = canvas.encode_with_supersampling(format, quality, Some(factor))?;
         Ok((bytes, format, factor))
@@ -603,6 +684,7 @@ impl ServerState {
 
     fn export_to_file(
         &self,
+        tier: LicenseTier,
         composition_id: &str,
         filename: &str,
         quality: Option<u8>,
@@ -610,7 +692,7 @@ impl ServerState {
     ) -> anyhow::Result<Value> {
         validate_export_filename(filename)?;
         let format = format_from_path(filename)?;
-        let factor = supersampling.unwrap_or(default_supersampling(format));
+        let factor = export_factor(tier, format, supersampling)?;
         let canvas = self.store.get(composition_id)?;
         let bytes = canvas.encode_with_supersampling(format, quality, Some(factor))?;
         let project = self.project()?;
@@ -723,10 +805,14 @@ fn validate_canvas_size(width: u32, height: u32) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn default_supersampling(format: ExportFormat) -> u8 {
-    match format {
-        ExportFormat::Png => 2,
-        ExportFormat::Jpeg | ExportFormat::Webp => 1,
+fn export_factor(tier: LicenseTier, format: ExportFormat, requested: Option<u8>) -> anyhow::Result<u8> {
+    let pro = tier.allows(ProFeature::Supersampling);
+    let default = if pro && matches!(format, ExportFormat::Png) { 2 } else { 1 };
+    match requested.unwrap_or(default) {
+        1 => Ok(1),
+        factor @ (2 | 4) if pro => Ok(factor),
+        2 | 4 => anyhow::bail!(LicenseTier::upgrade_message(ProFeature::Supersampling)),
+        _ => anyhow::bail!("supersampling must be one of: 1, 2, 4"),
     }
 }
 
@@ -762,7 +848,7 @@ fn mime_from_format(format: ExportFormat) -> &'static str {
 
 fn validate_export_filename(filename: &str) -> anyhow::Result<()> {
     let path = Path::new(filename);
-    if path.is_absolute() {
+    if path.has_root() || matches!(path.components().next(), Some(std::path::Component::Prefix(_))) {
         anyhow::bail!("filename must be relative to exports/");
     }
     if path
@@ -865,10 +951,58 @@ impl OmniDrawServer {
 
 #[tool_router]
 impl OmniDrawServer {
+    #[tool(
+        name = "review_drawing",
+        description = r#"Inspect or correct draw_curves and draw_figure strokes. Select stroke:1 or command_range:[1,3] from the drawing result. Reports location, contour and coverage. Use auto_place:true to find a clear spot, center:[50,50] to move, target:[10,20,80,90] to fit, or front:true to uncover. Coordinates are page percentages. Preview by default. Repeat with apply:true and revision from preview to commit one undoable edit."#
+    )]
+    fn review_drawing(&self, Parameters(args): Parameters<ReviewArgs>) -> ToolResult {
+        let mut state = self.state.lock().unwrap();
+        match state.store.get_mut(&args.composition_id).and_then(|canvas| args.run(canvas)) {
+            Ok(report) => ok_json(report),
+            Err(error) => err_result(error),
+        }
+    }
+
+    #[tool(
+        name = "draw_figure",
+        description = r#"Draw a person, cat, fox or custom skeleton. Example: {"composition_id":"cmp_001","pose":"wave"}. People can stand, wave, stride or jump. Pets sit. Attach parts at named joints like right_hand. Use subject:"custom" with joints and bones for other shapes. Returns pixel anchors for draw_curves. Use preview_only to plan or style:"skeleton" to draw guides."#
+    )]
+    fn draw_figure(&self, Parameters(args): Parameters<FigureArgs>) -> ToolResult {
+        let mut state = self.state.lock().unwrap();
+        match state.store.get_mut(&args.composition_id).and_then(|canvas| args.run(canvas)) {
+            Ok(report) => ok_json(report),
+            Err(error) => err_result(error),
+        }
+    }
+
+    #[tool(
+        name = "draw_curves",
+        description = r#"Paint curves through [x,y] points. Use 0..100 across the page, y down. Choose ink, graphite, pencil, pen, wash, watercolor, fur or fill. For graphite use paper:"sketch" for finer texture on broad strokes and buildup:true for back-and-forth shading. For sketching use grade:"2b", tip:"fine" for thin details with fewer grain gaps, tip:"side" for shading or omit tip for regular lines. For open graphite strokes use touch:"gesture" for accented bends and a long lift, "taper" for symmetric tips, "flick" for a lifted end, or give pressure per point (0..1). For open graphite choose hand:0.55 to pin every waypoint or flow:0.55 to vary a whole line while pinning endpoints and corners. To check spacing before painting use preview_only:true with check:{"separate":true,"suggest":true}. Add top-level light:"top_left" to shade all fills with highlights and soft shadows. Use curve:"natural" for organic contours and corners:[2] to keep point 2 sharp. Example fur guide: {"brush":"fur","points":[[20,50],[50,40],[80,50]],"width":5}. Add repeat:{"count":10} for petals. One undo for the group."#
+    )]
+    fn draw_curves(&self, Parameters(args): Parameters<CurvesArgs>) -> ToolResult {
+        let mut state = self.state.lock().unwrap();
+        match state.store.get_mut(&args.composition_id).and_then(|canvas| args.run(canvas)) {
+            Ok(report) => ok_json(report),
+            Err(error) => err_result(error),
+        }
+    }
+
+    #[tool(
+        name = "draw_scene",
+        description = r#"Place shapes without calculating coordinates. Send all objects together. Example objects: [{"shape":"box","width":4,"height":1},{"relation":"above"}]. Each item defaults to right_of the previous one. Use rect, triangle and ellipse for 2D, or mix box, sphere, cylinder and cone for 3D. Auto-fits the canvas. Set style to ink for transparent outlines or hatch for pen shading. preview_only=true returns pixel anchors without drawing."#
+    )]
+    fn draw_scene(&self, Parameters(args): Parameters<SceneArgs>) -> ToolResult {
+        let mut state = self.state.lock().unwrap();
+        match state.store.get_mut(&args.composition_id).and_then(|canvas| args.run(canvas)) {
+            Ok(report) => ok_json(report),
+            Err(error) => err_result(error),
+        }
+    }
+
     fn new() -> Self {
         let license = std::sync::Arc::new(LicenseManager::from_env());
         eprintln!(
-            "[omnidraw] license provider={} tier={:?}",
+            "[storyseed] license provider={} tier={:?}",
             license.provider_name(),
             license.current_tier()
         );
@@ -881,7 +1015,7 @@ impl OmniDrawServer {
 
     #[tool(
         name = "create_project",
-        description = "Create a new OmniDraw project under parent_dir/project_name. Initializes project.omnidraw, assets/, and exports/. A project must be open before you can create compositions or import assets."
+        description = "Create a new StorySeed project under parent_dir/project_name. Initializes project.omnidraw, assets/, and exports/. A project must be open before you can create compositions or import assets."
     )]
     fn create_project(&self, Parameters(args): Parameters<CreateProjectArgs>) -> ToolResult {
         let mut state = self.state.lock().unwrap();
@@ -893,12 +1027,9 @@ impl OmniDrawServer {
 
     #[tool(
         name = "open_project",
-        description = "Open an existing OmniDraw project root. Restores all compositions into the current session and reuses the project's assets/ and exports/ directories. [Pro]"
+        description = "Open an existing local project. Both plans restore all existing compositions, including projects created on Pro."
     )]
     fn open_project(&self, Parameters(args): Parameters<OpenProjectArgs>) -> ToolResult {
-        if let Some(r) = self.require_pro(ProFeature::OpenProject) {
-            return r;
-        }
         let mut state = self.state.lock().unwrap();
         match state.open_project(&args.project_root) {
             Ok(value) => ok_json(value),
@@ -928,12 +1059,9 @@ impl OmniDrawServer {
 
     #[tool(
         name = "save_project",
-        description = "Persist the current project to project.omnidraw inside the current project root. Saves every composition together with the current asset registry. [Pro]"
+        description = "Save every composition and the asset registry to project.omnidraw inside the current project root."
     )]
     fn save_project(&self) -> ToolResult {
-        if let Some(r) = self.require_pro(ProFeature::SaveProject) {
-            return r;
-        }
         let state = self.state.lock().unwrap();
         match state.save_current_project() {
             Ok(value) => ok_json(value),
@@ -943,15 +1071,16 @@ impl OmniDrawServer {
 
     #[tool(
         name = "create_composition",
-        description = "Create a new editable composition inside the current project. Returns a stable composition_id that all draw/inspect/export tools use. Free tier limited to 2 compositions."
+        description = "Create an editable canvas from starter alone (e.g. logo, ui, comic, poster), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id. Free tier limited to 2 compositions."
     )]
     fn create_composition(
         &self,
         Parameters(args): Parameters<CreateCompositionArgs>,
     ) -> ToolResult {
         let tier = self.license.current_tier();
-        if tier == LicenseTier::Free {
-            let state = self.state.lock().unwrap();
+        // Check and insert under the same lock. Never truncate a reopened project.
+        let mut state = self.state.lock().unwrap();
+        if !tier.allows(ProFeature::UnlimitedCompositions) {
             if let Ok(project) = state.project() {
                 if project.composition_order.len() >= FREE_TIER_MAX_COMPOSITIONS {
                     return err_result(format!(
@@ -961,9 +1090,7 @@ impl OmniDrawServer {
                     ));
                 }
             }
-            drop(state);
         }
-        let mut state = self.state.lock().unwrap();
         match state.create_composition(&args) {
             Ok(value) => ok_json(value),
             Err(e) => err_result(format!("create_composition failed: {e}")),
@@ -1092,16 +1219,30 @@ impl OmniDrawServer {
 
     #[tool(
         name = "get_canvas",
-        description = "Get the current rendered image of a composition together with its metadata."
+        description = "Get the rendered PNG and metadata. Use max_edge=960 for a small preview of large canvases. width/height always describe the original."
     )]
-    fn get_canvas(&self, Parameters(args): Parameters<CompositionIdArgs>) -> ToolResult {
+    fn get_canvas(&self, Parameters(args): Parameters<PreviewArgs>) -> ToolResult {
         let state = self.state.lock().unwrap();
         let canvas = match state.store.get(&args.composition_id) {
             Ok(canvas) => canvas,
             Err(e) => return err_result(e),
         };
-        match state.composition_info_json(&args.composition_id) {
-            Ok(value) => ok_json_with_image(value, canvas_image(canvas)),
+        let mut info = match state.composition_info_json(&args.composition_id) {
+            Ok(info) => info,
+            Err(e) => return err_result(e),
+        };
+        let Some(edge) = args.max_edge else {
+            return ok_json_with_image(info, canvas_image(canvas));
+        };
+        if !(1..=8192).contains(&edge) {
+            return err_result("max_edge must be 1-8192");
+        }
+        match canvas.preview_png(edge) {
+            Ok((png, w, h)) => {
+                info["preview_width"] = json!(w);
+                info["preview_height"] = json!(h);
+                ok_json_with_image(info, Content::image(STANDARD.encode(png), "image/png"))
+            }
             Err(e) => err_result(e),
         }
     }
@@ -1170,13 +1311,10 @@ impl OmniDrawServer {
         description = "Export a composition as a base64 image in the specified format (png, jpeg, webp). Prefer export_composition for large outputs that should be saved directly under exports/. Supersampling > 1 requires Pro."
     )]
     fn export(&self, Parameters(args): Parameters<ExportArgs>) -> ToolResult {
-        if args.supersampling.unwrap_or(1) > 1 {
-            if let Some(r) = self.require_pro(ProFeature::Supersampling) {
-                return r;
-            }
-        }
+        let tier = self.license.current_tier();
         let state = self.state.lock().unwrap();
         match state.export_bytes(
+            tier,
             &args.composition_id,
             &args.format,
             args.quality,
@@ -1204,17 +1342,16 @@ impl OmniDrawServer {
 
     #[tool(
         name = "export_composition",
-        description = "Save a rendered composition under the current project's exports/ directory. The filename must be relative to exports/ and its extension determines the output format. [Pro]"
+        description = "Save one PNG, JPEG or WebP file under exports/ at native size. Supersampling > 1 requires Pro."
     )]
     fn export_composition(
         &self,
         Parameters(args): Parameters<ExportCompositionArgs>,
     ) -> ToolResult {
-        if let Some(r) = self.require_pro(ProFeature::ExportComposition) {
-            return r;
-        }
+        let tier = self.license.current_tier();
         let state = self.state.lock().unwrap();
         match state.export_to_file(
+            tier,
             &args.composition_id,
             &args.filename,
             args.quality,
@@ -1227,10 +1364,30 @@ impl OmniDrawServer {
 
     #[tool(
         name = "help",
-        description = "Show a quick-start guide and list all available MCP tools and drawing commands with usage examples."
+        description = "Show the quick-start guide. Pass starter for its editable drawing steps without creating a canvas."
     )]
-    fn help(&self) -> ToolResult {
-        let text = r##"# OmniDraw Quick-Start Guide
+    fn help(&self, Parameters(args): Parameters<HelpArgs>) -> ToolResult {
+        if let Some(starter) = args.starter {
+            return match starter.page().instructions(args.compact, &args.edits) {
+                Ok(recipe) => ok_json(recipe),
+                Err(e) => err_result(e),
+            };
+        }
+        if args.compact || !args.edits.is_empty() {
+            return err_result(anyhow::anyhow!("select a starter for compact help or custom edits"));
+        }
+        let text = r##"# StorySeed Quick-Start Guide
+
+## Editable starters
+After create_project try create_composition with {"name":"Sketch","starter":"comic"}.
+Use get_canvas to inspect it. Omit dimensions when using a starter.
+To change just the words, use starter_text, e.g. {"name":"Trip","starter":"comic","starter_text":{"left":"Ready?","right":"Go!"}}.
+Ask help with {"starter":"comic","compact":true} for editable text, colors, figures and two-line fields.
+For example, create_composition with {"name":"Fox","starter":"comic","starter_colors":{"coat":"#62358A"},"starter_figures":{"right_person":{"pose":"jump"},"right_pet":{"subject":"fox"}}}.
+Pass edits to help without compact to get the customized steps.
+For a custom version, call help with {"starter":"comic"} first. Create a blank canvas
+with the returned canvas settings and a name, edit the steps and use the actual composition_id.
+See the starter enum for choices. Chart data and product details are examples.
 
 ## Workflow
 1. `create_project` — create a new project folder
@@ -1244,10 +1401,10 @@ impl OmniDrawServer {
 | Tool | Description |
 |---|---|
 | `create_project` | Create a new project folder with project.omnidraw, assets/, exports/ |
-| `open_project` | Open an existing project [Pro] |
+| `open_project` | Open an existing project on either plan |
 | `get_project_info` | Show current project info |
-| `save_project` | Persist project to disk [Pro] |
-| `create_composition` | Create a new canvas |
+| `save_project` | Persist project to disk |
+| `create_composition` | Set width and height, or resolution such as "4k" with optional portrait |
 | `list_compositions` | List all compositions |
 | `get_composition_info` | Get composition metadata |
 | `rename_composition` | Rename a composition |
@@ -1255,13 +1412,55 @@ impl OmniDrawServer {
 | `import_asset` | Import an image asset [Pro] |
 | `list_assets` | List imported assets |
 | `get_asset_info` | Get asset metadata |
+| `draw_curves` | Smooth brush strokes through [x,y] points on a 0..100 page. |
+| `draw_figure` | Draw a posed person or seated pet and return pixel anchors. |
+| `review_drawing` | Inspect stroke coverage and geometry. Move, fit or bring a selection forward. |
+| `draw_scene` | Position shapes by relation, with optional perspective. No pixel math needed. |
 | `draw` | Execute drawing commands |
-| `get_canvas` | Get rendered image + metadata |
+| `get_canvas` | Get image + metadata. Optional max_edge limits preview size only |
 | `inspect_canvas` | Get structural state (layers, bounds) |
 | `undo` / `redo` | Undo/redo operations |
 | `export` | Export as base64 image |
-| `export_composition` | Save to exports/ directory [Pro] |
+| `export_composition` | Save to exports/ directory. Both exports support native 8K. Supersampling requires Pro. |
 | `help` | This help guide |
+
+## Inspect and correct freehand strokes
+Use review_drawing with a command_range returned by draw_curves or draw_figure. A single stroke uses its command number, counting from 1.
+For a covered stroke try {"composition_id":"YOUR_ID","stroke":1,"auto_place":true}. This searches for a clear position without resizing or changing order.
+Preview {"composition_id":"YOUR_ID","stroke":1,"center":[50,50],"front":true}. Compare before and after.
+Repeat with apply:true and revision from preview. Use the new command_range after reordering. Undo reverts the entire correction.
+
+## Figures with draw_figure
+Send {"composition_id":"YOUR_ID","pose":"wave"} or {"composition_id":"YOUR_ID","subject":"cat"}.
+Use bounds [left,top,right,bottom] in page percentages. The character fits a square centered inside.
+Try fit:"content" for a tall prop or a narrow area. It estimates the extent of the character and parts together.
+Hand and foot targets use local 0..100 coordinates. Mirror flips the whole figure after posing.
+Use preview_only to inspect anchors (pixels), local_anchors and adjusted_targets. Then attach parts at those names.
+Add return_strokes:true for a draw_curves payload you can edit and replay. Combine with preview_only:true to avoid painting twice.
+For example add "parts":[{"at":"right_hand","strokes":[{"points":[[0,0],[0,-16]],"width":1}]}].
+For custom skeletons try {"composition_id":"YOUR_ID","subject":"custom","joints":{"a":[25,70],"b":[60,30]},"bones":[{"path":["a","b"]}]}.
+
+## Freehand drawing with draw_curves
+Send {"composition_id":"YOUR_ID","strokes":[{"points":[[15,85],[38,32],[82,15]],"width":4,"color":"#237060"}]}.
+Default units are percentages of the canvas, width is percent of the shorter side. Use units "px" for draw_scene anchors.
+Choose brush ink (tapered), pen (even), pencil, wash (soft translucent stroke), watercolor, fur or fill (closed shape).
+Set antialias to true at the top level to smooth the edges of flat fills.
+For rounded fills add "light":"top_left" alongside strokes. On individual fills set light to "none" for flat color, shadow to false to hide the cast shadow, or gloss to 0..1 to control highlights.
+Use "curve":"natural" to round contours. "corners":[2,5] keeps points 2 and 5 sharp (count from 1) and selects natural automatically.
+Try {"brush":"fur","points":[[20,50],[50,40],[80,50]],"width":5}. Width controls hair length. The guide is invisible. Hairs lean forward on the left (above for a left-to-right guide). Use "side":"right" to switch sides. Optional strands (1..512) and seed control density and variation.
+Try {"brush":"watercolor","points":[[20,70],[55,40],[80,65]],"width":12,"color":"#257D92"}. Optional water (0..1) controls spread and dilution. Grain (grain, 0..1) controls paper texture.
+Use closed=true to loop a stroke. Optional pressure is one number from 0 to 1 per point.
+On a stroke add "repeat":{"count":8} for petals around its start, {"count":5,"step":[5,0]} for a row, or {"count":12,"along":[[15,80],[50,73],[85,80]],"variation":0.4} for grass along a guide. Count includes the first copy. Limit 256 strokes after expansion.
+
+## Easy start: draw_scene
+Use style ink (outlines) or hatch (pen shading) with optional ink_color and line_width. Default fill. For 2D combine rect, triangle and ellipse.
+Send {"composition_id":"YOUR_ID","objects":[{"shape":"rect","width":4,"height":1},{"shape":"ellipse","relation":"above"}]}.
+For 3D mix box, sphere, cylinder and cone. Try [{"shape":"cylinder","width":3,"height":1},{"shape":"sphere","relation":"above"}].
+Use above, below, left_of, right_of, center, or (3D only) in_front_of and behind.
+Target defaults to the previous object. Set id and target to branch. Use gap for spacing.
+Each call fits a complete group. Set preview_only=true to calculate without drawing.
+Returned center/top/bottom are pixel points, bounds are [left,top,right,bottom].
+Use undo once before replacing a drawn group.
 
 ## Drawing Commands (used inside `draw`)
 
@@ -1273,7 +1472,7 @@ impl OmniDrawServer {
 - `clear_layer` — `{"type":"clear_layer"}`
 
 ### Paint
-- `stroke` — `{"type":"stroke","points":[{"x":0,"y":0},{"x":100,"y":100}],"brush":{"size":5,"color":"#ff0000"}}`
+- `stroke` — `{"type":"stroke","points":[[0,0],[100,100]],"brush":{"size":5,"color":"#ff0000"}}`
 - `fill` — `{"type":"fill","color":"#ffffff","opacity":1.0}`
 - `erase` — `{"type":"erase","points":[...],"size":10}`
 - `scatter` — `{"type":"scatter","cx":100,"cy":100,"rx":50,"ry":50,"count":20,"brush":{...}}`
@@ -1283,20 +1482,20 @@ impl OmniDrawServer {
 ### Shapes
 - `rect` — `{"type":"rect","x":0,"y":0,"width":100,"height":50,"fill":"#2563EB","radius":8}`
 - `ellipse` — `{"type":"ellipse","cx":100,"cy":100,"rx":50,"ry":30,"fill":"#ff0000"}`
-- `line` — `{"type":"line","x1":0,"y1":0,"x2":100,"y2":100,"width":2,"color":"#000"}`
-- `arrow` — `{"type":"arrow","x1":0,"y1":0,"x2":100,"y2":100,"width":2,"color":"#000"}`
+- `line` — `{"type":"line","x1":0,"y1":0,"x2":100,"y2":100,"width":2,"color":"#000000"}`
+- `arrow` — `{"type":"arrow","x1":0,"y1":0,"x2":100,"y2":100,"width":2,"color":"#000000"}`
 - `polygon` — `{"type":"polygon","cx":100,"cy":100,"r":50,"sides":6,"fill":"#00ff00"}`
 
 ### Text
-- `text` — `{"type":"text","x":100,"y":50,"text":"Hello","font_size":24,"color":"#000","align":"center"}`
+- `text` — `{"type":"text","x":100,"y":50,"text":"Hello","font_size":24,"color":"#000000","align":"center"}`
   - `align`: "left" (default), "center", or "right". When "center", x is the center point.
-- `text_box` — `{"type":"text_box","x":0,"y":0,"width":200,"height":100,"text":"Wrapped text","font_size":16,"color":"#000","align":"center"}`
+- `text_box` — `{"type":"text_box","x":0,"y":0,"width":200,"height":100,"text":"Wrapped text","font_size":16,"color":"#000000","align":"center"}`
   - Text box with word-wrapping and alignment within a bounding box.
 
 ### Path
-- `fill_path` — `{"type":"fill_path","vertices":[{"x":0,"y":0},{"x":100,"y":0},{"x":50,"y":80}],"color":"#ff0"}`
+- `fill_path` — `{"type":"fill_path","vertices":[[0,0],[100,0],[50,80]],"color":"#ffff00"}`
 - `path_stroke` — `{"type":"path_stroke","segments":[{"move_to":{"x":0,"y":0}},{"line_to":{"x":100,"y":100}}],"brush":{...}}`
-- `path_shape` — `{"type":"path_shape","segments":[...],"fill":"#f00","stroke":"#000","stroke_width":2}`
+- `path_shape` — `{"type":"path_shape","segments":[...],"fill":"#f00","stroke":"#000000","stroke_width":2}`
 
 ### Image
 - `image` — `{"type":"image","x":0,"y":0,"width":100,"height":100,"data":"<base64>"}`
@@ -1337,17 +1536,17 @@ impl ServerHandler for OmniDrawServer {
     fn get_info(&self) -> ServerInfo {
         let mut info = ServerInfo::default();
         info.capabilities = ServerCapabilities::builder().enable_tools().build();
-        info.server_info = Implementation::new("omnidraw", env!("CARGO_PKG_VERSION"));
+        info.server_info = Implementation::new("storyseed", env!("CARGO_PKG_VERSION"));
         info.instructions = Some(
-            "OmniDraw: AI drawing engine with project-aware MCP tools.\n\n\
+            "StorySeed: AI drawing engine with project-aware MCP tools.\n\n\
              **Start here**: call `help` for a full quick-start guide with all tools and drawing command examples.\n\n\
              Recommended workflow:\n\
-             1. create_project or open_project [Pro]\n\
-             2. create_composition\n\
+             1. create_project or open_project\n\
+             2. create_composition (optional starter for a ready-made editable example)\n\
              3. (optional) import_asset to get an asset_id [Pro]\n\
-             4. draw on a composition_id\n\
-             5. save_project to persist source state [Pro]\n\
-             6. export_composition to write outputs under exports/ [Pro]\n\n\
+             4. Use draw_scene for relative layout without coordinates, draw_curves for freehand painting, or draw for exact strokes.\n\
+             5. save_project to persist source state\n\
+             6. export_composition to write outputs under exports/\n\n\
              Tips:\n\
              - A single project can contain multiple compositions.\n\
              - Use asset_id in image commands to avoid repeating large base64 payloads.\n\
@@ -1356,8 +1555,8 @@ impl ServerHandler for OmniDrawServer {
              - The `text` command supports `align: \"center\"` for horizontal centering.\n\n\
              License:\n\
              - Tools marked [Pro] require OMNIDRAW_LICENSE_KEY in env.\n\
-             - Free tier: create_project, create_composition (max 2), draw, inspect, undo/redo, export (no supersampling).\n\
-             - Pro tier: all tools, unlimited compositions, import_asset, save/open project, export_composition, supersampling."
+             - Free tier: create up to 2 compositions per project, save, reopen and export native images up to 8K.\n\
+             - Pro tier: unlimited compositions, import_asset, supersampling (PNG defaults to 2x)."
                 .into(),
         );
         info
@@ -1376,6 +1575,58 @@ async fn main() -> anyhow::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_export_is_free_and_only_pro_png_defaults_to_supersampling() {
+        for format in [ExportFormat::Png, ExportFormat::Jpeg, ExportFormat::Webp] {
+            let expected = if matches!(format, ExportFormat::Png) { 2 } else { 1 };
+            assert_eq!(export_factor(LicenseTier::Pro, format, None).unwrap(), expected);
+            assert_eq!(export_factor(LicenseTier::Free, format, None).unwrap(), 1);
+            for tier in [LicenseTier::Free, LicenseTier::Pro] {
+                assert_eq!(export_factor(tier, format, Some(1)).unwrap(), 1);
+                assert!(export_factor(tier, format, Some(3)).is_err());
+            }
+            for factor in [2, 4] {
+                assert_eq!(export_factor(LicenseTier::Pro, format, Some(factor)).unwrap(), factor);
+                let error = export_factor(LicenseTier::Free, format, Some(factor)).unwrap_err();
+                assert!(error.to_string().contains("StorySeed Pro"));
+            }
+        }
+    }
+
+    #[test]
+    fn resolution_presets_are_native_and_rotatable() {
+        for (name, width, height) in [
+            ("1080p", 1920, 1080), ("2k", 2560, 1440),
+            ("4k", 3840, 2160), ("8k", 7680, 4320),
+            ("dci2k", 2048, 1080), ("dci4k", 4096, 2160), ("dci8k", 8192, 4320),
+        ] {
+            let mut args: CreateCompositionArgs = serde_json::from_value(json!({
+                "name": "page", "resolution": name
+            })).unwrap();
+            assert_eq!(args.dimensions().unwrap(), (width, height));
+            args.portrait = true;
+            assert_eq!(args.dimensions().unwrap(), (height, width));
+        }
+    }
+
+    #[test]
+    fn resolution_rejects_partial_ambiguous_and_out_of_range_sizes() {
+        let dimensions = |mut args: Value| {
+            args["name"] = json!("page");
+            serde_json::from_value::<CreateCompositionArgs>(args)?.dimensions()
+        };
+        assert_eq!(dimensions(json!({"width":8192,"height":1})).unwrap(), (8192, 1));
+        for invalid in [
+            json!({}), json!({"width": 1}), json!({"resolution": "16k"}),
+            json!({"width": 0, "height": 2}), json!({"width":1,"height":8193}),
+            json!({"resolution": "8k", "height": 4320}),
+            json!({"resolution": "4k", "width": 3840, "height": 2160}),
+            json!({"portrait":true,"width":120,"height":200}),
+        ] {
+            assert!(dimensions(invalid).is_err());
+        }
+    }
 
     fn temp_project_root(name: &str) -> PathBuf {
         let unique = format!(
@@ -1415,9 +1666,13 @@ mod tests {
             .unwrap();
         state
             .create_composition(&CreateCompositionArgs {
+                starter: None,
+                edits: Default::default(),
                 name: "Home".into(),
-                width: 320,
-                height: 180,
+                width: Some(320),
+                height: Some(180),
+                resolution: None,
+                portrait: false,
                 dpi: Some(72),
                 background: Some("#ffffff".into()),
                 kind: Some("ui_screen".into()),
@@ -1425,9 +1680,13 @@ mod tests {
             .unwrap();
         state
             .create_composition(&CreateCompositionArgs {
+                starter: None,
+                edits: Default::default(),
                 name: "Details".into(),
-                width: 320,
-                height: 180,
+                width: Some(320),
+                height: Some(180),
+                resolution: None,
+                portrait: false,
                 dpi: Some(72),
                 background: Some("#f8fafc".into()),
                 kind: Some("ui_screen".into()),
@@ -1481,6 +1740,11 @@ mod tests {
         assert!(validate_export_filename("poster.png").is_ok());
         assert!(validate_export_filename("nested/poster.png").is_ok());
         assert!(validate_export_filename("../poster.png").is_err());
+        #[cfg(windows)]
+        {
+            assert!(validate_export_filename(r"\poster.png").is_err());
+            assert!(validate_export_filename("C:poster.png").is_err());
+        }
     }
 
     #[test]
@@ -1494,9 +1758,13 @@ mod tests {
             .unwrap();
         state
             .create_composition(&CreateCompositionArgs {
+                starter: None,
+                edits: Default::default(),
                 name: "Safe".into(),
-                width: 320,
-                height: 180,
+                width: Some(320),
+                height: Some(180),
+                resolution: None,
+                portrait: false,
                 dpi: Some(72),
                 background: Some("#ffffff".into()),
                 kind: Some("poster".into()),

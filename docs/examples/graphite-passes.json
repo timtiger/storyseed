@@ -1,0 +1,14 @@
+{
+  "composition_id": "cmp_001",
+  "units": "px",
+  "strokes": [
+    {"brush":"graphite","grade":"2b","tip":"side","points":[[47,96],[200,96]],"width":55,"pressure":[0.23,0.23],"buildup":false},
+    {"brush":"graphite","grade":"2b","tip":"side","points":[[263,96],[416,96],[263,96]],"width":55,"pressure":[0.23,0.23,0.23],"buildup":false},
+    {"brush":"graphite","grade":"2b","tip":"side","points":[[479,96],[632,96],[479,96],[632,96],[479,96]],"width":55,"pressure":[0.23,0.23,0.23,0.23,0.23],"buildup":false},
+    {"brush":"graphite","grade":"2b","tip":"side","points":[[695,96],[848,96],[695,96],[848,96],[695,96],[848,96],[695,96],[848,96],[695,96]],"width":55,"pressure":[0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23],"buildup":false},
+    {"brush":"graphite","grade":"2b","tip":"side","points":[[47,244],[200,244]],"width":55,"pressure":[0.23,0.23],"buildup":true},
+    {"brush":"graphite","grade":"2b","tip":"side","points":[[263,244],[416,244],[263,244]],"width":55,"pressure":[0.23,0.23,0.23],"buildup":true},
+    {"brush":"graphite","grade":"2b","tip":"side","points":[[479,244],[632,244],[479,244],[632,244],[479,244]],"width":55,"pressure":[0.23,0.23,0.23,0.23,0.23],"buildup":true},
+    {"brush":"graphite","grade":"2b","tip":"side","points":[[695,244],[848,244],[695,244],[848,244],[695,244],[848,244],[695,244],[848,244],[695,244]],"width":55,"pressure":[0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23],"buildup":true}
+  ]
+}

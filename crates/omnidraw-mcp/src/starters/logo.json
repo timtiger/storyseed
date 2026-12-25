@@ -1,0 +1,8 @@
+[{"tool":"draw","arguments":{"commands":[{"type":"ellipse","cx":383,"cy":182,"rx":78,"ry":78,"fill":"#F75A35","color_slot":"sun"},
+{"type":"smooth_fill","vertices":[[90,257],[289,290],[459,189],[317,379]],"color":"#122D39","opacity":1,"color_slot":"ink"},
+{"type":"smooth_fill","vertices":[[289,277],[236,103],[407,205]],"color":"#126E6A","opacity":1,"color_slot":"wing"},
+{"type":"smooth_fill","vertices":[[177,145],[225,120],[267,258]],"color":"#42B6A4","opacity":1,"color_slot":"tip"},
+{"type":"smooth_fill","vertices":[[447,217],[493,156],[550,170]],"color":"#122D39","opacity":1,"color_slot":"ink"},
+{"type":"smooth_fill","vertices":[[301,387],[208,334],[138,396]],"color":"#126E6A","opacity":1,"color_slot":"wing"},
+{"type":"text","x":320,"y":489,"text":"飞   渚","color":"#122D39","font_size":59,"align":"center","font_weight":"bold","color_slot":"ink","slot":"name","slot_width":500},
+{"type":"text","x":320,"y":542,"text":"F L I G H T   C L U B","color":"#126E6A","font_size":19,"align":"center","font_weight":"bold","color_slot":"wing","slot":"tagline","slot_width":490}]}}]

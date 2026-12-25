@@ -1,8 +1,16 @@
-# OmniDraw
+# StorySeed
 
-AI-only drawing engine for MCP workflows. OmniDraw gives an LLM a deterministic canvas, scene model, and export pipeline so it can generate static visual output without a GUI.
+StorySeed keeps the existing `omnidraw` Python package, command, `OMNIDRAW_*` settings and `project.omnidraw` files. Launchers built from this checkout also provide the `storyseed` command.
 
-Current focus: `0.1.0` static production foundation.
+AI-only drawing engine for MCP workflows. StorySeed gives an LLM a deterministic canvas, scene model, and export pipeline so it can generate static visual output without a GUI.
+
+Current focus · [首版场景覆盖、进度与会话交接](docs/PROGRESS.md) · [24 个可编辑起稿与调用方法](docs/starters.md)
+
+Drawing studies · [铅笔素描研发计划与验收标准](docs/graphite-plan.md)
+
+[Native 2K, 4K and 8K canvases and small previews](docs/draw-curves.md#多分辨率绘制)
+
+Free includes local project save and reopen, up to two compositions per project, and native PNG, JPEG and WebP exports up to 8K. Pro adds unlimited compositions, reusable asset imports and supersampling. Existing work stays editable after a downgrade. [Plan details](docs/plans.md)
 
 ## Architecture
 
@@ -22,7 +30,7 @@ scene/document replay → layer compositing → PNG/JPEG/WebP export
 
 ## Repository Layout
 
-OmniDraw is evolving toward a single monorepo with separate layers for engine/runtime, install adapters, and future apps.
+StorySeed is evolving toward a single monorepo with separate layers for engine/runtime, install adapters, and future apps.
 
 Current source layout:
 
@@ -44,7 +52,10 @@ See `docs/monorepo-layout.md` for the repository boundary rules.
 
 ### MCP tools
 
-OmniDraw currently exposes 19 MCP tools:
+StorySeed currently exposes 24 MCP tools including `help`. Start with
+[`draw_scene` for coordinate-free layout](docs/draw-scene.md),
+[`draw_figure` for people, pets and custom skeletons](docs/draw-figure.md),
+[`draw_curves` for freehand painting, watercolor and directional lighting](docs/draw-curves.md), or `draw` for individual commands.
 
 - `create_project`
 - `open_project`
@@ -59,12 +70,17 @@ OmniDraw currently exposes 19 MCP tools:
 - `list_assets`
 - `get_asset_info`
 - `draw`
+- `draw_scene`
+- [`draw_figure`](docs/draw-figure.md)
+- [`draw_curves`](docs/draw-curves.md)
+- [`review_drawing` for measuring and correcting selected strokes](docs/review-drawing.md)
 - `get_canvas`
 - `inspect_canvas`
 - `undo`
 - `redo`
 - `export`
 - `export_composition`
+- `help`
 
 ### Authoring coverage
 
@@ -79,7 +95,7 @@ OmniDraw currently exposes 19 MCP tools:
 
 ## Project Model
 
-OmniDraw is now project-aware. One project can contain multiple editable compositions.
+StorySeed is now project-aware. One project can contain multiple editable compositions.
 
 ```text
 <parent-dir>/
@@ -162,7 +178,7 @@ Compact point formats:
   "tool": "create_project",
   "arguments": {
     "project_name": "landing-demo",
-    "parent_dir": "C:/Users/me/Documents/OmniDrawProjects"
+    "parent_dir": "C:/Users/me/Documents/StorySeedProjects"
   }
 }
 ```
@@ -244,7 +260,7 @@ Binary output:
 
 ## Local Installable MCP
 
-OmniDraw now ships a minimal Python launcher package so the MCP server can be installed with `pip` instead of pointing Cursor directly at a repo-local Rust binary.
+StorySeed now ships a minimal Python launcher package so the MCP server can be installed with `pip` instead of pointing Cursor directly at a repo-local Rust binary.
 
 Current status:
 
@@ -290,7 +306,7 @@ To build distributable Python package artifacts instead of reinstalling locally:
 
 What happens during install:
 
-- `setup.py` looks for a built OmniDraw binary in `zzbuild-live/release/`, `zzbuild-live2/release/`, `zzbuild/release/`, or `target/release/`
+- `setup.py` looks for a built StorySeed binary in `zzbuild-live/release/`, `zzbuild-live2/release/`, `zzbuild/release/`, or `target/release/`
 - the discovered binary is copied into the installed Python package
 - `pip` exposes a console command named `omnidraw`
 - the launcher package lives in `packages/omnidraw-python`

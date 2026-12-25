@@ -1,6 +1,6 @@
 # Apps
 
-This directory is reserved for user-facing OmniDraw applications.
+This directory is reserved for user-facing StorySeed applications.
 
 Planned first app:
 

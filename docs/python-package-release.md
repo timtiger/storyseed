@@ -1,4 +1,4 @@
-# OmniDraw Python Package Release
+# StorySeed Python Package Release
 
 ## Scope
 

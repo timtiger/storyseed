@@ -1,0 +1,85 @@
+[
+  {
+    "composition_id": "cmp_001",
+    "pose": "wave",
+    "style": "skeleton",
+    "bounds": [
+      0,
+      0,
+      25,
+      100
+    ]
+  },
+  {
+    "composition_id": "cmp_001",
+    "pose": "wave",
+    "parts": [
+      {
+        "at": "right_hand",
+        "behind": true,
+        "strokes": [
+          {
+            "brush": "pen",
+            "points": [
+              [0, 6],
+              [0, -18]
+            ],
+            "width": 1,
+            "color": "#674336"
+          },
+          {
+            "brush": "fill",
+            "points": [
+              [0, -17],
+              [16, -13],
+              [0, -9]
+            ],
+            "corners": [
+              1,
+              2,
+              3
+            ],
+            "color": "#E84832"
+          },
+          {
+            "brush": "pen",
+            "points": [
+              [0, -18],
+              [0, -18.1]
+            ],
+            "width": 2.4,
+            "color": "#EBA439"
+          }
+        ]
+      }
+    ],
+    "bounds": [
+      25,
+      0,
+      50,
+      100
+    ]
+  },
+  {
+    "composition_id": "cmp_001",
+    "subject": "cat",
+    "expression": "closed",
+    "bounds": [
+      50,
+      0,
+      75,
+      100
+    ]
+  },
+  {
+    "composition_id": "cmp_001",
+    "subject": "fox",
+    "mirror": true,
+    "bounds": [
+      75,
+      0,
+      100,
+      100
+    ]
+  }
+]

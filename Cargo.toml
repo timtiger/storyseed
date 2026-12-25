@@ -6,7 +6,7 @@ resolver = "2"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-authors = ["OmniDraw Team"]
+authors = ["StorySeed Team"]
 
 [workspace.dependencies]
 anyhow = "1"

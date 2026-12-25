@@ -1,0 +1,75 @@
+[
+  {
+    "model": "Grok 4.5 Low",
+    "duration_ms": 33830,
+    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。OmniDraw 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸上用石墨画一小丛风中的草。恰好五笔。每根都是从同一处起笔、逐渐提尖的弧线，根在下方中央，五个尖端有高有低，都偏向右边。疏密有变化，四边留白。 请修正下列原稿，保持起点和各笔的笔宽不变。只返回完整画稿参数，检查结果中的笔序从1开始，不要输出检查字段。原稿 {\"composition_id\":\"cmp_001\",\"strokes\":[{\"brush\":\"graphite\",\"grade\":\"2b\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":1.1,\"touch\":\"taper\",\"points\":[[50,74],[52,68],[55,60],[58,52],[60,46]]},{\"brush\":\"graphite\",\"grade\":\"hb\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":0.9,\"touch\":\"taper\",\"points\":[[50,74],[53,66],[57,55],[61,44],[64,36],[66,30]]},{\"brush\":\"graphite\",\"grade\":\"2b\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":1.2,\"touch\":\"taper\",\"points\":[[50,74],[54,67],[59,56],[65,45],[70,38],[73,33]]},{\"brush\":\"graphite\",\"grade\":\"hb\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":0.85,\"touch\":\"taper\",\"points\":[[50,74],[51,69],[53,61],[56,53],[58,48]]},{\"brush\":\"graphite\",\"grade\":\"3b\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":1.0,\"touch\":\"taper\",\"points\":[[50,74],[53,65],[58,52],[63,41],[67,34],[69,28]]}]} 引擎反馈 {\"issues\":[{\"code\":\"crowded\",\"hint\":\"Spread these pairs apart earlier. Move intermediate points into distinct arcs, not just the tips. Leave a clear gap wider than a stroke between the middle sections.\",\"pair_count\":3,\"pairs\":[[1,2],[1,5],[2,5]]}],\"ok\":false,\"stroke_count\":5}",
+    "result": "graphite-feedback-1.json",
+    "check": {
+      "issues": [
+        {
+          "code": "crowded",
+          "hint": "Spread these pairs apart earlier. Move intermediate points into distinct arcs, not just the tips. Leave a clear gap wider than a stroke between the middle sections.",
+          "pair_count": 2,
+          "pairs": [
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        }
+      ],
+      "ok": false,
+      "stroke_count": 5
+    }
+  },
+  {
+    "model": "Grok 4.5 Low",
+    "duration_ms": 21063,
+    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。OmniDraw 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸上用石墨画一小丛风中的草。恰好五笔。每根都是从同一处起笔、逐渐提尖的弧线，根在下方中央，五个尖端有高有低，都偏向右边。疏密有变化，四边留白。 请修正下列原稿，保持起点和各笔的笔宽不变。只返回完整画稿参数，检查结果中的笔序从1开始，不要输出检查字段。原稿 {\"composition_id\":\"cmp_001\",\"strokes\":[{\"brush\":\"graphite\",\"grade\":\"2b\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":1.1,\"touch\":\"taper\",\"points\":[[50,74],[51,67],[52,58],[54,51],[56,45]]},{\"brush\":\"graphite\",\"grade\":\"hb\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":0.9,\"touch\":\"taper\",\"points\":[[50,74],[54,66],[59,54],[64,42],[68,34],[70,30]]},{\"brush\":\"graphite\",\"grade\":\"2b\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":1.2,\"touch\":\"taper\",\"points\":[[50,74],[54,67],[59,56],[65,45],[70,38],[73,33]]},{\"brush\":\"graphite\",\"grade\":\"hb\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":0.85,\"touch\":\"taper\",\"points\":[[50,74],[51,69],[53,61],[56,53],[58,48]]},{\"brush\":\"graphite\",\"grade\":\"3b\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":1.0,\"touch\":\"taper\",\"points\":[[50,74],[56,64],[62,52],[68,40],[72,32],[74,28]]}]} 引擎反馈 {\"issues\":[{\"code\":\"crowded\",\"hint\":\"Spread these pairs apart earlier. Move intermediate points into distinct arcs, not just the tips. Leave a clear gap wider than a stroke between the middle sections.\",\"pair_count\":2,\"pairs\":[[2,3],[3,5]]}],\"ok\":false,\"stroke_count\":5}",
+    "result": "graphite-feedback-2.json",
+    "check": {
+      "issues": [
+        {
+          "code": "crowded",
+          "hint": "Spread these pairs apart earlier. Move intermediate points into distinct arcs, not just the tips. Leave a clear gap wider than a stroke between the middle sections.",
+          "pair_count": 1,
+          "pairs": [
+            [
+              2,
+              4
+            ]
+          ]
+        }
+      ],
+      "ok": false,
+      "stroke_count": 5
+    }
+  },
+  {
+    "model": "Grok 4.5 Low",
+    "duration_ms": 25342,
+    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。OmniDraw 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸上用石墨画一小丛风中的草。恰好五笔。每根都是从同一处起笔、逐渐提尖的弧线，根在下方中央，五个尖端有高有低，都偏向右边。疏密有变化，四边留白。 请修正下列原稿，保持起点和各笔的笔宽不变。只返回完整画稿参数，检查结果中的笔序从1开始，不要输出检查字段。原稿 {\"composition_id\":\"cmp_001\",\"strokes\":[{\"brush\":\"graphite\",\"grade\":\"2b\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":1.1,\"touch\":\"taper\",\"points\":[[50,74],[51,67],[52,58],[54,51],[56,45]]},{\"brush\":\"graphite\",\"grade\":\"hb\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":0.9,\"touch\":\"taper\",\"points\":[[50,74],[52,65],[55,53],[58,42],[62,33],[65,29]]},{\"brush\":\"graphite\",\"grade\":\"2b\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":1.2,\"touch\":\"taper\",\"points\":[[50,74],[56,66],[63,54],[70,43],[75,36],[78,32]]},{\"brush\":\"graphite\",\"grade\":\"hb\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":0.85,\"touch\":\"taper\",\"points\":[[50,74],[51,69],[53,61],[56,53],[58,48]]},{\"brush\":\"graphite\",\"grade\":\"3b\",\"tip\":\"point\",\"paper\":\"medium\",\"width\":1.0,\"touch\":\"taper\",\"points\":[[50,74],[59,64],[69,51],[78,39],[84,31],[87,27]]}]} 引擎反馈 {\"issues\":[{\"code\":\"crowded\",\"hint\":\"Spread these pairs apart earlier. Move intermediate points into distinct arcs, not just the tips. Leave a clear gap wider than a stroke between the middle sections.\",\"pair_count\":1,\"pairs\":[[2,4]]}],\"ok\":false,\"stroke_count\":5}",
+    "result": "graphite-feedback-3.json",
+    "check": {
+      "issues": [
+        {
+          "code": "crowded",
+          "hint": "Spread these pairs apart earlier. Move intermediate points into distinct arcs, not just the tips. Leave a clear gap wider than a stroke between the middle sections.",
+          "pair_count": 1,
+          "pairs": [
+            [
+              1,
+              4
+            ]
+          ]
+        }
+      ],
+      "ok": false,
+      "stroke_count": 5
+    }
+  }
+]

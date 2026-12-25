@@ -1,0 +1,178 @@
+{
+  "composition_id": "cmp_001",
+  "units": "px",
+  "strokes": [
+    {
+      "brush": "graphite",
+      "tip": "point",
+      "width": 14,
+      "grade": "2b",
+      "paper": "medium",
+      "touch": "taper",
+      "points": [
+        [
+          62,
+          65
+        ],
+        [
+          810,
+          65
+        ]
+      ]
+    },
+    {
+      "brush": "graphite",
+      "tip": "point",
+      "width": 13,
+      "grade": "2b",
+      "paper": "medium",
+      "touch": "taper",
+      "points": [
+        [
+          62,
+          174
+        ],
+        [
+          198,
+          121
+        ],
+        [
+          392,
+          177
+        ],
+        [
+          548,
+          124
+        ],
+        [
+          665,
+          181
+        ],
+        [
+          810,
+          131
+        ]
+      ]
+    },
+    {
+      "brush": "graphite",
+      "tip": "point",
+      "width": 8,
+      "grade": "2b",
+      "paper": "medium",
+      "touch": "taper",
+      "points": [
+        [
+          62,
+          266
+        ],
+        [
+          241,
+          218
+        ],
+        [
+          415,
+          279
+        ],
+        [
+          551,
+          218
+        ],
+        [
+          675,
+          266
+        ],
+        [
+          810,
+          246
+        ]
+      ]
+    },
+    {
+      "brush": "graphite",
+      "tip": "point",
+      "width": 14,
+      "grade": "2b",
+      "paper": "medium",
+      "touch": "gesture",
+      "points": [
+        [
+          62,
+          383
+        ],
+        [
+          810,
+          383
+        ]
+      ]
+    },
+    {
+      "brush": "graphite",
+      "tip": "point",
+      "width": 13,
+      "grade": "2b",
+      "paper": "medium",
+      "touch": "gesture",
+      "points": [
+        [
+          62,
+          492
+        ],
+        [
+          198,
+          439
+        ],
+        [
+          392,
+          495
+        ],
+        [
+          548,
+          442
+        ],
+        [
+          665,
+          499
+        ],
+        [
+          810,
+          449
+        ]
+      ]
+    },
+    {
+      "brush": "graphite",
+      "tip": "point",
+      "width": 8,
+      "grade": "2b",
+      "paper": "medium",
+      "touch": "gesture",
+      "points": [
+        [
+          62,
+          584
+        ],
+        [
+          241,
+          536
+        ],
+        [
+          415,
+          597
+        ],
+        [
+          551,
+          536
+        ],
+        [
+          675,
+          584
+        ],
+        [
+          810,
+          564
+        ]
+      ]
+    }
+  ]
+}

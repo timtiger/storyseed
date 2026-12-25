@@ -52,8 +52,8 @@ export default function ExamplesPage() {
     <main className="bg-zinc-50">
       <PageHero
         eyebrow="Examples"
-        title="What you can create with OmniDraw"
-        description="Here are some common workflows to show what's possible. Just describe what you want to your AI — OmniDraw handles the rest."
+        title="What you can create with StorySeed"
+        description="Here are some common workflows to show what's possible. Just describe what you want to your AI — StorySeed handles the rest."
       />
 
       <section className="mx-auto max-w-6xl px-6 py-20 lg:px-10">

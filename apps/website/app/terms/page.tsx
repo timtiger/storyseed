@@ -6,7 +6,7 @@ export default function TermsPage() {
       <PageHero
         eyebrow="Legal"
         title="Terms of Service"
-        description="The terms that govern your use of OmniDraw."
+        description="The terms that govern your use of StorySeed."
       />
 
       <article className="prose prose-zinc mx-auto max-w-3xl px-6 py-20 lg:px-10">
@@ -14,14 +14,14 @@ export default function TermsPage() {
 
         <h2>1. Acceptance of Terms</h2>
         <p>
-          By downloading, installing, or using OmniDraw (&ldquo;the Software&rdquo;), you
+          By downloading, installing, or using StorySeed (&ldquo;the Software&rdquo;), you
           agree to be bound by these Terms of Service (&ldquo;Terms&rdquo;). If you do not
           agree, do not use the Software.
         </p>
 
         <h2>2. Description of Service</h2>
         <p>
-          OmniDraw is a local drawing engine that operates via the Model Context Protocol
+          StorySeed is a local drawing engine that operates via the Model Context Protocol
           (MCP). It allows AI assistants to create, edit, and export images on your machine.
           The Software is provided in two tiers: Free and Pro.
         </p>
@@ -29,21 +29,21 @@ export default function TermsPage() {
         <h2>3. License Grant</h2>
         <h3>3.1 Free Tier</h3>
         <p>
-          We grant you a non-exclusive, non-transferable, revocable license to use OmniDraw
+          We grant you a non-exclusive, non-transferable, revocable license to use StorySeed
           Free for personal or commercial purposes, subject to the feature limitations of the
           Free tier.
         </p>
         <h3>3.2 Pro Tier</h3>
         <p>
           Upon purchasing a Pro license, we grant you a non-exclusive, non-transferable license
-          to use OmniDraw Pro for personal or commercial purposes. The license is tied to a
+          to use StorySeed Pro for personal or commercial purposes. The license is tied to a
           single license key and is valid for the duration of your subscription.
         </p>
 
         <h2>4. Your Content</h2>
         <p>
           You retain full ownership of all images, compositions, and creative works you produce
-          using OmniDraw. We claim no rights over your output. You are free to use, sell,
+          using StorySeed. We claim no rights over your output. You are free to use, sell,
           distribute, or modify your creations without restriction.
         </p>
 
@@ -67,7 +67,7 @@ export default function TermsPage() {
 
         <h2>7. Disclaimer of Warranties</h2>
         <p>
-          OmniDraw is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without
+          StorySeed is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without
           warranties of any kind, whether express or implied, including but not limited to
           implied warranties of merchantability, fitness for a particular purpose, and
           non-infringement.
@@ -75,7 +75,7 @@ export default function TermsPage() {
 
         <h2>8. Limitation of Liability</h2>
         <p>
-          To the maximum extent permitted by law, OmniDraw and its creators shall not be
+          To the maximum extent permitted by law, StorySeed and its creators shall not be
           liable for any indirect, incidental, special, consequential, or punitive damages, or
           any loss of profits or revenues, whether incurred directly or indirectly, or any loss
           of data, use, or goodwill arising out of your use of the Software.
@@ -83,7 +83,7 @@ export default function TermsPage() {
 
         <h2>9. Modifications to the Service</h2>
         <p>
-          We reserve the right to modify, suspend, or discontinue any part of OmniDraw at any
+          We reserve the right to modify, suspend, or discontinue any part of StorySeed at any
           time. We will make reasonable efforts to notify users of significant changes.
         </p>
 

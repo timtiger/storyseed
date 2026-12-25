@@ -1,6 +1,6 @@
-# OmniDraw Website
+# StorySeed Website
 
-First static website app for OmniDraw.
+First static website app for StorySeed.
 
 Stack:
 

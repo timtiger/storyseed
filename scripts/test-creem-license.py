@@ -1,8 +1,9 @@
+import os
 import urllib.request, json
 
 base = "https://test-api.creem.io/v1"
-api_key = __import__("os").environ["CREEM_TEST_API_KEY"]
-license_key = __import__("os").environ["CREEM_TEST_LICENSE_KEY"]
+api_key = os.environ["CREEM_TEST_API_KEY"]
+license_key = os.environ["CREEM_TEST_LICENSE_KEY"]
 
 # Step 1: Activate
 print("=== Step 1: Activate ===")
@@ -38,7 +39,7 @@ try:
         status = result2.get("status")
         print("Status:", status)
         if status == "active":
-            print("SUCCESS: License is active, OmniDraw Pro verified!")
+            print("SUCCESS: License is active, StorySeed Pro verified!")
         else:
             print("WARN: License status is not active:", status)
 except urllib.error.HTTPError as e:

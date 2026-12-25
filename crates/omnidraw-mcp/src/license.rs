@@ -22,12 +22,8 @@ impl Default for LicenseTier {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProFeature {
-    UnlimitedProjects,
     UnlimitedCompositions,
     ImportAsset,
-    SaveProject,
-    OpenProject,
-    ExportComposition,
     Supersampling,
 }
 
@@ -38,15 +34,11 @@ impl LicenseTier {
 
     pub fn upgrade_message(feature: ProFeature) -> String {
         let name = match feature {
-            ProFeature::UnlimitedProjects => "unlimited projects",
             ProFeature::UnlimitedCompositions => "unlimited compositions",
             ProFeature::ImportAsset => "import_asset",
-            ProFeature::SaveProject => "save_project",
-            ProFeature::OpenProject => "open_project",
-            ProFeature::ExportComposition => "export_composition",
             ProFeature::Supersampling => "supersampling export",
         };
-        format!("'{name}' requires OmniDraw Pro. Get your license at https://omnidraw.dev/pricing")
+        format!("'{name}' requires StorySeed Pro. Get your license at https://omnidraw.dev/pricing")
     }
 }
 

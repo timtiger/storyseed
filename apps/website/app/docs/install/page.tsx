@@ -10,18 +10,18 @@ export default function InstallPage() {
     <main className="bg-zinc-50">
       <PageHero
         eyebrow="Install"
-        title="Get OmniDraw running in minutes"
-        description="Install OmniDraw with one command, add it to your MCP client, and start creating images with AI right away."
+        title="Get StorySeed running in minutes"
+        description="Install StorySeed with one command, add it to your MCP client, and start creating images with AI right away."
       />
 
       <section className="mx-auto grid max-w-6xl gap-6 px-6 py-20 lg:grid-cols-2 lg:px-10">
         <Card>
           <CardHeader>
-            <CardTitle>Step 1 — Install OmniDraw</CardTitle>
+            <CardTitle>Step 1 — Install StorySeed</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm leading-7 text-zinc-600">
-              OmniDraw is distributed as a Python package. Make sure you have Python 3.10+
+              StorySeed still uses the Python package name <code>omnidraw</code>. Make sure you have Python 3.10+
               installed, then run:
             </p>
             <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-4 text-sm leading-7 text-zinc-200">
@@ -53,7 +53,7 @@ export default function InstallPage() {
 }`}</code>
             </pre>
             <p className="text-sm leading-7 text-zinc-600">
-              Reload or restart your MCP client. OmniDraw will appear as an available
+              Reload or restart your MCP client. StorySeed will appear as an available
               tool your AI can call.
             </p>
           </CardContent>
@@ -67,7 +67,7 @@ export default function InstallPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm leading-7 text-zinc-600">
-              Once connected, just tell your AI what you want to draw. OmniDraw provides
+              Once connected, just tell your AI what you want to draw. StorySeed provides
               tools for your AI to:
             </p>
             <ul className="grid gap-2 text-sm text-zinc-600 sm:grid-cols-2">
@@ -114,8 +114,8 @@ export default function InstallPage() {
           </CardHeader>
           <CardContent className="space-y-4 text-sm leading-7 text-zinc-300">
             <p>
-              To unlock Pro features (unlimited compositions, asset import, project
-              save/open, supersampling), set your license key as an environment variable:
+              Set your license key as an environment variable to unlock unlimited
+              compositions per project, asset imports and supersampling.
             </p>
             <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-4 text-zinc-200">
               <code>{`# Set your Pro license key

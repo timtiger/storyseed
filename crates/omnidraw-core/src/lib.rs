@@ -1,3 +1,10 @@
+mod fur;
+mod graphite;
+mod lighting;
+mod paper;
+mod preview;
+pub mod review;
+mod watercolor;
 use std::collections::HashMap;
 use std::io::Cursor;
 
@@ -451,9 +458,73 @@ pub enum PathSegment {
     Close,
 }
 
+fn single_lift() -> u8 {
+    1
+}
+
 // ---------------------------------------------------------------------------
 // Public types — Draw commands
 // ---------------------------------------------------------------------------
+
+/// Feathering on the left and right of the directed pencil path.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GraphiteFeather {
+    Uniform(f32),
+    Sides([f32; 2]),
+}
+
+impl Default for GraphiteFeather {
+    fn default() -> Self {
+        Self::Uniform(0.)
+    }
+}
+
+impl GraphiteFeather {
+    pub fn sides(self) -> [f32; 2] {
+        match self {
+            Self::Uniform(value) => [value; 2],
+            Self::Sides(values) => values,
+        }
+    }
+
+    pub fn is_valid(self) -> bool {
+        self.sides().into_iter().all(|v| (0.0..=1.).contains(&v))
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GraphiteTexture {
+    #[default]
+    Standard,
+    Sketch,
+    Textured,
+    /// Coarse fibres with pressure-dependent settling of soft graphite.
+    Layered,
+}
+
+impl GraphiteTexture {
+    fn standard(&self) -> bool {
+        *self == Self::Standard
+    }
+
+    // Older projects store a boolean "sketch". Keep a single texture choice
+    // as new surfaces are introduced, independent of mechanical tooth.
+    fn read<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Input {
+            Legacy(bool),
+            Named(GraphiteTexture),
+        }
+        Ok(match Input::deserialize(d)? {
+            Input::Legacy(true) => Self::Sketch,
+            Input::Legacy(false) => Self::Standard,
+            Input::Named(texture) => texture,
+        })
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -477,6 +548,79 @@ pub enum DrawCommand {
     Stroke {
         points: Vec<Point>,
         brush: Brush,
+    },
+    /// Preserve dab spacing across sampled curve segments. Legacy strokes
+    /// restart the sampler at each point and retain their original appearance.
+    CurveStroke {
+        points: Vec<Point>,
+        brush: Brush,
+    },
+    /// One guide with a reproducible row of tapered hairs.
+    Fur {
+        points: Vec<Point>,
+        length: f32,
+        color: String,
+        opacity: f32,
+        strands: u16,
+        right: bool,
+        seed: u32,
+    },
+    /// Lift loose graphite towards the original paper or painted underlay.
+    GraphiteLift {
+        points: Vec<Point>,
+        radius: f32,
+        opacity: f32,
+        #[serde(default = "single_lift")]
+        passes: u8,
+    },
+    /// Move existing loose graphite on the active layer without adding lead.
+    GraphiteSmudge {
+        points: Vec<Point>,
+        radius: f32,
+        opacity: f32,
+    },
+    /// Dry graphite with pressure-sensitive transfer and a page-fixed tooth.
+    Graphite {
+        points: Vec<Point>,
+        radius: f32,
+        color: String,
+        opacity: f32,
+        softness: f32,
+        grain: f32,
+        side: bool,
+        /// Projects created before the joint and pressure revision omit this.
+        #[serde(default)]
+        refined: bool,
+        /// Repeated visits within the same stroke can deposit more graphite.
+        #[serde(default)]
+        buildup: bool,
+        /// Optional paper relief for interactions between successive marks.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        tooth: Option<f32>,
+        /// Broad, short contact patch with paper-dependent transfer.
+        #[serde(default)]
+        flat: bool,
+        /// Hard lead leaves a textured impression for subsequent soft marks.
+        #[serde(default)]
+        imprint: bool,
+        /// A pointed tip with reduced coarse paper contrast on narrow contacts.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        fine: bool,
+        /// Fraction of the graphite radius that fades into the paper.
+        #[serde(default)]
+        feather: GraphiteFeather,
+        #[serde(default, alias = "sketch", deserialize_with = "GraphiteTexture::read",
+                skip_serializing_if = "GraphiteTexture::standard")]
+        texture: GraphiteTexture,
+    },
+    /// A translucent wash with paper-anchored granulation and a pooled rim.
+    Watercolor {
+        points: Vec<Point>,
+        radius: f32,
+        color: String,
+        opacity: f32,
+        water: f32,
+        grain: f32,
     },
     Fill {
         color: String,
@@ -513,6 +657,22 @@ pub enum DrawCommand {
         color: String,
         #[serde(default = "default_one")]
         opacity: f32,
+    },
+    /// Flat color with fractional coverage along the outline.
+    SmoothFill {
+        vertices: Vec<Point>,
+        color: String,
+        #[serde(default = "default_one")]
+        opacity: f32,
+    },
+    /// Rounded relief inferred from a closed silhouette. Light points toward the source in page space.
+    LitFill {
+        vertices: Vec<Point>,
+        color: String,
+        opacity: f32,
+        light: [f32; 2],
+        shadow: bool,
+        gloss: f32,
     },
     /// Stroke along a richer path (move_to / line_to / quad_to / cubic_to / close).
     PathStroke {
@@ -922,7 +1082,32 @@ fn embedded_fonts() -> &'static EmbeddedFonts {
 #[derive(Debug, Clone)]
 struct CanvasSnapshot {
     revision: u64,
-    scene: SceneState,
+    change: HistoryChange,
+}
+
+/// A graphite append leaves scene metadata untouched. Only its tail has to
+/// move between the document and redo. Edits of existing marks keep a scene.
+#[derive(Debug, Clone)]
+enum HistoryChange {
+    Replace(SceneState),
+    Truncate(usize),
+    Extend(Vec<DrawCommand>),
+}
+
+impl CanvasSnapshot {
+    fn swap(self, scene: &mut SceneState, revision: &mut u64) -> Self {
+        use HistoryChange::*;
+        let change = match self.change {
+            Replace(saved) => Replace(std::mem::replace(scene, saved)),
+            Truncate(len) => Extend(scene.commands.split_off(len)),
+            Extend(tail) => {
+                let len = scene.commands.len();
+                scene.commands.extend(tail);
+                Truncate(len)
+            }
+        };
+        Self { revision: std::mem::replace(revision, self.revision), change }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -971,6 +1156,8 @@ pub struct Canvas {
     pub layers: Vec<Layer>,
     undo_stack: Vec<CanvasSnapshot>,
     redo_stack: Vec<CanvasSnapshot>,
+    // Derived from strokes, like the pixel buffers. Never store in undo snapshots.
+    graphite_beds: HashMap<String, graphite::Bed>,
     paper_grain: Option<Vec<f32>>,
     paper_grain_intensity: f32,
     background_rgba: [u8; 4],
@@ -1032,6 +1219,7 @@ impl Canvas {
             layers: vec![base],
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
+            graphite_beds: HashMap::new(),
             paper_grain: None,
             paper_grain_intensity: 0.0,
             background_rgba: bg_color,
@@ -1084,39 +1272,89 @@ impl Canvas {
 
     pub fn apply_commands(&mut self, commands: &[DrawCommand]) -> anyhow::Result<()> {
         for cmd in commands {
-            self.apply_one_internal(cmd, true)?;
+            self.apply_one(cmd)?;
+        }
+        Ok(())
+    }
+
+    /// Commit generated primitives together, retaining one undo point for the whole scene.
+    pub fn apply_group(&mut self, commands: &[DrawCommand]) -> anyhow::Result<()> {
+        if commands.is_empty() {
+            return Ok(());
+        }
+        if commands.iter().all(graphite::handles) {
+            self.execute_graphite(commands, true)?;
+            self.scene.commands.extend_from_slice(commands);
+            return Ok(());
+        }
+        // Isolate edits without serializing the project or repainting every
+        // previous group. History is moved only after all commands succeed.
+        let mut staged = Self {
+            id: self.id.clone(),
+            width: self.width,
+            height: self.height,
+            dpi: self.dpi,
+            revision: self.revision,
+            active_layer: self.active_layer.clone(),
+            layers: self.layers.clone(),
+            undo_stack: Vec::new(),
+            redo_stack: Vec::new(),
+            graphite_beds: self.graphite_beds.clone(),
+            paper_grain: self.paper_grain.clone(),
+            paper_grain_intensity: self.paper_grain_intensity,
+            background_rgba: self.background_rgba,
+            scene: self.scene.clone(),
+        };
+        for command in commands {
+            staged.execute_command(command, false)?;
+            staged.scene.commands.push(command.clone());
+        }
+        staged.scene.active_layer = staged.active_layer.clone();
+        staged.scene.background_rgba = staged.background_rgba;
+        staged.scene.surface.paper_grain_intensity = staged.paper_grain_intensity;
+        self.commit_group(staged);
+        Ok(())
+    }
+
+    fn commit_group(&mut self, mut staged: Self) {
+        staged.undo_stack = std::mem::take(&mut self.undo_stack);
+        staged.revision = self.revision + 1;
+        let previous = std::mem::replace(self, staged);
+        self.record_undo(previous.revision, HistoryChange::Replace(previous.scene));
+    }
+
+    fn execute_graphite(&mut self, commands: &[DrawCommand], track_undo: bool) -> anyhow::Result<()> {
+        self.paint_graphite(commands)?;
+        if track_undo {
+            self.record_undo(self.revision, HistoryChange::Truncate(self.scene.commands.len()));
+            self.bump();
         }
         Ok(())
     }
 
     pub fn undo(&mut self, steps: usize) -> anyhow::Result<()> {
-        for _ in 0..steps.max(1) {
-            let Some(snap) = self.undo_stack.pop() else {
-                break;
-            };
-            self.redo_stack.push(CanvasSnapshot {
-                revision: self.revision,
-                scene: self.scene.clone(),
-            });
-            self.revision = snap.revision;
-            self.restore_scene(snap.scene)?;
-        }
-        Ok(())
+        self.navigate_history(steps, false)
     }
 
     pub fn redo(&mut self, steps: usize) -> anyhow::Result<()> {
-        for _ in 0..steps.max(1) {
-            let Some(snap) = self.redo_stack.pop() else {
-                break;
-            };
-            self.undo_stack.push(CanvasSnapshot {
-                revision: self.revision,
-                scene: self.scene.clone(),
-            });
-            self.revision = snap.revision;
-            self.restore_scene(snap.scene)?;
+        self.navigate_history(steps, true)
+    }
+
+    fn navigate_history(&mut self, steps: usize, redo: bool) -> anyhow::Result<()> {
+        let (from, to) = if redo {
+            (&mut self.redo_stack, &mut self.undo_stack)
+        } else {
+            (&mut self.undo_stack, &mut self.redo_stack)
+        };
+        if from.is_empty() {
+            return Ok(());
         }
-        Ok(())
+        for _ in 0..steps.max(1).min(from.len()) {
+            let snap = from.pop().unwrap();
+            to.push(snap.swap(&mut self.scene, &mut self.revision));
+        }
+        // Intermediate revisions are never displayed by a multi-step request.
+        self.rebuild_raster()
     }
 
     pub fn render(&self) -> Vec<u8> {
@@ -1189,6 +1427,12 @@ impl Canvas {
             .height
             .checked_mul(supersampling_factor)
             .ok_or_else(|| anyhow::anyhow!("supersampled height overflow"))?;
+        // At 8192² and 4x, even one RGBA buffer exceeds u32 indexing.
+        // Bound temporary layers to 1 GiB each before allocating any of them.
+        anyhow::ensure!(
+            u64::from(hi_w) * u64::from(hi_h) <= 268_435_456,
+            "supersampling would exceed 268435456 pixels per layer. Reduce supersampling to 2 or 1"
+        );
         let mut hi = Canvas::new(
             hi_w,
             hi_h,
@@ -1197,17 +1441,14 @@ impl Canvas {
         )?;
         hi.set_base_background(self.scene.background_rgba);
 
-        if !self.scene.commands.is_empty() {
-            let scaled = self
-                .scene
-                .commands
-                .iter()
-                .map(|cmd| scale_draw_command(cmd, supersampling_factor as f32))
-                .collect::<Vec<_>>();
-            hi.apply_commands(&scaled)?;
+        // Export replay has no edits to undo. Do not retain scaled histories.
+        for cmd in &self.scene.commands {
+            hi.execute_command(&scale_draw_command(cmd, supersampling_factor as f32), false)?;
         }
 
+        hi.graphite_beds.clear();
         let hi_rgba = hi.render();
+        drop(hi);
         let down = downsample_rgba_box(
             &hi_rgba,
             hi_w as usize,
@@ -1375,6 +1616,7 @@ impl Canvas {
             layers,
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
+            graphite_beds: HashMap::new(),
             paper_grain: None,
             paper_grain_intensity: 0.0,
             background_rgba,
@@ -1385,7 +1627,7 @@ impl Canvas {
                 surface,
             },
         };
-        canvas.restore_scene(canvas.scene.clone())?;
+        canvas.rebuild_raster()?;
         canvas.revision = revision;
         Ok(canvas)
     }
@@ -1397,14 +1639,6 @@ impl Canvas {
     }
 
     // -- private -------------------------------------------------------------
-
-    fn apply_one_internal(&mut self, cmd: &DrawCommand, record_scene: bool) -> anyhow::Result<()> {
-        if record_scene {
-            self.apply_one(cmd)
-        } else {
-            self.execute_command(cmd, false)
-        }
-    }
 
     fn apply_one(&mut self, cmd: &DrawCommand) -> anyhow::Result<()> {
         self.execute_command(cmd, true)?;
@@ -1418,16 +1652,25 @@ impl Canvas {
 
     fn execute_command(&mut self, cmd: &DrawCommand, track_undo: bool) -> anyhow::Result<()> {
         match cmd {
+            DrawCommand::Graphite { .. } | DrawCommand::GraphiteSmudge { .. }
+            | DrawCommand::GraphiteLift { .. } => {
+                return self.execute_graphite(std::slice::from_ref(cmd), track_undo);
+            }
             DrawCommand::LayerCreate { .. }
             | DrawCommand::LayerSelect { .. }
             | DrawCommand::LayerSetOpacity { .. }
             | DrawCommand::LayerSetVisible { .. }
             | DrawCommand::ClearLayer => self.apply_layer_command(cmd, track_undo),
             DrawCommand::Stroke { .. }
+            | DrawCommand::CurveStroke { .. }
+            | DrawCommand::Fur { .. }
+            | DrawCommand::Watercolor { .. }
             | DrawCommand::Fill { .. }
             | DrawCommand::Erase { .. }
             | DrawCommand::Scatter { .. }
             | DrawCommand::FillPath { .. }
+            | DrawCommand::LitFill { .. }
+            | DrawCommand::SmoothFill { .. }
             | DrawCommand::PathStroke { .. }
             | DrawCommand::Bezier { .. }
             | DrawCommand::Smudge { .. } => self.apply_brush_command(cmd, track_undo),
@@ -1454,7 +1697,17 @@ impl Canvas {
             | DrawCommand::Rotate { .. }
             | DrawCommand::Scale { .. }
             | DrawCommand::Flip { .. } => self.apply_transform_command(cmd, track_undo),
+        }?;
+        // Only consecutive paper-aware marks share graphite. Switching layers
+        // preserves each sheet, but painting over it in another medium ends a run.
+        if !self.graphite_beds.is_empty() && !matches!(cmd,
+            DrawCommand::LayerSelect { .. } | DrawCommand::LayerCreate { .. }
+            | DrawCommand::LayerSetOpacity { .. } | DrawCommand::LayerSetVisible { .. }
+            | DrawCommand::SetPaperGrain { .. }
+        ) {
+            self.graphite_beds.remove(&self.active_layer);
         }
+        Ok(())
     }
 
     fn apply_layer_command(&mut self, cmd: &DrawCommand, track_undo: bool) -> anyhow::Result<()> {
@@ -1528,11 +1781,17 @@ impl Canvas {
             self.push_undo();
         }
         match cmd {
-            DrawCommand::Stroke { points, brush } => {
+            DrawCommand::Stroke { points, brush } | DrawCommand::CurveStroke { points, brush } => {
                 if points.is_empty() {
                     return Err(OmniDrawError::EmptyStroke.into());
                 }
-                self.draw_stroke(points, brush)?;
+                self.sample_stroke(points, brush, matches!(cmd, DrawCommand::CurveStroke { .. }))?;
+            }
+            DrawCommand::Fur { points, length, color, opacity, strands, right, seed } => {
+                self.fur(points, *length, color, *opacity, *strands, *right, *seed)?;
+            }
+            DrawCommand::Watercolor { points, radius, color, opacity, water, grain } => {
+                self.watercolor(points, *radius, color, *opacity, *water, *grain)?;
             }
             DrawCommand::Fill { color, opacity } => {
                 self.fill_layer(color, *opacity)?;
@@ -1567,6 +1826,12 @@ impl Canvas {
                     anyhow::bail!("fill_path requires at least 3 vertices");
                 }
                 self.fill_polygon(vertices, color, *opacity)?;
+            }
+            DrawCommand::SmoothFill { vertices, color, opacity } => {
+                self.smooth_fill(vertices, color, *opacity)?;
+            }
+            DrawCommand::LitFill { vertices, color, opacity, light, shadow, gloss } => {
+                self.lit_fill(vertices, color, *opacity, *light, *shadow, *gloss)?;
             }
             DrawCommand::Bezier { points, brush } => {
                 self.draw_bezier_stroke(points, brush)?;
@@ -1910,10 +2175,11 @@ impl Canvas {
     }
 
     fn push_undo(&mut self) {
-        self.undo_stack.push(CanvasSnapshot {
-            revision: self.revision,
-            scene: self.scene.clone(),
-        });
+        self.record_undo(self.revision, HistoryChange::Replace(self.scene.clone()));
+    }
+
+    fn record_undo(&mut self, revision: u64, change: HistoryChange) {
+        self.undo_stack.push(CanvasSnapshot { revision, change });
         self.redo_stack.clear();
         if self.undo_stack.len() > 100 {
             self.undo_stack.remove(0);
@@ -1939,21 +2205,24 @@ impl Canvas {
     }
 
     fn restore_scene(&mut self, scene: SceneState) -> anyhow::Result<()> {
-        self.scene = scene.clone();
-        self.background_rgba = scene.background_rgba;
+        self.scene = scene;
+        self.rebuild_raster()
+    }
+
+    fn rebuild_raster(&mut self) -> anyhow::Result<()> {
+        self.background_rgba = self.scene.background_rgba;
         self.active_layer = "base".to_string();
-        self.layers = self.blank_layers(scene.background_rgba);
+        self.layers = self.blank_layers(self.background_rgba);
+        self.graphite_beds.clear();
         self.paper_grain = None;
         self.paper_grain_intensity = 0.0;
-        self.set_paper_grain(
-            &scene.surface.paper_grain_type,
-            scene.surface.paper_grain_intensity,
-        );
-        for cmd in scene.commands.iter() {
-            self.apply_one_internal(cmd, false)?;
-        }
-        self.active_layer = scene.active_layer.clone();
-        Ok(())
+        let surface = self.scene.surface.clone();
+        self.set_paper_grain(&surface.paper_grain_type, surface.paper_grain_intensity);
+        let commands = std::mem::take(&mut self.scene.commands);
+        let result = commands.iter().try_for_each(|cmd| self.execute_command(cmd, false));
+        self.scene.commands = commands;
+        self.active_layer = self.scene.active_layer.clone();
+        result
     }
 
     fn bump(&mut self) {
@@ -2064,6 +2333,10 @@ impl Canvas {
     // -- drawing ops ---------------------------------------------------------
 
     fn draw_stroke(&mut self, points: &[Point], brush: &Brush) -> anyhow::Result<()> {
+        self.sample_stroke(points, brush, false)
+    }
+
+    fn sample_stroke(&mut self, points: &[Point], brush: &Brush, continuous: bool) -> anyhow::Result<()> {
         let plan = BrushRenderPlan::from_brush(brush, self.paper_grain.as_deref())?;
         let base_color = plan.pigment.base_color;
         let end_color = plan.pigment.end_color;
@@ -2192,6 +2465,8 @@ impl Canvas {
             );
             stamp_idx += 1;
 
+            // Carry the distance since the last dab across short curve segments.
+            let mut unstamped = 0.0f32;
             for pt in points.iter().skip(1) {
                 let dx = pt.x - prev.x;
                 let dy = pt.y - prev.y;
@@ -2210,10 +2485,15 @@ impl Canvas {
                     let cur_radius = (base_size * p_cur).max(1.5);
                     let step_size = (cur_radius * spacing_ratio).max(0.5);
 
-                    walked += step_size;
+                    let previous = walked;
+                    walked += (step_size - unstamped).max(0.0);
                     if walked > seg_len {
+                        if continuous {
+                            unstamped += seg_len - previous;
+                        }
                         break;
                     }
+                    unstamped = 0.0;
 
                     let t = walked / seg_len;
                     let x = prev.x + dx * t;
@@ -3801,7 +4081,8 @@ impl Canvas {
         }
     }
 
-    fn measure_text_width_str(text: &str, font_size: f32, bold: bool) -> f32 {
+    /// Advance width in pixels using the same mixed fonts and kerning as draw_text.
+    pub fn measure_text_width_str(text: &str, font_size: f32, bold: bool) -> f32 {
         let fonts = embedded_fonts();
         let px = font_size.max(1.0);
         let mut width = 0.0f32;
@@ -4541,6 +4822,55 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             points: scale_points(points, scale),
             brush: scale_brush(brush, scale),
         },
+        DrawCommand::CurveStroke { points, brush } => DrawCommand::CurveStroke {
+            points: scale_points(points, scale),
+            brush: scale_brush(brush, scale),
+        },
+        DrawCommand::Fur { points, length, color, opacity, strands, right, seed } => DrawCommand::Fur {
+            points: scale_points(points, scale),
+            length: length * scale,
+            color: color.clone(),
+            opacity: *opacity,
+            strands: *strands,
+            right: *right,
+            seed: *seed,
+        },
+        DrawCommand::GraphiteLift { points, radius, opacity, passes } => DrawCommand::GraphiteLift {
+            points: scale_points(points, scale),
+            radius: radius * scale,
+            opacity: *opacity,
+            passes: *passes,
+        },
+        DrawCommand::GraphiteSmudge { points, radius, opacity } => DrawCommand::GraphiteSmudge {
+            points: scale_points(points, scale),
+            radius: radius * scale,
+            opacity: *opacity,
+        },
+        DrawCommand::Graphite { points, radius, color, opacity, softness, grain, side, refined, buildup, tooth, flat, imprint, fine, feather, texture } => DrawCommand::Graphite {
+            points: scale_points(points, scale),
+            radius: radius * scale,
+            color: color.clone(),
+            opacity: *opacity,
+            softness: *softness,
+            grain: *grain,
+            side: *side,
+            refined: *refined,
+            buildup: *buildup,
+            tooth: *tooth,
+            flat: *flat,
+            imprint: *imprint,
+            fine: *fine,
+            feather: *feather,
+            texture: *texture,
+        },
+        DrawCommand::Watercolor { points, radius, color, opacity, water, grain } => DrawCommand::Watercolor {
+            points: scale_points(points, scale),
+            radius: radius * scale,
+            color: color.clone(),
+            opacity: *opacity,
+            water: *water,
+            grain: *grain,
+        },
         DrawCommand::Fill { color, opacity } => DrawCommand::Fill {
             color: color.clone(),
             opacity: *opacity,
@@ -4579,6 +4909,19 @@ fn scale_draw_command(cmd: &DrawCommand, scale: f32) -> DrawCommand {
             vertices: scale_points(vertices, scale),
             color: color.clone(),
             opacity: *opacity,
+        },
+        DrawCommand::SmoothFill { vertices, color, opacity } => DrawCommand::SmoothFill {
+            vertices: scale_points(vertices, scale),
+            color: color.clone(),
+            opacity: *opacity,
+        },
+        DrawCommand::LitFill { vertices, color, opacity, light, shadow, gloss } => DrawCommand::LitFill {
+            vertices: scale_points(vertices, scale),
+            color: color.clone(),
+            opacity: *opacity,
+            light: *light,
+            shadow: *shadow,
+            gloss: *gloss,
         },
         DrawCommand::Diffuse { steps, strength } => DrawCommand::Diffuse {
             steps: *steps,
@@ -5035,10 +5378,18 @@ fn alpha_blend_pixel_coverage(
 
 fn alpha_blend_layer(dst: &mut [u8], src: &[u8], layer_opacity: f32) {
     let alpha = layer_opacity.clamp(0.0, 1.0);
-    for i in (0..dst.len()).step_by(4) {
-        let mut px = [src[i], src[i + 1], src[i + 2], src[i + 3]];
-        px[3] = (px[3] as f32 * alpha).round().clamp(0.0, 255.0) as u8;
-        alpha_blend_pixel(dst, i, px, BlendMode::Normal);
+    // Preview rows and full renders share this compositor. Fully covered
+    // paper and empty overlays need no floating-point color blending.
+    for (out, pixel) in dst.chunks_exact_mut(4).zip(src.chunks_exact(4)) {
+        if pixel[3] == 0 {
+            continue;
+        }
+        if pixel[3] == 255 && alpha == 1.0 {
+            out.copy_from_slice(pixel);
+            continue;
+        }
+        let a = (pixel[3] as f32 * alpha).round() as u8;
+        alpha_blend_pixel(out, 0, [pixel[0], pixel[1], pixel[2], a], BlendMode::Normal);
     }
 }
 

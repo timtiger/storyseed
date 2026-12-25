@@ -1,6 +1,8 @@
-# OmniDraw
+# StorySeed
 
-**The drawing engine built for AI.** OmniDraw lets your AI assistant create, edit, and export images — right from the chat.
+StorySeed keeps the existing `omnidraw` Python package, command, `OMNIDRAW_*` settings and `project.omnidraw` files. Launchers built from this checkout also provide the `storyseed` command.
+
+**The drawing engine built for AI.** StorySeed lets your AI assistant create, edit, and export images — right from the chat.
 
 [![PyPI](https://img.shields.io/pypi/v/omnidraw)](https://pypi.org/project/omnidraw/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/timtiger/omnidraw/blob/main/LICENSE)
@@ -15,7 +17,7 @@ pip install omnidraw
 
 ## Quick start
 
-1. Install OmniDraw:
+1. Install StorySeed:
 
 ```bash
 pip install omnidraw
@@ -37,7 +39,7 @@ pip install omnidraw
 
 ## What it does
 
-OmniDraw is an MCP (Model Context Protocol) server that gives AI assistants a full drawing toolkit:
+StorySeed is an MCP (Model Context Protocol) server that gives AI assistants a full drawing toolkit:
 
 - **Shapes & text** — rectangles, ellipses, lines, arrows, polygons, text boxes
 - **Brush engine** — strokes, fills, erasing, scatter, smudge, wet brush mixing

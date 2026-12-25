@@ -88,7 +88,7 @@ fn scene_with_new_primitives() -> Canvas {
             y: 240.0,
             width: 260.0,
             height: 120.0,
-            text: "OmniDraw text box wraps content and keeps alignment stable.".into(),
+            text: "StorySeed text box wraps content and keeps alignment stable.".into(),
             font_size: 24.0,
             color: "#2c2c34".into(),
             font_weight: "bold".into(),

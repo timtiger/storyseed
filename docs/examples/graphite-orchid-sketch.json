@@ -1,0 +1,4124 @@
+{
+  "composition_id": "cmp_001",
+  "units": "px",
+  "strokes": [
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          396,
+          762
+        ],
+        [
+          444,
+          615
+        ],
+        [
+          507,
+          510
+        ],
+        [
+          658,
+          391
+        ],
+        [
+          859,
+          332
+        ],
+        [
+          999,
+          353
+        ]
+      ],
+      "width": 11,
+      "opacity": 0.49,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 5,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          396.0,
+          762.0
+        ],
+        [
+          442.51,
+          613.58
+        ],
+        [
+          504.59,
+          507.7
+        ],
+        [
+          655.59,
+          388.7
+        ],
+        [
+          857.51,
+          330.58
+        ],
+        [
+          999.0,
+          353.0
+        ]
+      ],
+      "width": 1.54,
+      "opacity": 0.5635,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 82,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          397,
+          782
+        ],
+        [
+          316,
+          544
+        ],
+        [
+          210,
+          403
+        ],
+        [
+          88,
+          387
+        ]
+      ],
+      "width": 12,
+      "opacity": 0.52,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 159,
+      "pressure": [
+        0.86,
+        0.6,
+        0.28,
+        0
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          397.0,
+          782.0
+        ],
+        [
+          313.61,
+          541.71
+        ],
+        [
+          207.61,
+          400.71
+        ],
+        [
+          88.0,
+          387.0
+        ]
+      ],
+      "width": 1.6800000000000002,
+      "opacity": 0.598,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 236,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          391,
+          763
+        ],
+        [
+          395,
+          637
+        ],
+        [
+          361,
+          455
+        ],
+        [
+          281,
+          295
+        ],
+        [
+          163,
+          201
+        ]
+      ],
+      "width": 7,
+      "opacity": 0.53,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 313,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          391.0,
+          763.0
+        ],
+        [
+          393.86,
+          635.91
+        ],
+        [
+          359.39,
+          453.46
+        ],
+        [
+          279.86,
+          293.91
+        ],
+        [
+          163.0,
+          201.0
+        ]
+      ],
+      "width": 1,
+      "opacity": 0.6094999999999999,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 390,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          417,
+          758
+        ],
+        [
+          526,
+          616
+        ],
+        [
+          712,
+          548
+        ],
+        [
+          891,
+          577
+        ],
+        [
+          980,
+          661
+        ]
+      ],
+      "width": 14,
+      "opacity": 0.68,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 467,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          417.0,
+          758.0
+        ],
+        [
+          527.09,
+          617.19
+        ],
+        [
+          713.54,
+          549.68
+        ],
+        [
+          892.09,
+          578.19
+        ],
+        [
+          980.0,
+          661.0
+        ]
+      ],
+      "width": 7.28,
+      "opacity": 0.5644,
+      "flow": 0.34,
+      "curve": "natural",
+      "grain": 0.21,
+      "seed": 544,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          417.0,
+          758.0
+        ],
+        [
+          523.72,
+          613.82
+        ],
+        [
+          708.78,
+          544.92
+        ],
+        [
+          888.72,
+          574.82
+        ],
+        [
+          980.0,
+          661.0
+        ]
+      ],
+      "width": 1.9600000000000002,
+      "opacity": 0.782,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 621,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          391,
+          747
+        ],
+        [
+          453,
+          536
+        ],
+        [
+          472,
+          411
+        ],
+        [
+          444,
+          250
+        ],
+        [
+          367,
+          130
+        ]
+      ],
+      "width": 8,
+      "opacity": 0.52,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 698,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          391.0,
+          747.0
+        ],
+        [
+          451.7,
+          534.76
+        ],
+        [
+          470.16,
+          409.24
+        ],
+        [
+          442.7,
+          248.76
+        ],
+        [
+          367.0,
+          130.0
+        ]
+      ],
+      "width": 1.12,
+      "opacity": 0.598,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 775,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          393,
+          764
+        ],
+        [
+          470,
+          609
+        ],
+        [
+          503,
+          435
+        ],
+        [
+          537,
+          342
+        ],
+        [
+          572,
+          272
+        ],
+        [
+          602,
+          228
+        ],
+        [
+          660,
+          179
+        ],
+        [
+          703,
+          142
+        ]
+      ],
+      "width": 6,
+      "opacity": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 852,
+      "pressure": [
+        0.72,
+        0.83,
+        0.45,
+        0.48,
+        0.57,
+        0.64,
+        0.62,
+        0.45
+      ],
+      "hand": 0.25
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          397,
+          784
+        ],
+        [
+          327,
+          626
+        ],
+        [
+          260,
+          550
+        ],
+        [
+          171,
+          507
+        ]
+      ],
+      "width": 5,
+      "opacity": 0.85,
+      "flow": 0,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 929,
+      "pressure": [
+        0.59,
+        0.71,
+        0.85,
+        0.27
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          537,
+          342
+        ],
+        [
+          549,
+          289
+        ],
+        [
+          541,
+          225
+        ]
+      ],
+      "width": 4,
+      "opacity": 0.85,
+      "flow": 0.54,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1006,
+      "pressure": [
+        0.64,
+        0.7,
+        0.28
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          602,
+          228
+        ],
+        [
+          662,
+          221
+        ],
+        [
+          738,
+          230
+        ]
+      ],
+      "width": 3.4,
+      "opacity": 0.85,
+      "flow": 0.54,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1083,
+      "pressure": [
+        0.63,
+        0.57,
+        0.28
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          660,
+          179
+        ],
+        [
+          688,
+          151
+        ],
+        [
+          703,
+          142
+        ]
+      ],
+      "width": 4,
+      "opacity": 0.85,
+      "flow": 0.54,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1160,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          537,
+          342
+        ],
+        [
+          554.48,
+          286.32
+        ],
+        [
+          575,
+          246
+        ]
+      ],
+      "width": 7,
+      "opacity": 0.81,
+      "flow": 0.55,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1237,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          572,
+          272
+        ],
+        [
+          566.48,
+          244.16
+        ],
+        [
+          560,
+          224
+        ]
+      ],
+      "width": 7,
+      "opacity": 0.81,
+      "flow": 0.55,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1314,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          602,
+          228
+        ],
+        [
+          624.08,
+          214.08
+        ],
+        [
+          650,
+          204
+        ]
+      ],
+      "width": 7,
+      "opacity": 0.81,
+      "flow": 0.55,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1391,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          658,
+          179
+        ],
+        [
+          666.28,
+          152.9
+        ],
+        [
+          676,
+          134
+        ]
+      ],
+      "width": 7,
+      "opacity": 0.81,
+      "flow": 0.55,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1468,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          260,
+          550
+        ],
+        [
+          252.64,
+          529.12
+        ],
+        [
+          244,
+          514
+        ]
+      ],
+      "width": 7,
+      "opacity": 0.81,
+      "flow": 0.55,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1545,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          507.52,
+          214.76
+        ],
+        [
+          454.49,
+          218.47
+        ],
+        [
+          421.74,
+          231.26
+        ]
+      ],
+      "width": 20.02,
+      "opacity": 0.65,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 1622,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          507.94,
+          222.76
+        ],
+        [
+          454.75,
+          223.47
+        ],
+        [
+          421.74,
+          231.26
+        ]
+      ],
+      "width": 1.603920769340841,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1699,
+      "pressure": [
+        0.74,
+        0.6447003558258027,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          507.1,
+          206.76
+        ],
+        [
+          454.23,
+          213.47
+        ],
+        [
+          421.74,
+          231.26
+        ]
+      ],
+      "width": 2.1656909932674853,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1776,
+      "pressure": [
+        0.74,
+        0.6485333293895545,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          507.52,
+          214.76
+        ],
+        [
+          454.49,
+          218.47
+        ]
+      ],
+      "width": 3.094,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 1853,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          543.03,
+          192.18
+        ],
+        [
+          528.18,
+          148.7
+        ],
+        [
+          508.0,
+          125.7
+        ]
+      ],
+      "width": 21.84,
+      "opacity": 0.65,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 1930,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          534.74,
+          194.93
+        ],
+        [
+          523.0,
+          150.42
+        ],
+        [
+          508.0,
+          125.7
+        ]
+      ],
+      "width": 2.3165323998127634,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 2007,
+      "pressure": [
+        0.74,
+        0.4204396272280402,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          551.32,
+          189.42
+        ],
+        [
+          533.36,
+          146.98
+        ],
+        [
+          508.0,
+          125.7
+        ]
+      ],
+      "width": 1.4303178493050768,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 2084,
+      "pressure": [
+        0.74,
+        0.42646945505035716,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          543.03,
+          192.18
+        ],
+        [
+          528.18,
+          148.7
+        ]
+      ],
+      "width": 3.094,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 2161,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          569.94,
+          197.19
+        ],
+        [
+          613.07,
+          180.56
+        ],
+        [
+          637.89,
+          179.49
+        ]
+      ],
+      "width": 16.38,
+      "opacity": 0.65,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 2238,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          567.15,
+          191.26
+        ],
+        [
+          611.33,
+          176.85
+        ],
+        [
+          637.89,
+          179.49
+        ]
+      ],
+      "width": 2.621301157671427,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 2315,
+      "pressure": [
+        0.74,
+        0.6007731878996844,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          572.72,
+          203.12
+        ],
+        [
+          614.81,
+          184.26
+        ],
+        [
+          637.89,
+          179.49
+        ]
+      ],
+      "width": 3.066397420524363,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 2392,
+      "pressure": [
+        0.74,
+        0.5758939173797246,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          569.94,
+          197.19
+        ],
+        [
+          613.07,
+          180.56
+        ]
+      ],
+      "width": 3.094,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 2469,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          514.4,
+          226.41
+        ],
+        [
+          502.13,
+          244.52
+        ],
+        [
+          501.75,
+          271.47
+        ]
+      ],
+      "width": 27.3,
+      "opacity": 0.78,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 2546,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          522.74,
+          233.46
+        ],
+        [
+          507.34,
+          248.93
+        ],
+        [
+          501.75,
+          271.47
+        ]
+      ],
+      "width": 2.748282382300423,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 2623,
+      "pressure": [
+        0.74,
+        0.7885890690928551,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          506.06,
+          219.36
+        ],
+        [
+          496.91,
+          240.12
+        ],
+        [
+          501.75,
+          271.47
+        ]
+      ],
+      "width": 1.7702582623122347,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 2700,
+      "pressure": [
+        0.74,
+        0.7537427516779842,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          514.4,
+          226.41
+        ],
+        [
+          502.13,
+          244.52
+        ]
+      ],
+      "width": 3.094,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 2777,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          562.31,
+          215.34
+        ],
+        [
+          587.67,
+          212.32
+        ],
+        [
+          612.76,
+          222.32
+        ]
+      ],
+      "width": 30.94,
+      "opacity": 0.78,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 2854,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          561.85,
+          202.97
+        ],
+        [
+          587.39,
+          204.59
+        ],
+        [
+          612.76,
+          222.32
+        ]
+      ],
+      "width": 2.237548528412041,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 2931,
+      "pressure": [
+        0.74,
+        0.6941676833165561,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          562.77,
+          227.71
+        ],
+        [
+          587.96,
+          220.05
+        ],
+        [
+          612.76,
+          222.32
+        ]
+      ],
+      "width": 3.0744494663562443,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3008,
+      "pressure": [
+        0.74,
+        0.40509744765442446,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          562.31,
+          215.34
+        ],
+        [
+          587.67,
+          212.32
+        ]
+      ],
+      "width": 3.094,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3085,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          532.72,
+          234.93
+        ],
+        [
+          549.39,
+          249.33
+        ],
+        [
+          566.88,
+          248.75
+        ]
+      ],
+      "width": 21.84,
+      "opacity": 0.78,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 3162,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          538.62,
+          228.5
+        ],
+        [
+          553.08,
+          245.31
+        ],
+        [
+          566.88,
+          248.75
+        ]
+      ],
+      "width": 1.408635524456393,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3239,
+      "pressure": [
+        0.74,
+        0.7860674204515746,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          526.81,
+          241.37
+        ],
+        [
+          545.7,
+          253.36
+        ],
+        [
+          566.88,
+          248.75
+        ]
+      ],
+      "width": 1.634175820212932,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3316,
+      "pressure": [
+        0.74,
+        0.807464960879217,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          541.0,
+          225.0
+        ],
+        [
+          532.72,
+          234.93
+        ],
+        [
+          549.39,
+          249.33
+        ]
+      ],
+      "width": 3.094,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3393,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          547.72,
+          218.16
+        ],
+        [
+          549.37,
+          212.28
+        ],
+        [
+          547.62,
+          207.99
+        ]
+      ],
+      "width": 7.213062668818698,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 3470,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          553.05,
+          208.85
+        ],
+        [
+          554.7,
+          202.98
+        ],
+        [
+          552.95,
+          198.68
+        ]
+      ],
+      "width": 6.376769957746461,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3547,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          546.16,
+          216.68
+        ],
+        [
+          547.81,
+          210.8
+        ],
+        [
+          546.06,
+          206.51
+        ]
+      ],
+      "width": 4.978802823913859,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3624,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          534.0,
+          234.63
+        ],
+        [
+          535.65,
+          228.75
+        ],
+        [
+          533.9,
+          224.46
+        ]
+      ],
+      "width": 3.888604380742981,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3701,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          533.15,
+          221.04
+        ],
+        [
+          534.8,
+          215.16
+        ],
+        [
+          533.04,
+          210.86
+        ]
+      ],
+      "width": 4.882929445020276,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3778,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          529.72,
+          239.46
+        ],
+        [
+          531.37,
+          233.58
+        ],
+        [
+          529.61,
+          229.28
+        ]
+      ],
+      "width": 4.5436415571230935,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3855,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          548.51,
+          235.26
+        ],
+        [
+          550.16,
+          229.39
+        ],
+        [
+          548.41,
+          225.09
+        ]
+      ],
+      "width": 4.922192117521528,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 3932,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          526.6,
+          216.85
+        ],
+        [
+          528.25,
+          210.98
+        ],
+        [
+          526.5,
+          206.68
+        ]
+      ],
+      "width": 5.47163669858774,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 4009,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          737.39,
+          204.62
+        ],
+        [
+          722.71,
+          168.96
+        ],
+        [
+          706.42,
+          149.34
+        ]
+      ],
+      "width": 14.520000000000001,
+      "opacity": 0.65,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 4086,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          731.99,
+          206.73
+        ],
+        [
+          719.33,
+          170.29
+        ],
+        [
+          706.42,
+          149.34
+        ]
+      ],
+      "width": 1.7694847715253332,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 4163,
+      "pressure": [
+        0.74,
+        0.797252180563682,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          742.8,
+          202.5
+        ],
+        [
+          726.09,
+          167.64
+        ],
+        [
+          706.42,
+          149.34
+        ]
+      ],
+      "width": 1.829222400925032,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 4240,
+      "pressure": [
+        0.74,
+        0.7203864777656637,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          737.39,
+          204.62
+        ],
+        [
+          722.71,
+          168.96
+        ]
+      ],
+      "width": 2.244,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 4317,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          761.06,
+          223.89
+        ],
+        [
+          787.58,
+          203.73
+        ],
+        [
+          798.8,
+          184.58
+        ]
+      ],
+      "width": 15.84,
+      "opacity": 0.65,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 4394,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          757.26,
+          218.81
+        ],
+        [
+          785.21,
+          200.55
+        ],
+        [
+          798.8,
+          184.58
+        ]
+      ],
+      "width": 1.2491474065964376,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 4471,
+      "pressure": [
+        0.74,
+        0.5788949544991261,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          764.85,
+          228.96
+        ],
+        [
+          789.95,
+          206.9
+        ],
+        [
+          798.8,
+          184.58
+        ]
+      ],
+      "width": 1.4132860326183687,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 4548,
+      "pressure": [
+        0.74,
+        0.7454669626507222,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          761.06,
+          223.89
+        ],
+        [
+          787.58,
+          203.73
+        ]
+      ],
+      "width": 2.244,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 4625,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          763.76,
+          243.56
+        ],
+        [
+          785.07,
+          269.44
+        ],
+        [
+          791.48,
+          286.28
+        ]
+      ],
+      "width": 11.88,
+      "opacity": 0.65,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 4702,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          767.2,
+          240.29
+        ],
+        [
+          787.22,
+          267.4
+        ],
+        [
+          791.48,
+          286.28
+        ]
+      ],
+      "width": 2.337229800637995,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 4779,
+      "pressure": [
+        0.74,
+        0.8105837066926456,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          760.31,
+          246.83
+        ],
+        [
+          782.92,
+          271.49
+        ],
+        [
+          791.48,
+          286.28
+        ]
+      ],
+      "width": 1.919167945586646,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 4856,
+      "pressure": [
+        0.74,
+        0.6324876244447001,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          763.76,
+          243.56
+        ],
+        [
+          785.07,
+          269.44
+        ]
+      ],
+      "width": 2.244,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 4933,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          730.95,
+          212.01
+        ],
+        [
+          715.67,
+          207.71
+        ],
+        [
+          697.04,
+          213.61
+        ]
+      ],
+      "width": 19.8,
+      "opacity": 0.78,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 5010,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          728.0,
+          219.37
+        ],
+        [
+          713.83,
+          212.31
+        ],
+        [
+          697.04,
+          213.61
+        ]
+      ],
+      "width": 0.9858343529767057,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 5087,
+      "pressure": [
+        0.74,
+        0.4600273526689784,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          733.89,
+          204.66
+        ],
+        [
+          717.51,
+          203.11
+        ],
+        [
+          697.04,
+          213.61
+        ]
+      ],
+      "width": 2.2214301729602304,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 5164,
+      "pressure": [
+        0.74,
+        0.5757009551043404,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          730.95,
+          212.01
+        ],
+        [
+          715.67,
+          207.71
+        ]
+      ],
+      "width": 2.244,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 5241,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          749.52,
+          242.46
+        ],
+        [
+          757.4,
+          259.22
+        ],
+        [
+          756.26,
+          278.78
+        ]
+      ],
+      "width": 22.44,
+      "opacity": 0.78,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 5318,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          757.93,
+          239.31
+        ],
+        [
+          762.66,
+          257.26
+        ],
+        [
+          756.26,
+          278.78
+        ]
+      ],
+      "width": 1.222907551470708,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 5395,
+      "pressure": [
+        0.74,
+        0.481620662924021,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          741.11,
+          245.6
+        ],
+        [
+          752.15,
+          261.19
+        ],
+        [
+          756.26,
+          278.78
+        ]
+      ],
+      "width": 1.7036299094285028,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 5472,
+      "pressure": [
+        0.74,
+        0.7080670062925949,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          749.52,
+          242.46
+        ],
+        [
+          757.4,
+          259.22
+        ]
+      ],
+      "width": 2.244,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 5549,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          729.27,
+          226.57
+        ],
+        [
+          723.17,
+          241.34
+        ],
+        [
+          727.57,
+          253.24
+        ]
+      ],
+      "width": 15.84,
+      "opacity": 0.78,
+      "flow": 0.71,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 5626,
+      "pressure": [
+        0.66,
+        0.52,
+        0.31,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          735.05,
+          229.16
+        ],
+        [
+          726.78,
+          242.96
+        ],
+        [
+          727.57,
+          253.24
+        ]
+      ],
+      "width": 2.1797690881492406,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 5703,
+      "pressure": [
+        0.74,
+        0.580908607696586,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          723.49,
+          223.98
+        ],
+        [
+          719.56,
+          239.72
+        ],
+        [
+          727.57,
+          253.24
+        ]
+      ],
+      "width": 1.5081104981318638,
+      "opacity": 0.95,
+      "flow": 0.36,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 5780,
+      "pressure": [
+        0.74,
+        0.686853013522774,
+        0.31,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.0,
+          230.0
+        ],
+        [
+          729.27,
+          226.57
+        ],
+        [
+          723.17,
+          241.34
+        ]
+      ],
+      "width": 2.244,
+      "opacity": 0.89,
+      "flow": 0.89,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 5857,
+      "touch": "flick"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          728.56,
+          231.04
+        ],
+        [
+          732.98,
+          230.83
+        ],
+        [
+          735.54,
+          228.64
+        ]
+      ],
+      "width": 4.969199593350538,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 5934,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          729.93,
+          223.63
+        ],
+        [
+          734.35,
+          223.42
+        ],
+        [
+          736.91,
+          221.24
+        ]
+      ],
+      "width": 4.453773679900223,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 6011,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          732.79,
+          225.92
+        ],
+        [
+          737.21,
+          225.71
+        ],
+        [
+          739.77,
+          223.52
+        ]
+      ],
+      "width": 2.3046256928708355,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 6088,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          730.77,
+          229.55
+        ],
+        [
+          735.2,
+          229.34
+        ],
+        [
+          737.75,
+          227.15
+        ]
+      ],
+      "width": 4.89038072123831,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 6165,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          730.56,
+          232.21
+        ],
+        [
+          734.98,
+          232.0
+        ],
+        [
+          737.53,
+          229.81
+        ]
+      ],
+      "width": 2.205610955792913,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 6242,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          742.32,
+          224.62
+        ],
+        [
+          746.74,
+          224.42
+        ],
+        [
+          749.3,
+          222.23
+        ]
+      ],
+      "width": 4.7804034835919165,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 6319,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          738.86,
+          237.52
+        ],
+        [
+          743.28,
+          237.31
+        ],
+        [
+          745.83,
+          235.12
+        ]
+      ],
+      "width": 2.683399390051683,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 6396,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          740.8,
+          238.43
+        ],
+        [
+          745.22,
+          238.22
+        ],
+        [
+          747.78,
+          236.03
+        ]
+      ],
+      "width": 4.6383238185873115,
+      "opacity": 1,
+      "flow": 0.4,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 6473,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          700,
+          143
+        ],
+        [
+          719,
+          116
+        ],
+        [
+          745,
+          100
+        ]
+      ],
+      "width": 23,
+      "opacity": 0.84,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 6550,
+      "pressure": [
+        0.57,
+        0.76,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          700.0,
+          143.0
+        ],
+        [
+          721.53,
+          118.76
+        ],
+        [
+          745.0,
+          100.0
+        ]
+      ],
+      "width": 11.96,
+      "opacity": 0.6971999999999999,
+      "flow": 0.34,
+      "curve": "natural",
+      "grain": 0.21,
+      "seed": 6627,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          700.0,
+          143.0
+        ],
+        [
+          713.71,
+          110.94
+        ],
+        [
+          745.0,
+          100.0
+        ]
+      ],
+      "width": 3.22,
+      "opacity": 0.9659999999999999,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 6704,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          703,
+          142
+        ],
+        [
+          708,
+          125
+        ],
+        [
+          714,
+          95
+        ]
+      ],
+      "width": 10,
+      "opacity": 0.84,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 6781,
+      "pressure": [
+        0.57,
+        0.76,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          703.0,
+          142.0
+        ],
+        [
+          705.7,
+          122.8
+        ],
+        [
+          714.0,
+          95.0
+        ]
+      ],
+      "width": 1.4000000000000001,
+      "opacity": 0.9659999999999999,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 6858,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          171,
+          507
+        ],
+        [
+          137,
+          513
+        ],
+        [
+          98,
+          499
+        ]
+      ],
+      "width": 19,
+      "opacity": 0.84,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 6935,
+      "pressure": [
+        0.57,
+        0.76,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          171.0,
+          507.0
+        ],
+        [
+          139.09,
+          515.28
+        ],
+        [
+          98.0,
+          499.0
+        ]
+      ],
+      "width": 9.88,
+      "opacity": 0.6971999999999999,
+      "flow": 0.34,
+      "curve": "natural",
+      "grain": 0.21,
+      "seed": 7012,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          171.0,
+          507.0
+        ],
+        [
+          132.63,
+          508.82
+        ],
+        [
+          98.0,
+          499.0
+        ]
+      ],
+      "width": 2.66,
+      "opacity": 0.9659999999999999,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 7089,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          172,
+          507
+        ],
+        [
+          145,
+          503
+        ],
+        [
+          119,
+          487
+        ]
+      ],
+      "width": 11,
+      "opacity": 0.84,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 7166,
+      "pressure": [
+        0.57,
+        0.76,
+        0.03
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          172.0,
+          507.0
+        ],
+        [
+          142.47,
+          500.58
+        ],
+        [
+          119.0,
+          487.0
+        ]
+      ],
+      "width": 1.54,
+      "opacity": 0.9659999999999999,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 7243,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          406,
+          781
+        ],
+        [
+          366,
+          563
+        ],
+        [
+          391,
+          363
+        ],
+        [
+          372,
+          245
+        ],
+        [
+          305,
+          141
+        ],
+        [
+          213,
+          96
+        ]
+      ],
+      "width": 18,
+      "opacity": 0.96,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 7320,
+      "pressure": [
+        0.96,
+        0.53,
+        0.7,
+        0.21,
+        0.4,
+        0.01
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          406.0,
+          781.0
+        ],
+        [
+          367.16,
+          564.27
+        ],
+        [
+          392.88,
+          365.05
+        ],
+        [
+          373.88,
+          247.05
+        ],
+        [
+          306.16,
+          142.27
+        ],
+        [
+          213.0,
+          96.0
+        ]
+      ],
+      "width": 9.36,
+      "opacity": 0.7968,
+      "flow": 0.34,
+      "curve": "natural",
+      "grain": 0.21,
+      "seed": 7397,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          406.0,
+          781.0
+        ],
+        [
+          363.57,
+          560.67
+        ],
+        [
+          387.06,
+          359.23
+        ],
+        [
+          368.06,
+          241.23
+        ],
+        [
+          302.57,
+          138.67
+        ],
+        [
+          213.0,
+          96.0
+        ]
+      ],
+      "width": 2.5200000000000005,
+      "opacity": 1,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 7474,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          420,
+          779
+        ],
+        [
+          471,
+          596
+        ],
+        [
+          573,
+          450
+        ],
+        [
+          756,
+          325
+        ],
+        [
+          941,
+          253
+        ]
+      ],
+      "width": 26,
+      "opacity": 0.92,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 7551,
+      "pressure": [
+        0.96,
+        0.74,
+        0.21,
+        0.49,
+        0.01
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          420.0,
+          779.0
+        ],
+        [
+          473.02,
+          598.21
+        ],
+        [
+          575.86,
+          453.12
+        ],
+        [
+          758.02,
+          327.21
+        ],
+        [
+          941.0,
+          253.0
+        ]
+      ],
+      "width": 13.52,
+      "opacity": 0.7636,
+      "flow": 0.34,
+      "curve": "natural",
+      "grain": 0.21,
+      "seed": 7628,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          420.0,
+          779.0
+        ],
+        [
+          466.77,
+          591.96
+        ],
+        [
+          567.02,
+          444.28
+        ],
+        [
+          751.77,
+          320.96
+        ],
+        [
+          941.0,
+          253.0
+        ]
+      ],
+      "width": 3.6400000000000006,
+      "opacity": 1,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 7705,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          407,
+          776
+        ],
+        [
+          548,
+          621
+        ],
+        [
+          756,
+          457
+        ],
+        [
+          909,
+          414
+        ],
+        [
+          1032,
+          428
+        ]
+      ],
+      "width": 15,
+      "opacity": 0.93,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 7782,
+      "pressure": [
+        0.79,
+        0.46,
+        0.69,
+        0.24,
+        0.01
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          407.0,
+          776.0
+        ],
+        [
+          549.17,
+          622.27
+        ],
+        [
+          757.65,
+          458.8
+        ],
+        [
+          910.17,
+          415.27
+        ],
+        [
+          1032.0,
+          428.0
+        ]
+      ],
+      "width": 7.800000000000001,
+      "opacity": 0.7719,
+      "flow": 0.34,
+      "curve": "natural",
+      "grain": 0.21,
+      "seed": 7859,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          407.0,
+          776.0
+        ],
+        [
+          545.56,
+          618.67
+        ],
+        [
+          752.55,
+          453.7
+        ],
+        [
+          906.56,
+          411.67
+        ],
+        [
+          1032.0,
+          428.0
+        ]
+      ],
+      "width": 2.1,
+      "opacity": 1,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 7936,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          394,
+          772
+        ],
+        [
+          393,
+          655
+        ],
+        [
+          339,
+          458
+        ],
+        [
+          211,
+          292
+        ],
+        [
+          96,
+          237
+        ]
+      ],
+      "width": 23,
+      "opacity": 0.88,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 8013,
+      "pressure": [
+        0.93,
+        0.66,
+        0.29,
+        0.67,
+        0
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          394.0,
+          772.0
+        ],
+        [
+          394.79,
+          656.95
+        ],
+        [
+          341.53,
+          460.76
+        ],
+        [
+          212.79,
+          293.95
+        ],
+        [
+          96.0,
+          237.0
+        ]
+      ],
+      "width": 11.96,
+      "opacity": 0.7303999999999999,
+      "flow": 0.34,
+      "curve": "natural",
+      "grain": 0.21,
+      "seed": 8090,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          394.0,
+          772.0
+        ],
+        [
+          389.26,
+          651.42
+        ],
+        [
+          333.71,
+          452.94
+        ],
+        [
+          207.26,
+          288.42
+        ],
+        [
+          96.0,
+          237.0
+        ]
+      ],
+      "width": 3.22,
+      "opacity": 1,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 8167,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          392,
+          775
+        ],
+        [
+          353,
+          675
+        ],
+        [
+          224,
+          600
+        ],
+        [
+          116,
+          632
+        ],
+        [
+          76,
+          704
+        ]
+      ],
+      "width": 17,
+      "opacity": 0.92,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 8244,
+      "pressure": [
+        0.92,
+        0.5,
+        0.31,
+        0.73,
+        0
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          392.0,
+          775.0
+        ],
+        [
+          354.32,
+          676.44
+        ],
+        [
+          225.87,
+          602.04
+        ],
+        [
+          117.32,
+          633.44
+        ],
+        [
+          76.0,
+          704.0
+        ]
+      ],
+      "width": 8.84,
+      "opacity": 0.7636,
+      "flow": 0.34,
+      "curve": "natural",
+      "grain": 0.21,
+      "seed": 8321,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          392.0,
+          775.0
+        ],
+        [
+          350.24,
+          672.36
+        ],
+        [
+          220.09,
+          596.26
+        ],
+        [
+          113.24,
+          629.36
+        ],
+        [
+          76.0,
+          704.0
+        ]
+      ],
+      "width": 2.3800000000000003,
+      "opacity": 1,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 8398,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          421,
+          776
+        ],
+        [
+          543,
+          670
+        ],
+        [
+          686,
+          645
+        ],
+        [
+          787,
+          681
+        ],
+        [
+          862,
+          778
+        ]
+      ],
+      "width": 23,
+      "opacity": 0.94,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 8475,
+      "pressure": [
+        0.94,
+        0.77,
+        0.19,
+        0.71,
+        0
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          421.0,
+          776.0
+        ],
+        [
+          544.79,
+          671.95
+        ],
+        [
+          688.53,
+          647.76
+        ],
+        [
+          788.79,
+          682.95
+        ],
+        [
+          862.0,
+          778.0
+        ]
+      ],
+      "width": 11.96,
+      "opacity": 0.7801999999999999,
+      "flow": 0.34,
+      "curve": "natural",
+      "grain": 0.21,
+      "seed": 8552,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          421.0,
+          776.0
+        ],
+        [
+          539.26,
+          666.42
+        ],
+        [
+          680.71,
+          639.94
+        ],
+        [
+          783.26,
+          677.42
+        ],
+        [
+          862.0,
+          778.0
+        ]
+      ],
+      "width": 3.22,
+      "opacity": 1,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 8629,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          427,
+          776
+        ],
+        [
+          569,
+          578
+        ],
+        [
+          714,
+          496
+        ],
+        [
+          803,
+          489
+        ],
+        [
+          856,
+          516
+        ]
+      ],
+      "width": 10,
+      "opacity": 0.79,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 8706,
+      "pressure": [
+        0.77,
+        0.36,
+        0.48,
+        0.28,
+        0.02
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          427.0,
+          776.0
+        ],
+        [
+          567.37,
+          576.44
+        ],
+        [
+          711.7,
+          493.8
+        ],
+        [
+          801.37,
+          487.44
+        ],
+        [
+          856.0,
+          516.0
+        ]
+      ],
+      "width": 1.4000000000000001,
+      "opacity": 0.9085,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 8783,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          399,
+          772
+        ],
+        [
+          467,
+          617
+        ],
+        [
+          562,
+          498
+        ],
+        [
+          601,
+          451
+        ],
+        [
+          602,
+          420
+        ]
+      ],
+      "width": 13,
+      "opacity": 0.75,
+      "flow": 0.51,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 8860,
+      "pressure": [
+        0.73,
+        0.45,
+        0.4,
+        0.69,
+        0
+      ]
+    },
+    {
+      "brush": "graphite",
+      "grade": "4b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          399.0,
+          772.0
+        ],
+        [
+          464.89,
+          614.98
+        ],
+        [
+          559.01,
+          495.14
+        ],
+        [
+          598.89,
+          448.98
+        ],
+        [
+          602.0,
+          420.0
+        ]
+      ],
+      "width": 1.8200000000000003,
+      "opacity": 0.8624999999999999,
+      "flow": 0.29,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 8937,
+      "touch": "taper"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          399.1,
+          754.75
+        ],
+        [
+          380.4,
+          789.44
+        ],
+        [
+          423.15,
+          835.32
+        ]
+      ],
+      "width": 5.618670965358932,
+      "opacity": 0.5520143372135239,
+      "flow": 0.81,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 9014,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          396.12,
+          753.98
+        ],
+        [
+          425.17,
+          783.65
+        ],
+        [
+          439.81,
+          804.93
+        ]
+      ],
+      "width": 6.005586492947151,
+      "opacity": 0.5969560198960889,
+      "flow": 0.81,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 9091,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          396.28,
+          752.98
+        ],
+        [
+          390.43,
+          779.37
+        ],
+        [
+          365.78,
+          816.29
+        ]
+      ],
+      "width": 7.587758072398875,
+      "opacity": 0.5242814199904801,
+      "flow": 0.81,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 9168,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          409.06,
+          756.74
+        ],
+        [
+          416.5,
+          783.12
+        ],
+        [
+          438.2,
+          821.86
+        ]
+      ],
+      "width": 7.43907456106621,
+      "opacity": 0.5737025583607037,
+      "flow": 0.81,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 9245,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          399.88,
+          759.27
+        ],
+        [
+          442.48,
+          768.65
+        ],
+        [
+          415.68,
+          831.4
+        ]
+      ],
+      "width": 8.399086400656468,
+      "opacity": 0.7123698722229347,
+      "flow": 0.81,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 9322,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          399.5,
+          765.15
+        ],
+        [
+          426.7,
+          784.28
+        ],
+        [
+          438.93,
+          803.14
+        ]
+      ],
+      "width": 11.594479763833785,
+      "opacity": 0.6289104696678156,
+      "flow": 0.81,
+      "curve": "natural",
+      "grain": 0.26,
+      "seed": 9399,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          393.85,
+          751.44
+        ],
+        [
+          425.85,
+          778.69
+        ],
+        [
+          430.48,
+          821.95
+        ]
+      ],
+      "width": 6.019689052619459,
+      "opacity": 0.8265942623004803,
+      "flow": 0.81,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 9476,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          408.44,
+          753.02
+        ],
+        [
+          440.91,
+          774.7
+        ],
+        [
+          486.6,
+          813.88
+        ]
+      ],
+      "width": 5.533515887598791,
+      "opacity": 0.9070394761457492,
+      "flow": 0.81,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 9553,
+      "touch": "gesture"
+    },
+    {
+      "brush": "graphite",
+      "grade": "6b",
+      "tip": "fine",
+      "paper": "sketch",
+      "points": [
+        [
+          398.52,
+          765.97
+        ],
+        [
+          437.5,
+          771.61
+        ],
+        [
+          434.02,
+          816.79
+        ]
+      ],
+      "width": 6.556095072851593,
+      "opacity": 0.5053250540549833,
+      "flow": 0.81,
+      "curve": "natural",
+      "grain": 0.43,
+      "seed": 9630,
+      "touch": "gesture"
+    }
+  ]
+}
