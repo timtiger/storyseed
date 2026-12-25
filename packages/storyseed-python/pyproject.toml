@@ -32,7 +32,8 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://codeup.aliyun.com/69abc2417a1ed8d3da019e9a/story-seed"
+Repository = "https://github.com/timtiger/storyseed"
+Issues = "https://github.com/timtiger/storyseed/issues"
 
 [project.scripts]
 storyseed = "storyseed_launcher.cli:main"
