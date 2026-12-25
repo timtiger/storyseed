@@ -1,0 +1,116 @@
+name: Release to PyPI
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            rust-target: x86_64-pc-windows-msvc
+            binary: omnidraw.exe
+            plat-name: win_amd64
+          - os: macos-latest
+            rust-target: aarch64-apple-darwin
+            binary: omnidraw
+            plat-name: macosx_11_0_arm64
+          - os: ubuntu-latest
+            rust-target: x86_64-unknown-linux-gnu
+            binary: omnidraw
+            plat-name: manylinux_2_17_x86_64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-target }}
+
+      - name: Build Rust binary
+        env:
+          CARGO_TARGET_DIR: target
+        run: cargo build --bin omnidraw --release --target ${{ matrix.rust-target }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python build tools
+        run: pip install build wheel setuptools
+
+      - name: Verify Rust binary exists
+        run: ls -la target/${{ matrix.rust-target }}/release/${{ matrix.binary }}
+        shell: bash
+
+      - name: Build wheel
+        working-directory: packages/omnidraw-python
+        env:
+          OMNIDRAW_PACKAGE_BINARY: ${{ github.workspace }}/target/${{ matrix.rust-target }}/release/${{ matrix.binary }}
+          OMNIDRAW_PLAT_NAME: ${{ matrix.plat-name }}
+        run: python -m build --wheel --no-isolation
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.plat-name }}
+          path: packages/omnidraw-python/dist/*.whl
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: pip install build
+
+      - name: Build sdist
+        working-directory: packages/omnidraw-python
+        run: python -m build --sdist
+
+      - name: Upload sdist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: packages/omnidraw-python/dist/*.tar.gz
+
+  publish:
+    needs: [build, sdist]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install twine
+        run: pip install twine
+
+      - name: Publish to PyPI
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: twine upload dist/*

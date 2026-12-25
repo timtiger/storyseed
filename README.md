@@ -1,38 +1,368 @@
-### 3 分钟了解如何进入开发
+# StorySeed
 
-欢迎使用云效代码管理 Codeup，通过阅读以下内容，你可以快速熟悉 Codeup ，并立即开始今天的工作。
+StorySeed keeps the existing `omnidraw` Python package, command, `OMNIDRAW_*` settings and `project.omnidraw` files. Launchers built from this checkout also provide the `storyseed` command.
 
-### 提交**文件**
+AI-only drawing engine for MCP workflows. StorySeed gives an LLM a deterministic canvas, scene model, and export pipeline so it can generate static visual output without a GUI.
 
-Codeup 支持两种方式进行代码提交：网页端提交，以及本地 Git 客户端提交。
+Current focus · [首版场景覆盖、进度与会话交接](docs/PROGRESS.md) · [24 个可编辑起稿与调用方法](docs/starters.md)
 
-* 如需体验本地命令行操作，请先安装 Git 工具，安装方法参见[安装Git](https://help.aliyun.com/document_detail/153800.html)。
+Drawing studies · [铅笔素描研发计划与验收标准](docs/graphite-plan.md)
 
-* 如需体验 SSH 方式克隆和提交代码，请先在平台账号内配置 SSH 公钥，配置方法参见[配置 SSH 密钥](https://help.aliyun.com/document_detail/153709.html)。
+[Native 2K, 4K and 8K canvases and small previews](docs/draw-curves.md#多分辨率绘制)
 
-* 如需体验 HTTP 方式克隆和提交代码，请先在平台账号内配置克隆账密，配置方法参见[配置 HTTPS 克隆账号密码](https://help.aliyun.com/document_detail/153710.html)。
+Free includes local project save and reopen, up to two compositions per project, and native PNG, JPEG and WebP exports up to 8K. Pro adds unlimited compositions, reusable asset imports and supersampling. Existing work stays editable after a downgrade. [Plan details](docs/plans.md)
 
-现在，你可以在 Codeup 中提交代码文件了，跟着文档「[__提交第一行代码__](https://help.aliyun.com/document_detail/153707.html?spm=a2c4g.153710.0.0.3c213774PFSMIV#6a5dbb1063ai5)」一起操作试试看吧。
+## Architecture
 
-<img src="https://img.alicdn.com/imgextra/i3/O1CN013zHrNR1oXgGu8ccvY_!!6000000005235-0-tps-2866-1268.jpg" width="100%" />
+```text
+AI (Cursor / Claude / GPT / agent)
+  ↓ MCP stdio
+omnidraw-mcp
+  ↓
+omnidraw-core
+  ↓
+scene/document replay → layer compositing → PNG/JPEG/WebP export
+```
 
+- `omnidraw-core`: scene/document model, layer system, brush engine, vector/path rendering, image import, mask/clip, text rendering, pixel export
+- `omnidraw-mcp`: MCP server binary exposing project/composition/asset tools via stdio
+- Repository is MCP-only; legacy HTTP server flow has been removed
 
-### 进行代码检测
+## Repository Layout
 
-开发过程中，为了更好的维护你的代码质量，你可以开启 Codeup 内置开箱即用的「[代码检测服务](https://help.aliyun.com/document_detail/434321.html)」，开启后提交或合并请求的变更将自动触发检测，识别代码编写规范和安全漏洞问题，并及时提供结果报表和修复建议。
+StorySeed is evolving toward a single monorepo with separate layers for engine/runtime, install adapters, and future apps.
 
-<img src="https://img.alicdn.com/imgextra/i2/O1CN01BRzI1I1IO0CR2i4Aw_!!6000000000882-0-tps-2862-1362.jpg" width="100%" />
+Current source layout:
 
-### 开展代码评审
+- `crates/omnidraw-core`: Rust drawing engine
+- `crates/omnidraw-mcp`: Rust MCP runtime
+- `packages/omnidraw-python`: Python launcher package for local installable MCP packaging
+- `apps/website`: placeholder for the future website app
+- `docs/`: release, install, and repository design docs
 
-功能开发完毕后，通常你需要发起「[代码评审并执行合并](https://help.aliyun.com/document_detail/153872.html)」，Codeup 支持多人协作的代码评审服务，你可以通过「[保护分支设置合并规则](https://help.aliyun.com/document_detail/153873.html?spm=a2c4g.203108.0.0.430765d1l9tTRR#p-4on-aep-l5q)」策略及「[__合并请求设置__](https://help.aliyun.com/document_detail/153874.html?spm=a2c4g.153871.0.0.3d38686cJpcdJI)」对合并过程进行流程化管控，同时提供在线代码评审及冲突解决能力，让评审过程更加流畅。
+Planned long-term layout:
 
-<img src="https://img.alicdn.com/imgextra/i1/O1CN01MaBDFH1WWcGnQqMHy_!!6000000002796-0-tps-2592-1336.jpg" width="100%" />
+- `crates/`: Rust source of truth
+- `packages/`: distribution adapters such as the Python launcher package
+- `apps/website`: future web app for landing page, pricing, install docs, and payment entry
 
-### 成员协作
+See `docs/monorepo-layout.md` for the repository boundary rules.
 
-是时候邀请成员一起编写卓越的代码工程了，请点击左下角「成员」邀请你的小伙伴开始协作吧！
+## What Is Shipped
 
-### 更多
+### MCP tools
 
-Git 使用教学、高级功能指引等更多说明，参见[Codeup帮助文档](https://help.aliyun.com/document_detail/153402.html)。
+StorySeed currently exposes 24 MCP tools including `help`. Start with
+[`draw_scene` for coordinate-free layout](docs/draw-scene.md),
+[`draw_figure` for people, pets and custom skeletons](docs/draw-figure.md),
+[`draw_curves` for freehand painting, watercolor and directional lighting](docs/draw-curves.md), or `draw` for individual commands.
+
+- `create_project`
+- `open_project`
+- `get_project_info`
+- `save_project`
+- `create_composition`
+- `list_compositions`
+- `get_composition_info`
+- `rename_composition`
+- `delete_composition`
+- `import_asset`
+- `list_assets`
+- `get_asset_info`
+- `draw`
+- `draw_scene`
+- [`draw_figure`](docs/draw-figure.md)
+- [`draw_curves`](docs/draw-curves.md)
+- [`review_drawing` for measuring and correcting selected strokes](docs/review-drawing.md)
+- `get_canvas`
+- `inspect_canvas`
+- `undo`
+- `redo`
+- `export`
+- `export_composition`
+- `help`
+
+### Authoring coverage
+
+- Layers: create/select/set opacity/set visibility/clear
+- Freeform paint: `stroke`, `fill`, `erase`, `scatter`, `fill_path`, `bezier`, `smudge`
+- Paths and shapes: `path_stroke`, `path_shape`, `rect`, `ellipse`, `line`, `arrow`, `polygon`
+- Text: `text`, `text_box`
+- Image: `image`
+- Effects: `diffuse`, `set_paper_grain`, `gradient`, `shadow`, `blur`
+- Compositing: `clip_rect`, `clip_ellipse`, `clip_path`, `mask_image`, `mask_layer`
+- Transform: `translate`, `rotate`, `scale`, `flip`
+
+## Project Model
+
+StorySeed is now project-aware. One project can contain multiple editable compositions.
+
+```text
+<parent-dir>/
+  <project-name>/
+    project.omnidraw
+    assets/
+    exports/
+```
+
+- `project.omnidraw`: the saved source of truth for the whole project
+- `assets/`: imported external assets copied into the project
+- `exports/`: rendered PNG/JPEG/WebP outputs
+- `composition_id`: stable ID for one screen/artboard/keyframe-sized drawing surface
+- `asset_id`: stable ID returned by `import_asset`
+
+Recommended workflow:
+
+1. `create_project` or `open_project`
+2. `create_composition`
+3. `import_asset` if you want reusable images
+4. `draw`
+5. `save_project`
+6. `export_composition`
+
+## Static Foundation Status
+
+The current `v0.10` / `0.1.0` static baseline has been validated for:
+
+- Scene-state unification across preview, undo/redo, save/load, and supersampling export
+- Project-aware save/load with multiple compositions in a single `project.omnidraw`
+- Imported asset management via `asset_id` and project-local `assets/`
+- Embedded raster image import
+- Destructive clip and mask operations
+- Rich path abstraction (`move_to`, `line_to`, `quad_to`, `cubic_to`, `close`)
+- Chinese text rendering via embedded `Noto Sans SC`
+- AI-facing structural inspection via `inspect_canvas`
+- Deterministic save/load replay for validated scenarios
+
+Real online PNG import has also been verified against public GitHub-hosted PNG assets.
+
+## Brush System
+
+Brush fields:
+
+```json
+{
+  "type": "round",
+  "size": 8,
+  "hardness": 0.5,
+  "opacity": 0.9,
+  "color": "#333333",
+  "spacing": 0.25,
+  "flow": 0.8,
+  "blend_mode": "normal"
+}
+```
+
+- Types: `round`, `flat`, `fan`, `texture`
+- Textures: `none`, `pencil`, `charcoal`, `chalk`, `spray`, `bristle`
+- Blend modes: `normal`, `multiply`, `screen`, `overlay`, `soft_light`, `color_dodge`, `color_burn`
+- Supported controls: `angle`, `size_jitter`, `opacity_jitter`, `color_end`, `size_end`, `wetness`, `tip_image`, `angle_follow_stroke`, `position_jitter`
+
+Compact point formats:
+
+- `[x, y]`
+- `[x, y, pressure]`
+- `[x, y, pressure, opacity]`
+
+## Text Support
+
+- Embedded Inter Regular/Bold
+- Embedded `Noto Sans SC` fallback for Simplified Chinese
+- Deterministic offline rendering with no system font dependency
+- `text_box` supports wrapping, alignment, and custom line height
+
+## Example MCP Usage
+
+```json
+{
+  "tool": "create_project",
+  "arguments": {
+    "project_name": "landing-demo",
+    "parent_dir": "C:/Users/me/Documents/StorySeedProjects"
+  }
+}
+```
+
+```json
+{
+  "tool": "create_composition",
+  "arguments": {
+    "name": "Hero Screen",
+    "width": 1600,
+    "height": 900,
+    "background": "#F6F4EF",
+    "kind": "ui_screen"
+  }
+}
+```
+
+```json
+{
+  "tool": "import_asset",
+  "arguments": {
+    "path": "C:/Users/me/Downloads/logo.png"
+  }
+}
+```
+
+```json
+{
+  "tool": "draw",
+  "arguments": {
+    "composition_id": "cmp_001",
+    "commands": [
+      { "type": "layer_create", "name": "art", "opacity": 1.0 },
+      {
+        "type": "image",
+        "asset_id": "ast_001",
+        "x": 120,
+        "y": 120,
+        "width": 220,
+        "height": 220,
+        "opacity": 1.0
+      },
+      {
+        "type": "text",
+        "x": 120,
+        "y": 420,
+        "text": "静态生产基础",
+        "font_size": 42,
+        "color": "#1F2937",
+        "font_weight": "bold",
+        "opacity": 1.0
+      }
+    ]
+  }
+}
+```
+
+```json
+{
+  "tool": "export_composition",
+  "arguments": {
+    "composition_id": "cmp_001",
+    "filename": "hero-screen.png"
+  }
+}
+```
+
+## Build
+
+Toolchain: `x86_64-pc-windows-gnullvm`
+
+```powershell
+& "$env:USERPROFILE\.cargo\bin\cargo.exe" build -p omnidraw-mcp --release
+```
+
+Binary output:
+
+- `omnidraw/zzbuild/release/omnidraw.exe`
+
+## Local Installable MCP
+
+StorySeed now ships a minimal Python launcher package so the MCP server can be installed with `pip` instead of pointing Cursor directly at a repo-local Rust binary.
+
+Current status:
+
+- local packaging flow is implemented
+- current documented path is Windows-first
+- the Python package bundles an already-built `omnidraw` Rust binary
+- runtime override is supported with `OMNIDRAW_BIN`
+
+### 1. Build the Rust MCP binary
+
+Recommended local build path:
+
+```powershell
+$env:CARGO_TARGET_DIR="zzbuild-live"
+& "$env:USERPROFILE\.cargo\bin\cargo.exe" build -p omnidraw-mcp --release
+```
+
+Expected binary:
+
+- `omnidraw/zzbuild-live/release/omnidraw.exe`
+
+You can also override the packaged binary path during `pip install` with `OMNIDRAW_PACKAGE_BINARY`.
+
+### 2. Install the launcher package
+
+From the repository root:
+
+```powershell
+pip install ./packages/omnidraw-python
+```
+
+For the usual local dev loop, you can also run:
+
+```powershell
+.\scripts\reinstall-omnidraw-local.ps1
+```
+
+To build distributable Python package artifacts instead of reinstalling locally:
+
+```powershell
+.\scripts\build-omnidraw-python-dist.ps1
+```
+
+What happens during install:
+
+- `setup.py` looks for a built StorySeed binary in `zzbuild-live/release/`, `zzbuild-live2/release/`, `zzbuild/release/`, or `target/release/`
+- the discovered binary is copied into the installed Python package
+- `pip` exposes a console command named `omnidraw`
+- the launcher package lives in `packages/omnidraw-python`
+
+### 3. Point your MCP client at the installed command
+
+Once installed, the MCP command becomes simply:
+
+```json
+{
+  "mcpServers": {
+    "omnidraw": {
+      "command": "omnidraw",
+      "args": []
+    }
+  }
+}
+```
+
+### Optional environment variables
+
+- `OMNIDRAW_BIN`: override the packaged runtime binary path
+- `OMNIDRAW_PACKAGE_BINARY`: override which binary gets bundled during `pip install`
+- `OMNIDRAW_LICENSE_KEY`: Pro license key
+- `OMNIDRAW_LICENSE_PROVIDER`: `creem`, `mcp_marketplace`, or `offline`
+- `OMNIDRAW_PRODUCT_SLUG`: product slug for hosted license providers
+- `OMNIDRAW_OFFLINE_KEY`: accepted key when `OMNIDRAW_LICENSE_PROVIDER=offline`
+
+### Launcher diagnostics
+
+After reinstalling, these commands help confirm which Rust binary the Python launcher is using:
+
+```powershell
+omnidraw --print-binary-path
+omnidraw --launcher-diagnostics
+```
+
+## Cursor MCP Configuration
+
+```json
+{
+  "mcpServers": {
+    "omnidraw": {
+      "command": "omnidraw",
+      "args": []
+    }
+  }
+}
+```
+
+## Release Notes
+
+For the `0.1.0` static release scope and acceptance criteria, see `docs/release-0.1.0-static.md`.
+
+For install/distribution notes, see `docs/installable-mcp-plan.md`.
+
+For long-term repository structure, see `docs/monorepo-layout.md`.
+
+For Python package release steps, see `docs/python-package-release.md`.

@@ -1,0 +1,60 @@
+{
+  "composition_id": "cmp_001",
+  "units": "px",
+  "strokes": [
+    {
+      "brush": "graphite",
+      "tip": "fine",
+      "grade": "4b",
+      "paper": "medium",
+      "width": 6,
+      "touch": "gesture",
+      "points": [
+        [
+          55,
+          42
+        ],
+        [
+          435,
+          42
+        ]
+      ],
+      "repeat": {
+        "count": 12,
+        "step": [
+          0,
+          30
+        ]
+      },
+      "seed": 17,
+      "hand": 0
+    },
+    {
+      "brush": "graphite",
+      "tip": "fine",
+      "grade": "4b",
+      "paper": "medium",
+      "width": 6,
+      "touch": "gesture",
+      "points": [
+        [
+          535,
+          42
+        ],
+        [
+          915,
+          42
+        ]
+      ],
+      "repeat": {
+        "count": 12,
+        "step": [
+          0,
+          30
+        ]
+      },
+      "seed": 17,
+      "hand": 0.9
+    }
+  ]
+}

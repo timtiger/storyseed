@@ -1,0 +1,20 @@
+{
+  "cli": "OpenCode 2.4.1",
+  "prompt": "只输出严格 JSON 对象，唯一键 strokes，值为恰好4笔的数组。不要代码块、解释、工具。白纸左上原点，x向右y向下，坐标0到100。每笔字段 brush、width（短边百分比）、points（至少两个[x,y]）。前三笔用 brush=graphite，grade=6b，paper=layered，grain=0.12。画三条水平等长等宽的深灰带，居中、上下等距不重叠，横跨画面约七成，宽约14。用 feather（0原边缘，1从中心渐淡）让上中下三条依次硬边、半软、最柔和。最后一笔用 brush=lift，passes=4，在最下方灰带内部沿中心画一条短而细的水平高光。自行决定坐标。",
+  "attempts": [
+    {
+      "model": "opencode/nemotron-3.5-lightning-free",
+      "http_status": 429,
+      "error": "provider.free-limit",
+      "answer": null
+    },
+    {
+      "model": "opencode/mimo-v2.6-flash-free",
+      "http_status": 429,
+      "error": "provider.free-limit",
+      "answer": null
+    }
+  ],
+  "control": "examples/graphite-feather-control.json",
+  "note": "对照稿为本地编写。两个免费模型均未返回笔迹，不计为模型作答。"
+}

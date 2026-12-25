@@ -1,0 +1,812 @@
+[
+  {
+    "composition_id": "cmp_001",
+    "subject": "custom",
+    "joints": {
+      "head": [50, 24],
+      "thorax": [50, 36],
+      "waist": [50, 51],
+      "tail": [50, 92],
+      "left": [7, 22],
+      "right": [93, 22],
+      "rearLeft": [12, 56],
+      "rearRight": [88, 56]
+    },
+    "bones": [
+      {
+        "path": [
+          "head",
+          "thorax",
+          "waist",
+          "tail"
+        ],
+        "width": 3
+      },
+      {
+        "path": [
+          "thorax",
+          "left"
+        ],
+        "width": 0.45,
+        "color": "#154459"
+      },
+      {
+        "path": [
+          "thorax",
+          "right"
+        ],
+        "width": 0.45,
+        "color": "#154459"
+      },
+      {
+        "path": [
+          "thorax",
+          "rearLeft"
+        ],
+        "width": 0.45,
+        "color": "#154459"
+      },
+      {
+        "path": [
+          "thorax",
+          "rearRight"
+        ],
+        "width": 0.45,
+        "color": "#154459"
+      }
+    ],
+    "parts": [
+      {
+        "at": "thorax",
+        "to": "rearRight",
+        "behind": true,
+        "strokes": [
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#41979E",
+            "points": [
+              [0, 0],
+              [58, -12],
+              [93, -9],
+              [100, 0],
+              [85, 11],
+              [43, 14],
+              [14, 8]
+            ],
+            "corners": [
+              1
+            ],
+            "opacity": 0.86
+          },
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#C9EACF",
+            "points": [
+              [7, 0],
+              [59, -9],
+              [91, -6],
+              [82, -1],
+              [45, 5]
+            ],
+            "corners": [1, 3]
+          },
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#F58C45",
+            "points": [
+              [75, -11],
+              [94, -9],
+              [100, 0],
+              [87, 8],
+              [85, -3]
+            ],
+            "corners": [1, 4]
+          },
+          {
+            "brush": "ink",
+            "color": "#154459",
+            "width": 2.5,
+            "points": [
+              [1, 1],
+              [45, 0],
+              [90, -4]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#FDF4DB",
+            "width": 1.8,
+            "points": [
+              [19, 1],
+              [42, 8],
+              [73, 12]
+            ]
+          }
+        ],
+        "copies": [
+          {
+            "at": "thorax",
+            "to": "rearLeft",
+            "flip": true
+          }
+        ]
+      },
+      {
+        "at": "thorax",
+        "to": "right",
+        "behind": true,
+        "strokes": [
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#7FD8C7",
+            "points": [
+              [0, 0],
+              [58, -12],
+              [93, -9],
+              [100, 0],
+              [85, 11],
+              [43, 14],
+              [14, 8]
+            ],
+            "corners": [
+              1
+            ],
+            "opacity": 0.86
+          },
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#C9EACF",
+            "points": [
+              [7, 0],
+              [59, -9],
+              [91, -6],
+              [82, -1],
+              [45, 5]
+            ],
+            "corners": [1, 3]
+          },
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#F58C45",
+            "points": [
+              [75, -11],
+              [94, -9],
+              [100, 0],
+              [87, 8],
+              [85, -3]
+            ],
+            "corners": [1, 4]
+          },
+          {
+            "brush": "ink",
+            "color": "#154459",
+            "width": 2.5,
+            "points": [
+              [1, 1],
+              [45, 0],
+              [90, -4]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#FDF4DB",
+            "width": 1.8,
+            "points": [
+              [19, 1],
+              [42, 8],
+              [73, 12]
+            ]
+          }
+        ],
+        "copies": [
+          {
+            "at": "thorax",
+            "to": "left",
+            "flip": true
+          }
+        ]
+      },
+      {
+        "at": "waist",
+        "to": "tail",
+        "strokes": [
+          {
+            "brush": "pen",
+            "color": "#154459",
+            "width": 10,
+            "points": [
+              [0, 0],
+              [26, 0],
+              [100, 0]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 4,
+            "points": [
+              [10, -4],
+              [10, 4]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 4,
+            "points": [
+              [28, -4],
+              [28, 4]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 4,
+            "points": [
+              [46, -4],
+              [46, 4]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 4,
+            "points": [
+              [64, -4],
+              [64, 4]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 4,
+            "points": [
+              [82, -4],
+              [82, 4]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#66C4BA",
+            "width": 2,
+            "points": [
+              [0, 2],
+              [45, 3],
+              [95, 3]
+            ]
+          }
+        ]
+      },
+      {
+        "at": "thorax",
+        "strokes": [
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#154459",
+            "points": [
+              [0, -10],
+              [6, -5],
+              [5, 7],
+              [0, 19],
+              [-5, 7],
+              [-6, -5]
+            ]
+          },
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#12858B",
+            "points": [
+              [0, -9],
+              [4, -4],
+              [0, 13],
+              [-4, -4]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#F58C45",
+            "width": 1.7,
+            "points": [
+              [0, -7],
+              [0, 0],
+              [0, 10]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#154459",
+            "width": 0.85,
+            "points": [
+              [-2, -13],
+              [-4, -19],
+              [-10, -23]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#154459",
+            "width": 8,
+            "points": [
+              [-2, -11],
+              [-4, -12]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 6,
+            "points": [
+              [-3, -12],
+              [-4, -12]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#FDF4DB",
+            "width": 2,
+            "points": [
+              [-4, -13],
+              [-4, -13.4]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#154459",
+            "width": 0.85,
+            "points": [
+              [2, -13],
+              [4, -19],
+              [10, -23]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#154459",
+            "width": 8,
+            "points": [
+              [2, -11],
+              [4, -12]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 6,
+            "points": [
+              [3, -12],
+              [4, -12]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#FDF4DB",
+            "width": 2,
+            "points": [
+              [4, -13],
+              [4, -13.4]
+            ]
+          }
+        ]
+      }
+    ],
+    "bounds": [
+      0,
+      0,
+      50,
+      100
+    ]
+  },
+  {
+    "composition_id": "cmp_001",
+    "subject": "custom",
+    "joints": {
+      "head": [50, 24],
+      "thorax": [50, 36],
+      "waist": [50, 51],
+      "tail": [61, 91],
+      "left": [17, 9],
+      "right": [83, 9],
+      "rearLeft": [8, 34],
+      "rearRight": [92, 34]
+    },
+    "bones": [
+      {
+        "path": [
+          "head",
+          "thorax",
+          "waist",
+          "tail"
+        ],
+        "width": 3
+      },
+      {
+        "path": [
+          "thorax",
+          "left"
+        ],
+        "width": 0.45,
+        "color": "#154459"
+      },
+      {
+        "path": [
+          "thorax",
+          "right"
+        ],
+        "width": 0.45,
+        "color": "#154459"
+      },
+      {
+        "path": [
+          "thorax",
+          "rearLeft"
+        ],
+        "width": 0.45,
+        "color": "#154459"
+      },
+      {
+        "path": [
+          "thorax",
+          "rearRight"
+        ],
+        "width": 0.45,
+        "color": "#154459"
+      }
+    ],
+    "parts": [
+      {
+        "at": "thorax",
+        "to": "rearRight",
+        "behind": true,
+        "strokes": [
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#41979E",
+            "points": [
+              [0, 0],
+              [58, -12],
+              [93, -9],
+              [100, 0],
+              [85, 11],
+              [43, 14],
+              [14, 8]
+            ],
+            "corners": [
+              1
+            ],
+            "opacity": 0.86
+          },
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#C9EACF",
+            "points": [
+              [7, 0],
+              [59, -9],
+              [91, -6],
+              [82, -1],
+              [45, 5]
+            ],
+            "corners": [1, 3]
+          },
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#F58C45",
+            "points": [
+              [75, -11],
+              [94, -9],
+              [100, 0],
+              [87, 8],
+              [85, -3]
+            ],
+            "corners": [1, 4]
+          },
+          {
+            "brush": "ink",
+            "color": "#154459",
+            "width": 2.5,
+            "points": [
+              [1, 1],
+              [45, 0],
+              [90, -4]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#FDF4DB",
+            "width": 1.8,
+            "points": [
+              [19, 1],
+              [42, 8],
+              [73, 12]
+            ]
+          }
+        ],
+        "copies": [
+          {
+            "at": "thorax",
+            "to": "rearLeft",
+            "flip": true
+          }
+        ]
+      },
+      {
+        "at": "thorax",
+        "to": "right",
+        "behind": true,
+        "strokes": [
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#7FD8C7",
+            "points": [
+              [0, 0],
+              [58, -12],
+              [93, -9],
+              [100, 0],
+              [85, 11],
+              [43, 14],
+              [14, 8]
+            ],
+            "corners": [
+              1
+            ],
+            "opacity": 0.86
+          },
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#C9EACF",
+            "points": [
+              [7, 0],
+              [59, -9],
+              [91, -6],
+              [82, -1],
+              [45, 5]
+            ],
+            "corners": [1, 3]
+          },
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#F58C45",
+            "points": [
+              [75, -11],
+              [94, -9],
+              [100, 0],
+              [87, 8],
+              [85, -3]
+            ],
+            "corners": [1, 4]
+          },
+          {
+            "brush": "ink",
+            "color": "#154459",
+            "width": 2.5,
+            "points": [
+              [1, 1],
+              [45, 0],
+              [90, -4]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#FDF4DB",
+            "width": 1.8,
+            "points": [
+              [19, 1],
+              [42, 8],
+              [73, 12]
+            ]
+          }
+        ],
+        "copies": [
+          {
+            "at": "thorax",
+            "to": "left",
+            "flip": true
+          }
+        ]
+      },
+      {
+        "at": "waist",
+        "to": "tail",
+        "strokes": [
+          {
+            "brush": "pen",
+            "color": "#154459",
+            "width": 10,
+            "points": [
+              [0, 0],
+              [26, 0],
+              [100, 0]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 4,
+            "points": [
+              [10, -4],
+              [10, 4]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 4,
+            "points": [
+              [28, -4],
+              [28, 4]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 4,
+            "points": [
+              [46, -4],
+              [46, 4]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 4,
+            "points": [
+              [64, -4],
+              [64, 4]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 4,
+            "points": [
+              [82, -4],
+              [82, 4]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#66C4BA",
+            "width": 2,
+            "points": [
+              [0, 2],
+              [45, 3],
+              [95, 3]
+            ]
+          }
+        ]
+      },
+      {
+        "at": "thorax",
+        "strokes": [
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#154459",
+            "points": [
+              [0, -10],
+              [6, -5],
+              [5, 7],
+              [0, 19],
+              [-5, 7],
+              [-6, -5]
+            ]
+          },
+          {
+            "brush": "fill",
+            "curve": "natural",
+            "color": "#12858B",
+            "points": [
+              [0, -9],
+              [4, -4],
+              [0, 13],
+              [-4, -4]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#F58C45",
+            "width": 1.7,
+            "points": [
+              [0, -7],
+              [0, 0],
+              [0, 10]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#154459",
+            "width": 0.85,
+            "points": [
+              [-2, -13],
+              [-4, -19],
+              [-10, -23]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#154459",
+            "width": 8,
+            "points": [
+              [-2, -11],
+              [-4, -12]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 6,
+            "points": [
+              [-3, -12],
+              [-4, -12]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#FDF4DB",
+            "width": 2,
+            "points": [
+              [-4, -13],
+              [-4, -13.4]
+            ]
+          },
+          {
+            "brush": "ink",
+            "color": "#154459",
+            "width": 0.85,
+            "points": [
+              [2, -13],
+              [4, -19],
+              [10, -23]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#154459",
+            "width": 8,
+            "points": [
+              [2, -11],
+              [4, -12]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#F58C45",
+            "width": 6,
+            "points": [
+              [3, -12],
+              [4, -12]
+            ]
+          },
+          {
+            "brush": "pen",
+            "color": "#FDF4DB",
+            "width": 2,
+            "points": [
+              [4, -13],
+              [4, -13.4]
+            ]
+          }
+        ]
+      }
+    ],
+    "bounds": [
+      50,
+      0,
+      100,
+      100
+    ]
+  }
+]

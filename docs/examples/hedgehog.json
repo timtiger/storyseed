@@ -1,0 +1,12 @@
+{"composition_id":"cmp_001","strokes":[
+  {"brush":"fill","curve":"natural","points":[[12,71],[50,68],[86,71],[50,75]],"color":"#E1BA8A"},
+  {"brush":"pen","points":[[32,68],[30,71]],"color":"#493038","width":4,"repeat":{"count":2,"step":[32,0]}},
+  {"brush":"fill","curve":"natural","points":[[15,57],[34,36],[64,39],[76,50],[89,55],[76,65],[51,70],[23,67]],"color":"#F0B768"},
+  {"brush":"fill","curve":"natural","points":[[16,62],[15,48],[27,33],[47,28],[65,34],[72,43],[60,45],[52,55],[45,65],[29,68]],"color":"#663639"},
+  {"brush":"fur","points":[[71,43],[57,33.4],[37,31.3],[21,41],[16.7,61]],"side":"right","width":11,"color":"#663639","strands":132},
+  {"brush":"fur","points":[[56,46],[39,42],[28,50],[25,61]],"side":"right","width":7,"color":"#E88E4A","strands":38},
+  {"brush":"pen","points":[[70,50],[70,51]],"width":3.2,"color":"#392936"},
+  {"brush":"pen","points":[[88,55],[89,55]],"width":5,"color":"#392936"},
+  {"brush":"pen","points":[[67,57],[69,57]],"width":4.5,"color":"#DC6745"},
+  {"brush":"ink","points":[[76,58],[78,59],[81,58]],"width":0.65,"color":"#392936"}
+]}
