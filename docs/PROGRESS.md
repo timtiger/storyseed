@@ -108,3 +108,5 @@ cargo test --release -p storyseed-core --test graphite graphite_large_png_supers
 - 推送前全历史扫描：未发现 `.env`、私钥、`.pypirc` 或硬编码 API/license 密钥；`EMBEDDED_CREEM_API_KEY` 为空串。本地 PyPI token 存于 `docs/secrets/.env`（已被 .gitignore 忽略，不进 git）。
 - pyproject `Repository`/`Issues` 已指向 GitHub。`master` 分支仍只在 Codeup，未推 GitHub。
 - GitHub 侧已在**仓库级**添加 `PYPI_API_TOKEN`（Settings → Secrets and variables → Actions），release.yml 的 publish job 无需 environment 绑定即可读取。打 `v*` 标签才触发 release.yml；CI 推送 main 即自动运行。
+- **2026-12-26 本机编译佐证**：`cargo check --workspace` 通过（EXIT=0，仅 license.rs 两个未读字段的 dead-code 警告）。依赖无 OpenSSL/native-tls/SQLite 等原生系统库，HTTP 用 ureq(rustls)，跨 runner 兼容性风险低。
+- **当前环境网络限制（未完成项）**：本机到 github.com / api.github.com 的 HTTPS(443) 不通（SSH 22 可推、PyPI 可达），内置浏览器和 API 均超时，因此无法读取 main 推送后 ci.yml（Windows/macOS/Linux）的真实运行结果，也无法观察/触发 release.yml 的真实 PyPI 上传。待网络可达 GitHub 后：先看 Actions 三平台 CI 全绿，确认版本号后再打 v* 标签发布。PyPI 上 `storyseed` 名称当前空闲。
