@@ -1,0 +1,257 @@
+{
+  "canvas": {
+    "background": "#F3F1E8",
+    "height": 540,
+    "width": 960
+  },
+  "steps": [
+    {
+      "arguments": {
+        "commands": [
+          {
+            "align": "left",
+            "color": "#122D39",
+            "font_size": 41,
+            "font_weight": "bold",
+            "text": "一张插画的诞生",
+            "type": "text",
+            "x": 53,
+            "y": 84
+          },
+          {
+            "align": "left",
+            "color": "#126E6A",
+            "font_size": 19,
+            "font_weight": "regular",
+            "text": "从想法到交付",
+            "type": "text",
+            "x": 56,
+            "y": 137
+          },
+          {
+            "fill": "#122D39",
+            "height": 164,
+            "radius": 16,
+            "type": "rect",
+            "width": 182,
+            "x": 52,
+            "y": 197
+          },
+          {
+            "align": "left",
+            "color": "#FFF4D9",
+            "font_size": 18,
+            "font_weight": "regular",
+            "text": "01",
+            "type": "text",
+            "x": 73,
+            "y": 232
+          },
+          {
+            "align": "left",
+            "color": "#FFFFFF",
+            "font_size": 30,
+            "font_weight": "bold",
+            "text": "构思",
+            "type": "text",
+            "x": 73,
+            "y": 281
+          },
+          {
+            "align": "left",
+            "color": "#FFF4D9",
+            "font_size": 17,
+            "font_weight": "regular",
+            "text": "选题与取景",
+            "type": "text",
+            "x": 73,
+            "y": 325
+          },
+          {
+            "color": "#122D39",
+            "type": "arrow",
+            "width": 3,
+            "x1": 239,
+            "x2": 267,
+            "y1": 279,
+            "y2": 279
+          },
+          {
+            "fill": "#126E6A",
+            "height": 164,
+            "radius": 16,
+            "type": "rect",
+            "width": 182,
+            "x": 275,
+            "y": 197
+          },
+          {
+            "align": "left",
+            "color": "#FFF4D9",
+            "font_size": 18,
+            "font_weight": "regular",
+            "text": "02",
+            "type": "text",
+            "x": 296,
+            "y": 232
+          },
+          {
+            "align": "left",
+            "color": "#FFFFFF",
+            "font_size": 30,
+            "font_weight": "bold",
+            "text": "起稿",
+            "type": "text",
+            "x": 296,
+            "y": 281
+          },
+          {
+            "align": "left",
+            "color": "#FFF4D9",
+            "font_size": 17,
+            "font_weight": "regular",
+            "text": "比例与轮廓",
+            "type": "text",
+            "x": 296,
+            "y": 325
+          },
+          {
+            "color": "#122D39",
+            "type": "arrow",
+            "width": 3,
+            "x1": 462,
+            "x2": 490,
+            "y1": 279,
+            "y2": 279
+          },
+          {
+            "fill": "#A64328",
+            "height": 164,
+            "radius": 16,
+            "type": "rect",
+            "width": 182,
+            "x": 498,
+            "y": 197
+          },
+          {
+            "align": "left",
+            "color": "#FFF4D9",
+            "font_size": 18,
+            "font_weight": "regular",
+            "text": "03",
+            "type": "text",
+            "x": 519,
+            "y": 232
+          },
+          {
+            "align": "left",
+            "color": "#FFFFFF",
+            "font_size": 30,
+            "font_weight": "bold",
+            "text": "校对",
+            "type": "text",
+            "x": 519,
+            "y": 281
+          },
+          {
+            "align": "left",
+            "color": "#FFF4D9",
+            "font_size": 17,
+            "font_weight": "regular",
+            "text": "光影与细节",
+            "type": "text",
+            "x": 519,
+            "y": 325
+          },
+          {
+            "color": "#122D39",
+            "type": "arrow",
+            "width": 3,
+            "x1": 685,
+            "x2": 713,
+            "y1": 279,
+            "y2": 279
+          },
+          {
+            "fill": "#122D39",
+            "height": 164,
+            "radius": 16,
+            "type": "rect",
+            "width": 182,
+            "x": 721,
+            "y": 197
+          },
+          {
+            "align": "left",
+            "color": "#FFF4D9",
+            "font_size": 18,
+            "font_weight": "regular",
+            "text": "04",
+            "type": "text",
+            "x": 742,
+            "y": 232
+          },
+          {
+            "align": "left",
+            "color": "#FFFFFF",
+            "font_size": 30,
+            "font_weight": "bold",
+            "text": "交付",
+            "type": "text",
+            "x": 742,
+            "y": 281
+          },
+          {
+            "align": "left",
+            "color": "#FFF4D9",
+            "font_size": 17,
+            "font_weight": "regular",
+            "text": "导出与归档",
+            "type": "text",
+            "x": 742,
+            "y": 325
+          },
+          {
+            "color": "#126E6A",
+            "type": "line",
+            "width": 3,
+            "x1": 589,
+            "x2": 589,
+            "y1": 371,
+            "y2": 438
+          },
+          {
+            "color": "#126E6A",
+            "type": "line",
+            "width": 3,
+            "x1": 589,
+            "x2": 366,
+            "y1": 438,
+            "y2": 438
+          },
+          {
+            "color": "#126E6A",
+            "type": "arrow",
+            "width": 3,
+            "x1": 366,
+            "x2": 366,
+            "y1": 438,
+            "y2": 371
+          },
+          {
+            "align": "center",
+            "color": "#126E6A",
+            "font_size": 17,
+            "font_weight": "bold",
+            "text": "调整后再检查",
+            "type": "text",
+            "x": 477,
+            "y": 466
+          }
+        ],
+        "composition_id": "YOUR_ID"
+      },
+      "tool": "draw"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 //! Static, offline examples. Only the four drawing tools can appear in a recipe.
-use super::{CurvesArgs, DrawArgs, FigureArgs, SceneArgs, ServerState};
+use super::{CanvasSize, CurvesArgs, DrawArgs, FigureArgs, SceneArgs, ServerState};
 use anyhow::{Context, Result};
 use storyseed_core::Canvas;
 use rmcp::schemars::{self, JsonSchema};
@@ -14,7 +14,22 @@ pub(super) struct HelpArgs {
     #[serde(default)]
     pub compact: bool,
     #[serde(flatten)]
+    pub size: CanvasSize,
+    /// Optional background to include in replay settings.
+    pub background: Option<String>,
+    #[serde(flatten)]
     pub edits: Overrides,
+}
+
+impl HelpArgs {
+    pub fn recipe(&self, starter: Starter) -> Result<Value> {
+        let page = starter.sized(&self.size)?;
+        let mut recipe = page.instructions(self.compact, &self.edits)?;
+        if let Some(bg) = &self.background {
+            recipe["canvas"]["background"] = json!(bg);
+        }
+        Ok(recipe)
+    }
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, JsonSchema)]
@@ -62,6 +77,7 @@ struct Step {
 }
 
 pub(super) struct Page {
+    starter: Starter,
     pub width: u32,
     pub height: u32,
     pub background: &'static str,
@@ -71,10 +87,27 @@ pub(super) struct Page {
 }
 
 impl Starter {
+    fn responsive(self) -> bool {
+        matches!(self, Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
+    }
+
+    pub fn sized(self, size: &CanvasSize) -> Result<Page> {
+        let mut page = self.page();
+        if size.specified() {
+            anyhow::ensure!(self.responsive(), "only map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
+            let (w, h) = size.dimensions()?;
+            anyhow::ensure!(w.min(h) >= 320 && w.max(h) * 2 <= w.min(h) * 5,
+                "map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
+            (page.width, page.height) = (w, h);
+        }
+        Ok(page)
+    }
+
     pub fn page(self) -> Page {
         macro_rules! page {
             ($w:literal, $h:literal, $bg:literal, $file:literal) => {
                 Page {
+                    starter: self,
                     width: $w,
                     height: $h,
                     background: $bg,
@@ -84,6 +117,7 @@ impl Starter {
             };
             ($w:literal, $h:literal, $bg:literal, $file:literal, $tool:ident) => {
                 Page {
+                    starter: self,
                     width: $w,
                     height: $h,
                     background: $bg,
@@ -121,13 +155,32 @@ impl Starter {
     }
 }
 
+mod chart;
+mod comic;
+mod diagram;
 mod layout;
+mod route;
+mod responsive;
 
 type Fields<T> = std::collections::BTreeMap<String, T>;
 type Labels = Fields<String>;
 
 #[derive(Debug, Default, Deserialize, JsonSchema)]
 pub(super) struct Overrides {
+    /// Map only. Either 2-10 stop names, or [name,x,y] stops with optional [x,y] bends.
+    /// Coordinates run from 0 to 100, left to right and top to bottom. Schematic only.
+    #[serde(default, deserialize_with = "route::read_route", skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Vec<route::Waypoint>", length(min = 2, max = 32))]
+    starter_route: Option<Vec<route::Waypoint>>,
+    /// Diagram only. 2-10 steps in order, each a title string or {"title":"...","detail":"..."}.
+    #[serde(default, deserialize_with = "diagram::read_steps", skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Vec<diagram::Node>", length(min = 2, max = 10))]
+    starter_steps: Option<Vec<diagram::Node>>,
+    /// Chart only. 1-12 ordered [label, number] pairs. Signed decimals OK.
+    /// Nonzero magnitudes 1e-9 through 1e12. Use starter_text for title and subtitle.
+    #[serde(default, deserialize_with = "chart::read_data", skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "chart::Series", length(min = 1, max = 12))]
+    starter_data: Option<chart::Series>,
     /// Words by slot. Comic dialogue, poster/UI title and education caption fit two lines.
     #[serde(default)]
     starter_text: Labels,
@@ -153,17 +206,31 @@ struct FigureEdit {
     subject: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     mirror: Option<bool>,
-    /// [left,top,right,bottom] in whole-page percentages. Stay below the bubbles.
+    /// [left,top,right,bottom] as percentages of the original 960x540 comic, even when stacked.
     #[serde(skip_serializing_if = "Option::is_none")]
     bounds: Option<[f32; 4]>,
 }
 
 #[derive(Default, Serialize)]
 struct Slots {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    starter_route: Option<Vec<route::Waypoint>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    map: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    starter_steps: Option<Vec<diagram::Node>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    diagram: Option<Value>,
     starter_text: Labels,
     starter_colors: Labels,
     starter_figures: Fields<Value>,
     two_line_fields: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    starter_data: Option<chart::Series>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    chart: Option<Value>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    adjusted_figures: Vec<String>,
 }
 
 fn known<T, U>(what: &str, edits: &Fields<T>, defaults: &Fields<U>) -> Result<()> {
@@ -179,9 +246,23 @@ fn known<T, U>(what: &str, edits: &Fields<T>, defaults: &Fields<U>) -> Result<()
 
 impl Overrides {
     pub(super) fn is_empty(&self) -> bool {
-        self.starter_text.is_empty()
+        self.starter_data.is_none()
+            && self.starter_route.is_none()
+            && self.starter_steps.is_none()
+            && self.starter_text.is_empty()
             && self.starter_colors.is_empty()
             && self.starter_figures.is_empty()
+    }
+
+    fn color_override(&self, key: &str) -> Result<Option<&str>> {
+        let color = self.starter_colors.get(key).map(String::as_str);
+        if let Some(hex) = color {
+            anyhow::ensure!(
+                hex.len() == 7 && hex.starts_with('#') && hex[1..].bytes().all(|b| b.is_ascii_hexdigit()),
+                "starter_colors.{key} requires #RRGGBB"
+            );
+        }
+        Ok(color)
     }
 
     fn color(&self, v: &mut Value, slots: &mut Slots) -> Result<()> {
@@ -209,21 +290,15 @@ impl Overrides {
             default == original,
             "inconsistent default for color slot {key}"
         );
-        if let Some(color) = self.starter_colors.get(key) {
-            anyhow::ensure!(
-                color.len() == 7
-                    && color.starts_with('#')
-                    && color[1..].bytes().all(|b| b.is_ascii_hexdigit()),
-                "starter_colors.{key} requires #RRGGBB"
-            );
+        if let Some(color) = self.color_override(key)? {
             obj.insert(field.into(), json!(color));
         }
         Ok(())
     }
 
-    fn figure(&self, args: &mut Value, slots: &mut Slots, page: &Page) -> Result<()> {
+    fn figure(&self, args: &mut Value, slots: &mut Slots) -> Result<()> {
         let obj = args.as_object_mut().context("figure arguments")?;
-        let Some(slot) = obj.remove("figure_slot") else {
+        let Some(slot) = obj.get("figure_slot").cloned() else {
             return Ok(());
         };
         let key = slot.as_str().context("invalid figure slot")?;
@@ -262,9 +337,8 @@ impl Overrides {
                         && r <= hi
                         && t >= 32.
                         && b <= 94.
-                        && (r - l) * (page.width as f32 / 100.) >= 32.
-                        && (b - t) * (page.height as f32 / 100.) >= 32.,
-                    "starter_figures.{key}.bounds must stay in [{lo},32,{hi},94] in page percent, minimum 32px per side"
+                        && r > l && b > t,
+                    "starter_figures.{key}.bounds must stay in [{lo},32,{hi},94] in original design percent"
                 );
             }
             // Only this typed subset may reach draw_figure. Never forward arbitrary tool flags.
@@ -272,13 +346,11 @@ impl Overrides {
                 unreachable!()
             };
             obj.extend(patch);
-            serde_json::from_value::<FigureArgs>(args.clone())
-                .map_err(|e| anyhow::anyhow!("invalid starter_figures.{key}: {e}"))?;
         }
         Ok(())
     }
 
-    fn label(&self, command: &mut Value, slots: &mut Slots) -> Result<Option<Value>> {
+    fn label(&self, command: &mut Value, slots: &mut Slots, page: &Page) -> Result<Option<Value>> {
         let Some(obj) = command.as_object_mut() else {
             return Ok(None);
         };
@@ -286,7 +358,10 @@ impl Overrides {
             return Ok(None);
         };
         let key = slot.as_str().context("invalid text slot")?;
-        let width = serde_json::from_value(obj.remove("slot_width").context("slot width")?)?;
+        let mut width: f32 = serde_json::from_value(obj.remove("slot_width").context("slot width")?)?;
+        if matches!(page.starter, Starter::Comic) {
+            width *= comic::Panel::new(page, false).text_width_factor();
+        }
         let two_lines = obj
             .remove("two_lines")
             .map(serde_json::from_value)
@@ -318,7 +393,7 @@ impl Overrides {
                 Tool::DrawCurves => "strokes",
                 Tool::DrawFigure => {
                     self.color(args, &mut slots)?;
-                    self.figure(args, &mut slots, page)?;
+                    self.figure(args, &mut slots)?;
                     continue;
                 }
             };
@@ -327,7 +402,7 @@ impl Overrides {
                 while i < items.len() {
                     self.color(&mut items[i], &mut slots)?;
                     if matches!(step.tool, Tool::Draw) {
-                        if let Some(second) = self.label(&mut items[i], &mut slots)? {
+                        if let Some(second) = self.label(&mut items[i], &mut slots, page)? {
                             i += 1;
                             items.insert(i, second);
                         }
@@ -352,6 +427,18 @@ impl Overrides {
 }
 impl Page {
     fn steps(&self, id: &str, edits: &Overrides) -> Result<(Vec<Step>, Slots)> {
+        anyhow::ensure!(edits.starter_route.is_none() || matches!(self.starter, Starter::Map), "starter_route requires starter map");
+        anyhow::ensure!(edits.starter_steps.is_none() || matches!(self.starter, Starter::Diagram), "starter_steps requires starter diagram");
+        if matches!(self.starter, Starter::Chart) {
+            return chart::recipe(self, id, edits);
+        }
+        anyhow::ensure!(edits.starter_data.is_none(), "starter_data requires starter chart");
+        if matches!(self.starter, Starter::Diagram) {
+            return diagram::recipe(self, id, edits);
+        }
+        if matches!(self.starter, Starter::Map) {
+            return route::recipe(self, id, edits);
+        }
         let mut steps: Vec<Step> = if let Some(tool) = self.study {
             let calls = match serde_json::from_str(self.source)? {
                 Value::Array(list) => list,
@@ -372,7 +459,12 @@ impl Page {
                 .context("expected drawing arguments")?;
             args.insert("composition_id".into(), json!(id));
         }
-        let defaults = edits.apply(&mut steps, self)?;
+        let mut defaults = edits.apply(&mut steps, self)?;
+        if matches!(self.starter, Starter::Comic) {
+            defaults.adjusted_figures = comic::arrange(self, &mut steps)?;
+        } else if self.starter.responsive() {
+            responsive::arrange(self, &mut steps)?;
+        }
         Ok((steps, defaults))
     }
 
@@ -382,11 +474,15 @@ impl Page {
         result["canvas"] =
             json!({"width":self.width,"height":self.height,"background":self.background});
         result["customize"] = json!("Use any subset of these defaults with name and starter in create_composition. Colors use #RRGGBB.");
+        if self.starter.responsive() {
+            result["sizing"] = json!("width + height or resolution + optional portrait. Minimum side 320px, aspect ratio 2:5 to 5:2. Use the same settings in help and create_composition.");
+        }
         if !defaults.starter_figures.is_empty() {
             result["figure_options"] = json!({
                 "pose":["stand","wave","stride","jump"], "pet":["cat","fox"],
                 "expression":["smile","closed","surprised"],
-                "bounds":"Page percentages within [3,32,48,94] or [51,32,97,94], minimum 32px per side."
+                "layout": if self.width <= self.height { "left above right" } else { "left beside right" },
+                "bounds":"Use original 960x540 design percentages within [3,32,48,94] or [51,32,97,94]. Minimum 32px after layout. Inspect steps for output page bounds and adjusted_figures for automatic shifts."
             });
         }
         if !compact {
@@ -432,11 +528,46 @@ mod tests {
             json!({"portrait":true}),
         ] {
             args["name"] = json!("example");
-            args["starter"] = json!("comic");
+            args["starter"] = json!("logo");
             let parsed: CreateCompositionArgs = serde_json::from_value(args).unwrap();
             assert!(parsed.dimensions().is_err());
         }
         assert!(serde_json::from_value::<HelpArgs>(json!({"starter":"../logo"})).is_err());
+    }
+
+    #[test]
+    fn create_and_help_agree_on_responsive_sizes_and_rejections() {
+        for name in ["map", "diagram", "chart", "comic", "poster", "ui"] {
+            for (mut args, expected) in [
+                (json!({"resolution":"8k"}), Some((7680, 4320))),
+                (json!({"resolution":"4k","portrait":true}), Some((2160, 3840))),
+                (json!({"width":600,"height":600}), Some((600, 600))),
+                (json!({"width":320,"height":800}), Some((320, 800))),
+                (json!({"width":801,"height":320}), None),
+                (json!({"width":319,"height":320}), None),
+                (json!({"width":8193,"height":4320}), None),
+                (json!({"width":640}), None),
+                (json!({"portrait":true}), None),
+                (json!({"resolution":"2k","height":1440}), None),
+            ] {
+                args["starter"] = json!(name);
+                args["name"] = json!("test");
+                let create: CreateCompositionArgs = serde_json::from_value(args.clone()).unwrap();
+                let help: HelpArgs = serde_json::from_value(args).unwrap();
+                assert_eq!(create.dimensions().ok(), expected);
+                let recipe = help.recipe(help.starter.unwrap());
+                assert_eq!(recipe.is_ok(), expected.is_some());
+                if let Some((w, h)) = expected {
+                    let recipe = recipe.unwrap();
+                    assert_eq!(recipe["canvas"]["width"], w);
+                    assert_eq!(recipe["canvas"]["height"], h);
+                    for cmd in recipe["steps"][0]["arguments"]["commands"].as_array().unwrap() {
+                        assert!(cmd.get("block").is_none());
+                        serde_json::from_value::<storyseed_core::DrawCommand>(cmd.clone()).unwrap();
+                    }
+                }
+            }
+        }
     }
 
     #[test]

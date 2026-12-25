@@ -1,6 +1,6 @@
 # StorySeed 项目进度与交接
 
-更新于 2026-12-25。当前为首版静态图准备期。此页记录当前优先级和已验证范围，历史研发日志只用于追溯实验。
+更新于 2026-12-26。当前为首版静态图准备期。此页记录当前优先级和已验证范围，历史研发日志只用于追溯实验。
 
 ## Codeup
 
@@ -12,7 +12,7 @@ StorySeed uses the Smart Life organization on [Codeup](https://codeup.aliyun.com
 
 **先确认工作树。** 2026-12-25 本地复核时，当前工作区在跟踪 GitHub 的 `main`（`977f934`），未提交的更名已经落盘。只读核对 Codeup 的 `main` 和 `master` 均为 `51fa9df`，该提交仍使用旧目录名。交接前再核对分支和文件清单，保留本地新增目录。后续面向 Codeup 的集成以清理过的历史为准，当前工作区不直接切换或推送。
 
-1. 当前目标是让普通模型先能完成多类静态作品，再逐项提高质量。已完成 [24 个场景起稿与原图](starters.md#场景索引)。每类一张基础稿，8 类可[直接换字](starters.md#直接换字)，17 类可[改配色](starters.md#改配色和角色)，漫画可换姿势和宠物。下一步优先验证不同画幅下的布局与主体遮挡。
+1. 当前目标是让普通模型先能完成多类静态作品，再逐项提高质量。已完成 [24 个场景起稿与原图](starters.md#场景索引)。9 类可[直接换字](starters.md#直接换字)，17 类可[改配色](starters.md#改配色和角色)。[路线示意图](starters.md#按站点绘制路线示意图)、[流程图](starters.md#按步骤绘制流程图)、[数据图表](starters.md#按数据绘制图表)、[双格漫画](starters.md#双格漫画换画幅)、[海报和界面](starters.md#海报和界面换画幅)支持多画幅。下一步优先补美食插画的配料替换和画幅适配。
 2. 先看 `git status --short`、[场景教程](starters.md)、本页测试结果，核对当前分支、代码、二进制是否一致。本地工作区有较多未跟踪的功能文件。切换机器、工作树或只拉远端分支前，需确认所需文件已经随代码交接。
 3. 研发会话负责引擎、画稿、示例和本地回归。另一个会话可能负责首版打包、安装验证和上线。当前没有确认发行包或线上版本包含本轮功能。并行改动时先核对差异，尤其是 MCP 的 main.rs、README 和网站说明。此记录不授予发布权限。
 4. 每轮收尾更新此页的日期、可复现结果、已知问题和下一项。保留历史研究链接。当前无存量用户，调整指令和渲染算法无需背负旧版兼容要求。保证当前版本的回放、工程恢复和性能。
@@ -28,20 +28,20 @@ StorySeed uses the Smart Life organization on [Codeup](https://codeup.aliyun.com
 | 范围 | 本地已跑通的起稿 | 下一个换题检查 |
 |---|---|---|
 | 品牌与商业 | logo、poster、product | 换品牌名与配色，长标题不越界，包装主次可辨 |
-| 界面与信息 | ui、diagram、chart、map、education | 换中文长文案，流程分支，数据驱动柱高与刻度 |
+| 界面与信息 | ui、diagram、chart、map、education | 多线路交叉和换乘，流程分支，图表多系列对比 |
 | 人物与叙事 | comic、figure、portrait、animal、game | 换角色动作和场景，气泡不挡脸，连续两格角色一致 |
 | 环境与空间 | landscape、architecture、solids、interior、transport | 换观察角度，检查近远、遮挡和摆放 |
 | 传统媒介与静物 | graphite、ink_wash、oil、watercolor、still_life、food | 对照实物检查笔触、材质、虚实和光向 |
 
-`create_composition` 带 `starter` 可在已有项目中直接起稿，`help` 带同名参数可取原始步骤。起稿使用设计尺寸，可填底色。自定义尺寸和 2K、4K、8K 走普通画布。图表使用示例数据，UI 为静态稿，水墨和油画是风格试画。当前没有验证任意自然语言题目自主出图、照片级人像、复杂空间透视或大师水平。动画和视频留到静态首版之后。
+`create_composition` 带 `starter` 可在已有项目中直接起稿，`help` 带同名参数可取对应步骤。路线图、流程图、图表、漫画、海报和 UI 可用自定义尺寸和分辨率预设，其他 18 类起稿仍用设计尺寸。路线图仅示意，流程图支持顺序节点，图表可传单系列数据，UI 为静态稿，水墨和油画是风格试画。当前没有验证任意自然语言题目自主出图、照片级人像、复杂空间透视或大师水平。动画和视频留到静态首版之后。
 
 ## 优先队列
 
 | 优先级 | 任务 | 完成依据 |
 |---|---|---|
-| 首版交接 | 用实际候选发行包在干净目录跑下方测试，检查 24 个起稿枚举、三类改稿字段、compact 帮助、中文字体、保存和导出 | 记录包版本、平台、二进制路径、成功数和失败项。源码构建的结果不能替代安装实测 |
-| 研发下一项 | 同一主题试做横版和竖版，先从海报和 UI 的文字、主体区域及边距开始，再测试双格漫画重新排版。保留初稿和修订稿 | 验证长文换行、主体遮挡、跨格人物一致性，检查哪些问题可以由工具反馈和修正 |
-| 继续补广度 | 补更多可独立替换的主体和场景元素，测试横版地图和方形食物图 | 实测后再纳入已覆盖清单。优先补通用构图、尺寸适配与编辑能力 |
+| 首版交接 | 用实际候选发行包在干净目录跑下方测试，检查 24 个起稿枚举、文字、颜色、角色、数据、步骤、路线、compact 帮助、中文字体、保存和导出 | 记录包版本、平台、二进制路径、成功数和失败项。源码构建的结果不能替代安装实测 |
+| 研发下一项 | 美食插画可替换配料，适配横竖方画幅 | 检查增减配料后的构图和遮挡、碗口比例、回放、工程恢复和导出 |
+| 继续补广度 | 补更多可独立替换的主体和场景元素 | 实测后再纳入已覆盖清单。优先补通用构图、尺寸适配与编辑能力 |
 | 质量深化 | 根据换题中最常见的失败逐项修复，并恢复石墨专项 | 记录缩图与原尺寸观感、录入量、速度、内存、人工介入和独立评画 |
 
 ## 首版交接清单
@@ -59,10 +59,45 @@ StorySeed uses the Smart Life organization on [Codeup](https://codeup.aliyun.com
 $env:CARGO_TARGET_DIR = "zzbuild"
 cargo build --release -p storyseed-mcp
 cargo test --workspace --quiet
-python scripts/test-scene-starters.py zzbuild/release/storyseed.exe
+python scripts/test-scene-starters.py zzbuild/release/storyseed.exe --large
 python scripts/test-plan-boundaries.py zzbuild/release/storyseed.exe --large
 cargo test --release -p storyseed-core --test graphite graphite_large_png_supersampling -- --ignored --exact
 ```
+
+### 2026-12-26 路线示意图
+
+- [教程与样图](starters.md#按站点绘制路线示意图)。交接检查 `crates/storyseed-mcp/src/` 的 `main.rs`、`starters.rs`、`starters/route.rs` 和 `starters/map.json`，以及场景脚本、[改稿参数](examples/starter-edits.json)和七张地图 PNG。省略路线会绘制虚构公园，单独调整树形比例和桥面跨度。自定义路线用装饰线底图。
+- `starter_route` 接受 2 至 10 个有序站名，或以百分比指定站点和拐点，共至多 32 点。标签尝试换位、换行和缩字，对难排的标签优先分配位置并限制回溯次数。实测边角站名加斜线会挤掉标签，已给绘图区上下各预留一行站名。过密、路径穿过其他站点等情况会拒绝。未实现多线换乘、环线共站、自动绕开交叉或地理导航。
+- 本地 release 运行上方命令，场景脚本另加 `--output output/route-final`。24 类起稿、62 组尺寸通过。路线图 7 组普通尺寸检查回放、撤销重做、工程恢复和导出，另测 2K 横、4K 竖、8K 横绘制与重开导出。45 组自动布局检查覆盖 2 至 10 站与五种画幅，单独实绘十站方图。两份教程请求复现 PNG，原 50 张参考图只更新了公园原稿与换字稿，其他 48 张逐字节一致。
+- Rust 工作区 216 项通过，另跑高内存超采样、离线 Free、Pro、降级及 8K 工程均通过。未调用外部模型、安装或发布。当前 main 工作区仍含未跟踪源码和画稿。
+
+### 2026-12-26 有序流程图
+
+- [用法与四张实测图](starters.md#按步骤绘制流程图)。交接检查 `crates/storyseed-mcp/src/` 中的 `main.rs`、`starters.rs`、`starters/diagram.rs`、`starters/diagram.json` 和 `starters/layout.rs`，以及场景脚本、[改稿参数](examples/starter-edits.json)、流程图样图和[旧回路画稿](examples/diagram-loop.json)。旧回路指令已验证可复现原图。
+- `starter_steps` 按顺序传 2 至 10 个名称或带说明的对象，取代四组固定编号文字和 feedback。按画幅、空格数量、文字大小挑选网格，相邻行折返。九步和十步方形初稿空间不足，改为密排时缩短间隔并将编号移到左侧。仅处理单一路径，自动分支、回退和任意连线尚未实现。小画幅密排时仍需检查可读性。
+- 本地 release 运行上方命令，场景脚本另加 `--output output/flow-final`。24 类、52 组尺寸通过，含流程图 7 组常规尺寸的指令回放、撤销重做、工程恢复和导出，另有 2K 横、4K 竖、8K 横的绘制、保存重开及导出。检查箭头端点与间隔内像素，另查 45 组步骤数量和尺寸组合的节点、顺序及文字归属。原有 47 张参考图仅两张流程图有意更新，其余 45 张文件一致。
+- Rust 工作区 212 项通过，独立高内存超采样、离线 Free、Pro、降级及 8K 工程均通过。未调用外部模型、未替换安装或发布。当前工作区仍有未跟踪源码和样图，打包前核对。
+
+### 2026-12-26 数据图表
+
+- [按数据绘制图表](starters.md#按数据绘制图表)。交接核对 `crates/storyseed-mcp/src/` 下的 `main.rs`、`starters.rs`、`starters/chart.rs`、`starters/chart.json`，以及场景测试、[改稿参数](examples/starter-edits.json)和五张 chart 图。JSON 原稿现在只存六组示例值。给 `starter_data` 传 1 至 12 组标签和数值，按画幅与文本宽度选竖柱或横条。标题和单位可改。零值无柱，跨度过大时 `help.chart.subpixel_rows_1based` 提示不足一像素的项。
+- 目前只支持新建单系列，换数据要重新生成。单行文字太长会拒绝，320 像素短边上密集小字仍需检查。样图使用虚构观鸟记录，未验证模型自行提取真实数据。
+- 本地 release 跑上方命令，场景脚本另加 `--output output/chart-final`。24 类起稿、42 组尺寸通过。图表 7 组普通尺寸检查绘制指令回放、撤销重做、保存重开及导出，2K 横、4K 竖、8K 横检查保存重开及导出。用网格坐标反推零线和柱长，覆盖全零、纯负、并列、小数、单项、12 个长标签和非法输入。原有 43 张参考图仅默认图表有意更新，其他 42 张逐字节一致。
+- Rust 工作区 209 项通过。单独运行高内存超采样、离线 Free、Pro、降级及 8K 工程均通过。当前工作区仍在 main，含未跟踪源码和示例。未调用外部模型、未安装、未发布。
+
+### 2026-12-26 双格漫画多画幅与遮挡
+
+- [用法与横竖方三稿](starters.md#双格漫画换画幅)。交接时核对新增的 `crates/storyseed-mcp/src/starters/comic.rs`、`comic.json` 分组、`responsive.rs`、`starters.rs`、`freehand/figure.rs`、`main.rs`、场景脚本和样图。输入沿用原稿百分比，输出步骤使用成图百分比。横版左右排，正方形和竖版上下排。
+- 760 × 720 初稿的气泡与角色间隔过大，已限制窄格的高度、调整气泡位置。[本地初稿](../output/comic-first/climb-760.png)和[修订稿](../output/comic-revised/climb-760.png)仅留在本机。角色按笔迹控制点和笔宽估算矩形，挪位通过 `help.adjusted_figures` 提示，过于拥挤时会拒绝。未处理任意场景、多人或改稿后重新避让。
+- 用本地 release 运行 `python scripts/test-scene-starters.py zzbuild/release/storyseed.exe --large --output output/comic-final`。24 类起稿通过，旧有 41 张示例逐字节一致。32 组尺寸通过，其中漫画 10 组。漫画 7 组常规尺寸验证步骤回放、撤销重做、重开和导出，另实绘 2K 横版、4K 竖版和 8K 横版，重开后导出一致。三组故意遮挡的案例分开渲染后未见共有像素，无法避让的案例未占用画布。
+- Rust 工作区 206 项通过，含 384 组角色和画幅组合的步骤检查（未逐张渲染）。独立高内存超采样、离线 Free、Pro、降级与 8K 工程通过。本轮未调用外部模型，未安装或发布。保留其他会话改动，工作区仍有未跟踪文件。
+
+### 2026-12-25 海报与界面多画幅
+
+- [六张活动样稿与调用方式](starters.md#海报和界面换画幅)。`create_composition`、完整和精简 `help` 共用尺寸校验。海报和 UI 的画稿标记内容分组，新增 `crates/storyseed-mcp/src/starters/responsive.rs` 负责重排。交接时带上该文件、两份 JSON、入口、测试与样图。
+- 首次横版试画发现海面边缘有细竖线，已将重叠的海面边界对齐像素，并放大可容纳的短地点和时间。初稿留在本地 `output/size-review`，定稿见 `docs/examples/starters`。每边 320 至 8192 像素，最大长短边比 2.5。排版只在新建或查询步骤时生效。先在设计稿换行再缩放，小画布的细字可能低于 14 像素。
+- 用本地 release 运行 `python scripts/test-scene-starters.py zzbuild/release/storyseed.exe --large --output output/size-final`。24 类起稿通过，原 35 张 PNG 逐字节一致。另测 22 组尺寸，其中 6 张样图和 10 组边界验证步骤回放、撤销重做、重开与导出，另外 6 组实绘 2K 横版、4K 竖版和 8K 横版，重开导出与原图一致。
+- Rust 工作区 203 项通过，独立高内存超采样通过，离线 Free、Pro、降级及 8K 工程通过。未调用外部模型，未安装或发布。当前工作区仍有未跟踪源码及画稿。
 
 ### 2026-12-25 更名后绘画研发复核
 

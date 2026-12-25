@@ -2,6 +2,7 @@
 import argparse
 import io
 import json
+import math
 from pathlib import Path
 import runpy
 import tempfile
@@ -173,6 +174,364 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
+RESPONSIVE = ("map", "diagram", "chart", "comic", "poster", "ui")
+
+
+def check_comic_steps(recipe, labels, w, h):
+    steps = recipe["steps"]
+    commands = steps[0]["arguments"]["commands"]
+    frames = [c for c in commands if c.get("fill") == recipe["starter_colors"]["ink"]]
+    bubbles = [c for c in commands if c.get("fill") == recipe["starter_colors"]["bubble"]]
+    actors = [s["arguments"] for s in steps if s["tool"] == "draw_figure"]
+    assert len(actors) == 4 and len(frames) == len(bubbles) == 2
+    assert actors[0]["pose"] == "stride" and actors[1]["pose"] == "jump"
+    assert actors[0]["color"] == actors[1]["color"] == EDITS["comic"]["starter_colors"]["coat"]
+    assert actors[2]["subject"] == actors[3]["subject"] == "fox"
+    axis, span = ("y", "height") if w <= h else ("x", "width")
+    assert frames[0][axis] + frames[0][span] < frames[1][axis]
+    for i, key in enumerate(("left", "right")):
+        bubble = bubbles[i]
+        lines = [c for c in commands if c["type"] == "text"
+                 and bubble["x"] < c["x"] < bubble["x"] + bubble["width"]
+                 and bubble["y"] < c["y"] < bubble["y"] + bubble["height"]]
+        assert "".join(c["text"] for c in lines) == labels[key].replace("\n", "")
+        for actor in actors[i::2]:
+            assert "figure_slot" not in actor
+            l, t, r, b = actor["bounds"]
+            assert frames[i]["x"] < (l+r)*w/200 < frames[i]["x"] + frames[i]["width"]
+            assert bubble["y"] + bubble["height"] < t*h/100 < b*h/100 < frames[i]["y"] + frames[i]["height"]
+
+
+def check_comic_overlap(binary):
+    # Render each actor alone on identical paper to detect shared painted pixels.
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        for width, height in [(960, 540), (540, 960), (720, 720)]:
+            s.call("create_project", parent_dir=tmp, project_name=f"overlap{width}")
+            size = dict(starter="comic", width=width, height=height)
+            impossible = {"left_pet": {"bounds": [3, 32, 48, 94]},
+                          "left_person": {"bounds": [3, 32, 48, 94]}}
+            for tool in ("help", "create_composition"):
+                args = dict(size, starter_figures=impossible)
+                if tool == "create_composition":
+                    args["name"] = "invalid"
+                assert s.rpc("tools/call", name=tool, arguments=args).get("isError")
+            assert s.call("get_project_info")["composition_count"] == 0
+            changes = {"left_pet": {"bounds": [18, 45, 35, 90]}}
+            recipe = s.call("help", **size, starter_figures=changes)
+            assert "left_pet" in recipe["adjusted_figures"]
+            masks = []
+            for index in (1, 3):
+                cid = s.call("create_composition", name=str(index), **recipe["canvas"])["composition_id"]
+                def pixels():
+                    return Image.open(io.BytesIO(s.call("get_canvas", composition_id=cid))).convert("RGB")
+                paper = pixels()
+                replay(s, [recipe["steps"][index]], cid)
+                diff = ImageChops.difference(paper, pixels())
+                r, g, b = diff.split()
+                mask = ImageChops.lighter(r, ImageChops.lighter(g, b))
+                assert mask.getbbox()
+                masks.append(mask)
+            assert not ImageChops.darker(*masks).getbbox(), (width, height)
+    print("Separated comic actors have disjoint pixels in all three layouts")
+
+
+def check_route_steps(recipe, items):
+    """Match the visible foreground to the requested stop and bend order."""
+    meta = recipe["map"]
+    assert not meta["sample"] and recipe["starter_route"] == items
+    cmds = recipe["steps"][-1]["arguments"]["commands"]
+    scale = min(recipe["canvas"]["width"], recipe["canvas"]["height"]) / 640
+    lines = [c for c in cmds if c["type"] == "line" and math.isclose(c["width"], 10*scale)]
+    marks = [c for c in cmds if c["type"] == "ellipse" and math.isclose(c["rx"], 19*scale)]
+    assert len(lines) == len(items)-1
+    points = [(c["x1"], c["y1"]) for c in lines] + [(lines[-1]["x2"], lines[-1]["y2"])]
+    assert [(c["x2"], c["y2"]) for c in lines] == points[1:]
+    labels = [c for c in cmds if c["type"] == "rect" and c.get("radius") == 9*scale]
+    if isinstance(items[0], str):
+        assert meta["automatic"]
+        stops = list(zip(items, points))
+    else:
+        assert not meta["automatic"]
+        x, y, w, h = meta["plot_px"]
+        for entry, (px, py) in zip(items, points):
+            assert math.isclose(px, x+w*entry[-2]/100) and math.isclose(py, y+h*entry[-1]/100)
+        stops = [(e[0], p) for e, p in zip(items, points) if len(e) == 3]
+    assert len(stops) == len(marks) == len(labels) == meta["stops"]
+    assert marks[-1]["fill"] == lines[0]["color"] != marks[0]["fill"]
+    boxes = []
+    for (name, point), marker, label in zip(stops, marks, labels):
+        assert (marker["cx"], marker["cy"]) == point
+        x, y = label["x"], label["y"]
+        r, b = x+label["width"], y+label["height"]
+        assert 0 < x < r < recipe["canvas"]["width"] and 0 < y < b < recipe["canvas"]["height"]
+        words = [c["text"] for c in cmds if c["type"] == "text" and x < c["x"] < r and y < c["y"] < b]
+        assert "".join(words).replace(" ", "") == name.replace(" ", "")
+        for l, t, right, bottom in boxes:
+            assert x > right or r < l or y > bottom or b < t
+        boxes.append((x, y, r, b))
+        for _, (u, v) in stops:
+            assert math.hypot(max(x-u, 0, u-r), max(y-v, 0, v-b)) > 23*scale
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            for i in range(101):
+                u, v = ax+(bx-ax)*i/100, ay+(by-ay)*i/100
+                assert not (x < u < r and y < v < b)
+
+
+def check_route_cases(binary, output):
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        s.call("create_project", parent_dir=tmp, project_name="routes")
+        for route in ([], ["A"], ["A"]*11, ["A", " "], ["A", "W"*240], ["A", ["B", 20, 20]],
+                      [["A", 20, 20], [40, 40]], [["A", 20, 20], ["B", 101, 60]],
+                      [["A", 20, 20], ["B", 21, 21]], [["A", 0, 0], ["B", 80, 80], ["C", 40, 40]]):
+            args = dict(starter="map", starter_route=route)
+            assert s.rpc("tools/call", name="help", arguments=args).get("isError")
+            assert s.rpc("tools/call", name="create_composition", arguments=dict(name="bad", **args)).get("isError")
+        assert s.call("get_project_info")["composition_count"] == 0
+        names = ["海岸自然教育中心", "古渡口", "观潮亭", "红树林木栈道", "候鸟迁徙观察平台",
+                 "灯塔", "旧码头", "潮间带研究站", "海湾书屋", "北门"]
+        for w, h in [(960, 540), (720, 720), (540, 960), (320, 800), (800, 320)]:
+            for count in range(2, 11):
+                opts = dict(starter="map", width=w, height=h, starter_route=names[:count])
+                recipe = s.call("help", **opts)
+                check_route_steps(recipe, names[:count])
+                if count == 10 and w == h:
+                    cid = s.call("create_composition", name="auto", **opts)["composition_id"]
+                    png = s.call("get_canvas", composition_id=cid)
+                    if output:
+                        output.mkdir(exist_ok=True, parents=True)
+                        (output / "map-auto.png").write_bytes(png)
+        print("Map 45 automatic layouts, rejected inputs and ten-stop rendering OK")
+
+
+def check_diagram_steps(recipe, nodes):
+    """Match each arrow to consecutive cards and each line of text to its own card."""
+    cmds = recipe["steps"][0]["arguments"]["commands"]
+    cards = [c for c in cmds if c["type"] == "rect"]
+    arrows = [c for c in cmds if c["type"] == "arrow"]
+    assert len(cards) == len(nodes) == len(arrows)+1
+    assert recipe["starter_steps"] == nodes and not recipe["diagram"]["sample"]
+    w, h = recipe["canvas"]["width"], recipe["canvas"]["height"]
+    boxes = [(c["x"], c["y"], c["x"]+c["width"], c["y"]+c["height"]) for c in cards]
+    for i, (left, top, right, bottom) in enumerate(boxes):
+        assert 0 < left < right < w and 0 < top < bottom < h
+        for l, t, r, b in boxes[:i]:
+            assert right < l or left > r or top > b or bottom < t
+        lines = [c["text"] for c in cmds if c["type"] == "text"
+                 and left < c["x"] < right and top < c["y"] < bottom]
+        node = nodes[i]
+        expected = node if isinstance(node, str) else node["title"] + node.get("detail", "")
+        assert lines[0] == f"{i+1:02}" and "".join(lines[1:]).replace(" ", "") == expected.replace(" ", "")
+        if i == len(arrows):
+            break
+        l, t, r, b = boxes[i+1]
+        a = arrows[i]
+        x1, y1, x2, y2 = (a[k] for k in ("x1", "y1", "x2", "y2"))
+        assert math.hypot(x2-x1, y2-y1) > a["head_size"] > 0
+        if y1 == y2:
+            assert top < y1 < bottom and t < y2 < b
+            assert right < x1 < x2 < l or r < x2 < x1 < left
+        else:
+            assert left < x1 == x2 < right and l < x2 < r and bottom < y1 < y2 < t
+
+
+def check_diagram_cases(binary, output):
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        s.call("create_project", parent_dir=tmp, project_name="diagram")
+        for invalid in [dict(starter="chart", starter_steps=["A", "B"]),
+                        dict(starter="diagram", starter_data=[["A", 1]]),
+                        *(dict(starter="diagram", starter_steps=items) for items in (
+                            [], ["A"], ["A"]*11, ["A", " "], ["A", "W"*300],
+                            ["A", {"title":"B", "detail":"abc\ndef"}]))]:
+            assert s.rpc("tools/call", name="help", arguments=invalid).get("isError")
+            assert s.rpc("tools/call", name="create_composition",
+                         arguments=dict(name="bad", **invalid)).get("isError")
+        assert s.call("get_project_info")["composition_count"] == 0
+        nodes = ["明确本次作品的主题和读者", {"title":"绘制初稿", "detail":"先确定明暗关系和主体位置"},
+                 "校对文案与图形", "复核并导出", "归档"]
+        opts = dict(starter="diagram", starter_steps=nodes, width=900, height=630)
+        recipe = s.call("help", **opts)
+        check_diagram_steps(recipe, nodes)
+        assert not recipe["starter_text"]["subtitle"]
+        assert any(c["type"] == "text" and nodes[0].startswith(c["text"])
+                   and c["text"] != nodes[0] for c in recipe["steps"][0]["arguments"]["commands"])
+        cid = s.call("create_composition", name="long", **opts)["composition_id"]
+        image = s.call("get_canvas", composition_id=cid)
+        if output:
+            output.mkdir(exist_ok=True, parents=True)
+            (output / "diagram-long.png").write_bytes(image)
+        for w, h in [(960, 540), (720, 720), (540, 960), (320, 800), (800, 320)]:
+            for count in range(2, 11):
+                flow = dict(EDITS["diagram"], starter="diagram", width=w, height=h)
+                steps = (flow["starter_steps"]*2)[:count]
+                flow["starter_steps"] = steps
+                check_diagram_steps(s.call("help", **flow), steps)
+                if count == 10 and w == h:
+                    cid = s.call("create_composition", name="dense", **flow)["composition_id"]
+                    assert s.call("get_canvas", composition_id=cid)
+    print("Diagram mixed labels, wrapping, rejected inputs and 45 layout checks OK")
+
+
+def check_chart_steps(recipe, data):
+    """Infer the scale from rendered guides, then independently check each rectangle."""
+    info = recipe["chart"]
+    assert not info["sample"] and recipe["starter_data"] == data
+    rows = info["layout"] == "rows"
+    pos, extent = ("x", "width") if rows else ("y", "height")
+    commands = recipe["steps"][0]["arguments"]["commands"]
+    words = [c["text"] for c in commands if c["type"] == "text"]
+    levels = sorted({c[pos+"1"] for c in commands if c["type"] == "line"}, reverse=not rows)
+    ticks = list(map(float, info["ticks"]))
+    assert len(levels) == len(ticks) and len(levels) >= 2 and set(info["ticks"]) <= set(words)
+    assert ticks[0] <= min(n for _, n in data) and ticks[-1] >= max(n for _, n in data)
+    zero = levels[ticks.index(0)]
+    unit = (levels[-1] - levels[0]) / (ticks[-1] - ticks[0])
+    for level, tick in zip(levels, ticks):
+        assert math.isclose(level, zero + unit*tick, abs_tol=1e-5)
+    bars = iter(c for c in commands if c["type"] == "rect")
+    labels = iter(words)
+    last = -1
+    for label, value in data:
+        assert label in labels and str(value) in words, (label, value, words)
+        if value == 0:
+            continue
+        bar = next(bars)
+        category = bar["y" if rows else "x"]
+        assert category > last
+        last = category
+        assert math.isclose(bar[pos], min(zero, zero + unit*value), abs_tol=1e-5)
+        assert math.isclose(bar[extent], abs(unit*value), rel_tol=1e-6)
+    assert next(bars, None) is None
+
+
+def check_chart_cases(binary, output):
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        sample = s.call("help", starter="chart", compact=True)
+        assert sample["chart"]["sample"] and len(sample["starter_data"]) == 6
+        s.call("create_project", parent_dir=tmp, project_name="invalid")
+        for starter, data in [("poster", [["A", 1]]), ("chart", []), ("chart", [[" ", 1]]),
+                              ("chart", [["x", 1]] * 13), ("chart", [["x", 1e13]]),
+                              ("chart", [["x", 1e-10]]), ("chart", [["W"*300, 1]])]:
+            args = dict(starter=starter, starter_data=data)
+            assert s.rpc("tools/call", name="help", arguments=args).get("isError")
+            assert s.rpc("tools/call", name="create_composition",
+                         arguments=dict(name="bad", **args)).get("isError")
+        assert s.call("get_project_info")["composition_count"] == 0
+        for case, data in {
+            "zero": [["A", 0], ["B", 0]], "one": [["C", -5]],
+            "negative": [["D", -15], ["E", -2]],
+            "decimal": [["A", 0.31], ["B", -0.25], ["C", 0.31]],
+            "long": [[f"湿地公园观测点 {i+1:02}", n] for i, n in enumerate(
+                [12, 7, 18, 4, 15, 0, 16, 11, 3, 14, 9, 8])],
+        }.items():
+            s.call("create_project", parent_dir=tmp, project_name=case)
+            args = dict(starter="chart", starter_data=data, width=720, height=720)
+            if case == "long":
+                args["starter_text"] = {"title": "各观测点记录的鸟种数", "subtitle": "单位：种  /  演示数据"}
+            recipe = s.call("help", **args)
+            check_chart_steps(recipe, data)
+            if case != "long":
+                assert not recipe["starter_text"]["subtitle"]
+                assert recipe["starter_text"]["title"] != sample["starter_text"]["title"]
+            if case == "decimal":
+                assert all(c.get("fill") != recipe["starter_colors"]["highlight"]
+                           for c in recipe["steps"][0]["arguments"]["commands"])
+            cid = s.call("create_composition", name=case, **args)["composition_id"]
+            image = s.call("get_canvas", composition_id=cid)
+            if case == "long":
+                assert recipe["chart"]["layout"] == "rows"
+                if output:
+                    output.mkdir(exist_ok=True, parents=True)
+                    (output / "chart-long.png").write_bytes(image)
+    print("Chart zero, single, negative, decimal, 12 long labels and rejected inputs OK")
+
+
+def check_layout(binary, name, shape, size, output, large=False):
+    """Exercise real grouped commands, including long titles, colors and custom paper."""
+    w, h = size
+    options = dict(starter=name, **EDITS[name])
+    if large:
+        options.update(resolution=shape, portrait=w < h)
+    else:
+        options.update(width=w, height=h)
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        recipe = s.call("help", **options)
+        compact = s.call("help", compact=True, **options)
+        assert "steps" not in compact and compact["canvas"] == recipe["canvas"]
+        canvas = recipe["canvas"]
+        assert (canvas["width"], canvas["height"]) == size
+        commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
+        assert all("block" not in c and "slot" not in c for c in commands)
+        if name == "map":
+            assert compact["map"] == recipe["map"]
+            check_route_steps(recipe, options["starter_route"])
+        elif name == "comic":
+            check_comic_steps(recipe, options["starter_text"], w, h)
+        elif name == "diagram":
+            assert compact["diagram"] == recipe["diagram"]
+            check_diagram_steps(recipe, options["starter_steps"])
+        elif name == "chart":
+            assert compact["chart"] == recipe["chart"]
+            assert recipe["chart"]["layout"] == ("columns" if w >= h else "rows")
+            check_chart_steps(recipe, options["starter_data"])
+            assert [c["fill"] for c in commands if c["type"] == "rect"] == [
+                options["starter_colors"][k] for k in ("bars", "negative", "highlight", "bars", "negative")]
+        else:
+            sun = next(c for c in commands if c["type"] == "ellipse")
+            assert sun["rx"] == sun["ry"]
+            words = {c["text"]: c for c in commands if c["type"] == "text"}
+            labels = options["starter_text"]
+            assert all(v in words for k, v in labels.items() if k != "title")
+            if name == "poster":
+                title = words[labels["title"].splitlines()[1]]
+                if w >= 1.25 * h:
+                    assert title["align"] == "left" and title["x"] < w / 8
+                    assert sun["cx"] - sun["rx"] > w / 2
+                else:
+                    assert title["align"] == "center" and title["y"] < sun["cy"] - sun["ry"]
+                    assert words[labels["date"]]["y"] > sun["cy"] + sun["ry"]
+            else:
+                card = next(c for c in commands if c.get("fill") == options["starter_colors"]["sky"])
+                section = words[labels["section"]]
+                button = words[labels["button"]]
+                if w >= 0.85 * h:
+                    assert section["x"] > card["x"] + card["width"]
+                    assert button["x"] >= w / 2 - 0.01
+                else:
+                    assert section["y"] > card["y"] + card["height"]
+                assert button["y"] > words[labels["stop2"]]["y"]
+        s.call("create_project", parent_dir=tmp, project_name=name)
+        cid = s.call("create_composition", name=shape, **options)["composition_id"]
+        actual = s.call("get_canvas", composition_id=cid)
+        with Image.open(io.BytesIO(actual)) as image:
+            assert image.size == size
+            if name == "diagram":
+                for arrow in (c for c in commands if c["type"] == "arrow"):
+                    x, y = (int((arrow[k+"1"]+arrow[k+"2"])/2) for k in ("x", "y"))
+                    # Even very small arrows must leave ink in the gutter.
+                    assert image.crop((x-1, y-1, x+2, y+2)).getchannel("R").getextrema()[0] < 120
+            if name == "chart":
+                for bar in (c for c in commands if c["type"] == "rect"):
+                    center = (int(bar["x"] + bar["width"]/2), int(bar["y"] + bar["height"]/2))
+                    assert bytes(image.getpixel(center)[:3]) == bytes.fromhex(bar["fill"][1:])
+        if not large:
+            copy = s.call("create_composition", name="copy", **canvas)["composition_id"]
+            replay(s, recipe["steps"], copy)
+            assert s.call("get_canvas", composition_id=copy) == actual
+            s.call("undo", composition_id=cid)
+            assert s.call("get_canvas", composition_id=cid) != actual
+            s.call("redo", composition_id=cid)
+            assert s.call("get_canvas", composition_id=cid) == actual
+        s.call("save_project")
+        s.check_manifest(Path(tmp) / name)
+        s.call("open_project", project_root=str(Path(tmp) / name))
+        saved = s.call("export_composition", composition_id=cid, filename="result.png")
+        assert Path(saved["path"]).read_bytes() == actual
+        if output and shape in {"wide", "square", "tall"}:
+            output.mkdir(exist_ok=True, parents=True)
+            (output / f"{name}-{shape}.png").write_bytes(actual)
+        print(name, shape, size, "OK", flush=True)
+
+
 def check(binary, name, output):
     with tempfile.TemporaryDirectory() as tmp:
         with session(binary) as s:
@@ -180,7 +539,8 @@ def check(binary, name, output):
             settings = recipe["canvas"]
             s.call("create_project", parent_dir=tmp, project_name=name)
             bad = s.rpc("tools/call", name="create_composition",
-                        arguments=dict(name="bad", starter=name, resolution="4k"))
+                        arguments=dict(name="bad", starter=name, resolution="4k",
+                                       **({"width": 640} if name in RESPONSIVE else {})))
             assert bad.get("isError"), name
             cid = s.call("create_composition", name=name, starter=name)["composition_id"]
             assert s.call("get_project_info")["composition_count"] == 1
@@ -233,6 +593,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--output", type=Path, help="write native PNG examples")
+    parser.add_argument("--large", action="store_true", help="also render 2K/4K/8K responsive starters")
     args = parser.parse_args()
     if not __debug__:
         parser.error("enable assertions")
@@ -246,8 +607,39 @@ if __name__ == "__main__":
         assert COPY_CASES.keys() <= set(names)
         assert EDITS.keys() <= set(names)
         for tool in ("help", "create_composition"):
-            assert {"starter_colors", "starter_figures", "starter_text"} <= schemas[tool]["properties"].keys()
+            assert {"starter_colors", "starter_figures", "starter_text", "starter_data", "width", "height",
+                    "resolution", "portrait", "background"} <= schemas[tool]["properties"].keys()
+            route = schemas[tool]["properties"]["starter_route"]
+            assert route["type"] == "array" and (route["minItems"], route["maxItems"]) == (2, 32)
+            assert "starter_route" not in schemas[tool].get("required", [])
+            flow = schemas[tool]["properties"]["starter_steps"]
+            assert flow["type"] == "array" and (flow["minItems"], flow["maxItems"]) == (2, 10)
+            assert "starter_steps" not in schemas[tool].get("required", [])
+            series = schemas[tool]["properties"]["starter_data"]
+            assert series["type"] == "array" and (series["minItems"], series["maxItems"]) == (1, 12)
+            assert "starter_data" not in schemas[tool].get("required", [])
+    check_route_cases(binary, args.output)
+    check_diagram_cases(binary, args.output)
+    check_chart_cases(binary, args.output)
+    for name in RESPONSIVE:
+        for shape, size in [("wide", (960, 540)), ("square", (720, 720)), ("tall", (540, 960))]:
+            check_layout(binary, name, shape, size, args.output)
+        # Either side of each layout switch and the two extreme aspect ratios.
+        edges = {
+            "map": [(849, 640), (850, 640)],
+            "diagram": [(400, 400), (400, 401)],
+            "chart": [(400, 400), (400, 401)],
+            "comic": [(400, 400), (401, 400)],
+            "poster": [(499, 400), (500, 400)],
+            "ui": [(339, 400), (340, 400), (900, 709), (900, 710)],
+        }[name]
+        for size in [*edges, (320, 800), (800, 320)]:
+            check_layout(binary, name, "edge", size, None)
+        if args.large:
+            for shape, size in [("2k", (2560, 1440)), ("4k", (2160, 3840)), ("8k", (7680, 4320))]:
+                check_layout(binary, name, shape, size, args.output, large=True)
     check_comic_regions(binary)
+    check_comic_overlap(binary)
     for name in names:
         check(binary, name, args.output)
     print(len(names), "starter scenes passed")

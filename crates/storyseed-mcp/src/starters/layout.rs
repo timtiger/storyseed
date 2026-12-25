@@ -4,7 +4,7 @@ use storyseed_core::Canvas;
 use serde_json::{json, Value};
 
 // Find a balanced break without separating ASCII words or stranding punctuation.
-fn split_balanced(
+pub(super) fn split_balanced(
     text: &str,
     max_width: f32,
     measure: impl Fn(&str) -> f32,

@@ -226,6 +226,31 @@ impl Drawing {
 }
 
 impl FigureArgs {
+    fn drawing(&self) -> Result<Drawing> {
+        let mut d = Drawing::default();
+        ensure!(
+            self.subject == Subject::Custom || (self.joints.is_empty() && self.bones.is_empty()),
+            "joints and bones require subject custom"
+        );
+        match self.subject {
+            Subject::Person => person::draw(self, &mut d)?,
+            Subject::Custom => rig::draw(self, &mut d)?,
+            _ => pet::draw(self, &mut d)?,
+        }
+        Ok(d)
+    }
+
+    // Built-in comic actors use frame fit without attachments. Return the
+    // mirrored stroke envelope in the same 0..100 square used by run().
+    pub(crate) fn comic_extent(&self) -> Result<[Pt; 2]> {
+        ensure!(self.fit == Fit::Frame && self.parts.is_empty(), "expected plain comic actor");
+        let [mut lo, mut hi] = self.drawing()?.extent()?;
+        if self.mirror {
+            (lo[0], hi[0]) = (100. - hi[0], 100. - lo[0]);
+        }
+        Ok([lo, hi])
+    }
+
     pub(crate) fn run(self, canvas: &mut Canvas) -> Result<Value> {
         let [l, t, r, b] = self.bounds.unwrap_or([0., 0., 100., 100.]);
         ensure!(
@@ -245,16 +270,7 @@ impl FigureArgs {
                 "use a color like #337766"
             );
         }
-        let mut d = Drawing::default();
-        ensure!(
-            self.subject == Subject::Custom || (self.joints.is_empty() && self.bones.is_empty()),
-            "joints and bones require subject custom"
-        );
-        match self.subject {
-            Subject::Person => person::draw(&self, &mut d)?,
-            Subject::Custom => rig::draw(&self, &mut d)?,
-            _ => pet::draw(&self, &mut d)?,
-        }
+        let mut d = self.drawing()?;
         rig::attach(
             &mut d,
             self.parts,

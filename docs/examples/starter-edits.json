@@ -1,4 +1,32 @@
 {
+  "map": {
+    "starter_text": {"title":"海岸观鸟步道","subtitle":"COAST WALK   /   06"},
+    "starter_route": [
+      ["游客中心",5,82], [21,82], ["芦苇长廊",21,50], [37,50],
+      ["潮汐观察平台",37,17], [57,17], ["旧灯塔",57,53],
+      [71,53], ["白鹭湾",71,80], [92,80], ["北堤出口",92,24]
+    ],
+    "starter_colors": {"ink":"#153951","route":"#D64D2D","park":"#C8D6BC","water":"#A3D4D2"}
+  },
+  "chart": {
+    "starter_text": {
+      "title": "六处湿地的候鸟数量变化",
+      "subtitle": "较上周增减  /  单位：只  /  演示数据"
+    },
+    "starter_data": [
+      ["东滩", 18],
+      ["盐田", -6],
+      ["北湾", 0],
+      ["芦苇荡", 24],
+      ["沙洲", 12],
+      ["南堤", -3]
+    ],
+    "starter_colors": {
+      "bars": "#65CEC1",
+      "negative": "#FF927B",
+      "highlight": "#FFCB72"
+    }
+  },
   "comic": {
     "starter_text": {
       "left": "今天是你第一次上山，走这么远的路会不会累呀？",
@@ -115,20 +143,19 @@
   "diagram": {
     "starter_text": {
       "title": "第一次记录候鸟",
-      "subtitle": "海岸自然观察课",
-      "step1": "准备",
-      "detail1": "备好望远镜",
-      "step2": "观察",
-      "detail2": "远观不惊扰",
-      "step3": "核对",
-      "detail3": "对照图鉴",
-      "step4": "归档",
-      "detail4": "整理记录卡",
-      "feedback": "看不清就继续观察"
+      "subtitle": "海岸自然观察课   /   从海边到观察手册"
     },
+    "starter_steps": [
+      {"title":"准备装备","detail":"带好望远镜和图鉴"},
+      {"title":"选择观察点","detail":"在步道上安静停留"},
+      {"title":"寻找候鸟","detail":"先看轮廓和飞行姿态"},
+      {"title":"辨认特征","detail":"对照喙形、羽色和体型"},
+      {"title":"现场记录","detail":"写下时间、地点和数量"},
+      {"title":"整理手册","detail":"补上速写和观察笔记"}
+    ],
     "starter_colors": {
-      "accent": "#4E5590",
-      "highlight": "#AD453E"
+      "accent": "#176864",
+      "highlight": "#AB452E"
     }
   }
 }

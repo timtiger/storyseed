@@ -69,11 +69,23 @@ enum Resolution {
 struct CreateCompositionArgs {
     /// Human-readable composition name.
     name: String,
-    /// Optional editable example at its designed size. Omit width, height,
-    /// resolution and portrait. Ask help with the same starter for raw steps.
+    /// Editable example. Only map, diagram, chart, comic, poster and ui can also take a size or preset.
+    /// Omit size for the original design. Ask help with the same options for steps.
     starter: Option<Starter>,
     #[serde(flatten)]
     edits: starters::Overrides,
+    #[serde(flatten)]
+    size: CanvasSize,
+    /// Resolution in DPI (default: 72).
+    dpi: Option<u32>,
+    /// Background color "#RRGGBB" or "transparent" (default: transparent).
+    background: Option<String>,
+    /// Optional product-level type such as "ui_screen", "poster", or "keyframe".
+    kind: Option<String>,
+}
+
+#[derive(Debug, Default, Deserialize, JsonSchema)]
+struct CanvasSize {
     /// Custom width in pixels (1-8192). Supply both dimensions or a preset.
     width: Option<u32>,
     /// Custom height in pixels (1-8192).
@@ -83,25 +95,25 @@ struct CreateCompositionArgs {
     /// Swap a preset's width and height. For custom sizes specify dimensions directly.
     #[serde(default)]
     portrait: bool,
-    /// Resolution in DPI (default: 72).
-    dpi: Option<u32>,
-    /// Background color "#RRGGBB" or "transparent" (default: transparent).
-    background: Option<String>,
-    /// Optional product-level type such as "ui_screen", "poster", or "keyframe".
-    kind: Option<String>,
 }
 
 impl CreateCompositionArgs {
     fn dimensions(&self) -> anyhow::Result<(u32, u32)> {
         if let Some(starter) = self.starter {
-            anyhow::ensure!(
-                self.width.is_none() && self.height.is_none() && self.resolution.is_none() && !self.portrait,
-                "starter sets canvas size and orientation; omit width, height, resolution and portrait"
-            );
-            let page = starter.page();
+            let page = starter.sized(&self.size)?;
             return Ok((page.width, page.height));
         }
-        anyhow::ensure!(self.edits.is_empty(), "starter_text, starter_colors and starter_figures require a starter");
+        anyhow::ensure!(self.edits.is_empty(), "starter_route, starter_steps, starter_data, starter_text, starter_colors and starter_figures require a starter");
+        self.size.dimensions()
+    }
+}
+
+impl CanvasSize {
+    fn specified(&self) -> bool {
+        self.width.is_some() || self.height.is_some() || self.resolution.is_some() || self.portrait
+    }
+
+    fn dimensions(&self) -> anyhow::Result<(u32, u32)> {
         match (self.width, self.height, self.resolution) {
             (Some(w), Some(h), None) if !self.portrait => {
                 validate_canvas_size(w, h)?;
@@ -429,7 +441,7 @@ impl ServerState {
         canvas.id = composition_id.clone();
         // Finish every step on the private canvas before registering or saving it.
         if let Some(starter) = args.starter {
-            starter.page().paint(&mut canvas, self, &args.edits)?;
+            starter.sized(&args.size)?.paint(&mut canvas, self, &args.edits)?;
         }
         self.store.insert(canvas);
 
@@ -1071,7 +1083,7 @@ impl StorySeedServer {
 
     #[tool(
         name = "create_composition",
-        description = "Create an editable canvas from starter alone (e.g. logo, ui, comic, poster), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id. Free tier limited to 2 compositions."
+        description = "Create an editable canvas from a starter (map, diagram, chart, comic, poster and ui also accept sizing), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id. Free tier limited to 2 compositions."
     )]
     fn create_composition(
         &self,
@@ -1368,26 +1380,35 @@ impl StorySeedServer {
     )]
     fn help(&self, Parameters(args): Parameters<HelpArgs>) -> ToolResult {
         if let Some(starter) = args.starter {
-            return match starter.page().instructions(args.compact, &args.edits) {
+            return match args.recipe(starter) {
                 Ok(recipe) => ok_json(recipe),
                 Err(e) => err_result(e),
             };
         }
-        if args.compact || !args.edits.is_empty() {
-            return err_result(anyhow::anyhow!("select a starter for compact help or custom edits"));
+        if args.compact || args.size.specified() || args.background.is_some() || !args.edits.is_empty() {
+            return err_result(anyhow::anyhow!("select a starter for compact help, size, background or custom edits"));
         }
         let text = r##"# StorySeed Quick-Start Guide
 
 ## Editable starters
 After create_project try create_composition with {"name":"Sketch","starter":"comic"}.
-Use get_canvas to inspect it. Omit dimensions when using a starter.
+Use get_canvas to inspect it. Only map, diagram, chart, comic, poster and ui accept a custom size or preset (short edge >=320px, aspect ratio 2:5 to 5:2).
+Try {"name":"Festival","starter":"poster","resolution":"4k","portrait":true} or {"name":"Tour","starter":"ui","width":960,"height":960}.
+For comic, left and right become top and bottom on square or portrait pages. Keep starter_figures bounds in the original 960x540 design percentages.
+Pass the same sizing options to help for matching steps. Omit dimensions for all other starters.
 To change just the words, use starter_text, e.g. {"name":"Trip","starter":"comic","starter_text":{"left":"Ready?","right":"Go!"}}.
 Ask help with {"starter":"comic","compact":true} for editable text, colors, figures and two-line fields.
 For example, create_composition with {"name":"Fox","starter":"comic","starter_colors":{"coat":"#62358A"},"starter_figures":{"right_person":{"pose":"jump"},"right_pet":{"subject":"fox"}}}.
 Pass edits to help without compact to get the customized steps.
 For a custom version, call help with {"starter":"comic"} first. Create a blank canvas
 with the returned canvas settings and a name, edit the steps and use the actual composition_id.
-See the starter enum for choices. Chart data and product details are examples.
+For a single series use {"name":"Change","starter":"chart","starter_data":[["A",12],["B",-7.5],["C",0]],"starter_text":{"title":"Change","subtitle":"Units"}}.
+Pass 1-12 label/number pairs in display order. Omit starter_data for sample values. See help with starter chart for axis ticks and orientation.
+For an ordered flow use {"name":"Review","starter":"diagram","starter_steps":["Draft",{"title":"Review","detail":"Check labels"},"Export"]}.
+Use 2-10 steps. Set starter_text.title and subtitle for the page. Follow numbered arrows, alternating direction on successive rows. No automatic branches.
+For a schematic route use {"name":"Walk","starter":"map","starter_route":["Gate","Bridge","Hill"]}.
+Or position 2-10 stops with optional bends: [["Gate",5,80],[45,80],["Hill",90,10]]. Coordinates 0-100 from top left, not GPS. Up to 32 total points. No navigation.
+See the starter enum for choices. Product details are examples.
 
 ## Workflow
 1. `create_project` — create a new project folder
@@ -1605,7 +1626,7 @@ mod tests {
                 "name": "page", "resolution": name
             })).unwrap();
             assert_eq!(args.dimensions().unwrap(), (width, height));
-            args.portrait = true;
+            args.size.portrait = true;
             assert_eq!(args.dimensions().unwrap(), (height, width));
         }
     }
@@ -1669,10 +1690,11 @@ mod tests {
                 starter: None,
                 edits: Default::default(),
                 name: "Home".into(),
-                width: Some(320),
-                height: Some(180),
-                resolution: None,
-                portrait: false,
+                size: CanvasSize {
+                    width: Some(320),
+                    height: Some(180),
+                    ..Default::default()
+                },
                 dpi: Some(72),
                 background: Some("#ffffff".into()),
                 kind: Some("ui_screen".into()),
@@ -1683,10 +1705,11 @@ mod tests {
                 starter: None,
                 edits: Default::default(),
                 name: "Details".into(),
-                width: Some(320),
-                height: Some(180),
-                resolution: None,
-                portrait: false,
+                size: CanvasSize {
+                    width: Some(320),
+                    height: Some(180),
+                    ..Default::default()
+                },
                 dpi: Some(72),
                 background: Some("#f8fafc".into()),
                 kind: Some("ui_screen".into()),
@@ -1761,10 +1784,11 @@ mod tests {
                 starter: None,
                 edits: Default::default(),
                 name: "Safe".into(),
-                width: Some(320),
-                height: Some(180),
-                resolution: None,
-                portrait: false,
+                size: CanvasSize {
+                    width: Some(320),
+                    height: Some(180),
+                    ..Default::default()
+                },
                 dpi: Some(72),
                 background: Some("#ffffff".into()),
                 kind: Some("poster".into()),

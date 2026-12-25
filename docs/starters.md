@@ -32,13 +32,14 @@
 | `comic` | `left`、`right` | [两格对白](examples/starters/comic-custom.png) |
 | `poster` | `series`、`title`、`date`、`event`、`venue`、`time` | [长标题音乐节海报](examples/starters/poster-custom.png) |
 | `ui` | `clock`、`title`、`subtitle`、`route`、`summary`、`section`、`time1`、`stop1`、`time2`、`stop2`、`button` | [亲子徒步活动](examples/starters/ui-custom.png) |
-| `map` | `title`、`subtitle` | [亲子观察路线](examples/starters/map-custom.png) |
+| `map` | `title`、`subtitle`，站点和拐点另传 `starter_route` | [亲子观察路线](examples/starters/map-custom.png) |
 | `education` | `title`、`subject`、`caption` | [问题式标题](examples/starters/education-custom.png) |
 | 标志 `logo` | `name`、`tagline` | [迁飞](examples/starters/logo-edit.png) |
 | 包装 `product` | `name`、`flavor`、`caption` | [橙光](examples/starters/product-edit.png) |
-| 流程图 `diagram` | `title`、`subtitle`、`step1` 至 `step4`、`detail1` 至 `detail4`、`feedback` | [候鸟记录](examples/starters/diagram-edit.png) |
+| 流程图 `diagram` | `title`、`subtitle`，节点另传 `starter_steps` | [候鸟记录](examples/starters/diagram-edit.png) |
+| 数据图 `chart` | `title`、`subtitle`，数值另传 `starter_data` | [候鸟数量变化](examples/starters/chart-wide.png) |
 
-漫画的 `left` 和 `right`、海报和手机界面的 `title`、教学图的 `caption` 可排两行。过长时引擎尝试在标点附近断行，也可以在 JSON 字符串内写一次 `\n` 指定分行。其他字段保持单行。字号最低 14 像素，放不下时需要缩短文案或手动排版。创建失败不占用画布。
+漫画的 `left` 和 `right`、海报和手机界面的 `title`、教学图的 `caption` 可排两行。过长时引擎尝试在标点附近断行，也可以在 JSON 字符串内写一次 `\n` 指定分行。流程图自动断行，其他字段保持单行。换画幅后字号会随内容区缩放。放不下时需要缩短文案或手动排版。创建失败不占用画布。
 
 ## 改配色和角色
 
@@ -103,9 +104,9 @@
 ![两格登山漫画](examples/starters/comic-edit.png)
 
 - 人物用 `left_person`、`right_person`，动作 `pose` 可选 `stand`、`wave`、`stride`、`jump`。宠物用 `left_pet`、`right_pet`，可选 `subject` 为 `cat` 或 `fox`，目前只有坐姿。换宠物不会自动换毛色，想保持同一只宠物就同时改两格。
-- 表情 `expression` 可选 `smile`、`closed`、`surprised`。用 `mirror` 水平翻转。位置 `bounds` 是整页百分比的左、上、右、下边界。左格限制在 `[3,32,48,94]`，右格限制在 `[51,32,97,94]`，宽高至少各 32 像素。位置校验给气泡留出空间，仍需用 `get_canvas` 看看人物和宠物有没有互相遮挡。
-- `starter_colors` 的值用 `#RRGGBB`。共 17 类可直接改色，包括上述 8 类文字起稿，以及 `chart`、`game`、`ink_wash`、`oil`、`solids`、`interior`、`transport`、`portrait` 和 `food`。先查各自字段，例如 `transport` 的 `body` 控制车身，`food` 的 `rim` 控制碗边。
-- 这些选项在新建画布时生效。对已有作品，先保留原稿，在另一张画布试改。把同样的 `starter` 和修改字段交给完整 `help` 可取得已应用修改的 `steps`。自行指定的 `background` 要在新画布上单独设置。需要更多自由度时使用下面的分步方法。
+- 表情 `expression` 可选 `smile`、`closed`、`surprised`。用 `mirror` 水平翻转。`starter_figures` 的 `bounds` 始终按 **960 × 540 原稿**的整页百分比指定左、上、右、下边界。第一格限制在 `[3,32,48,94]`，第二格限制在 `[51,32,97,94]`。换画幅后每个角色的定位框宽高至少各 32 像素。
+- `starter_colors` 的值用 `#RRGGBB`。共 17 类可直接改色，包括上述 9 类文字起稿，以及 `game`、`ink_wash`、`oil`、`solids`、`interior`、`transport`、`portrait` 和 `food`。先查各自字段，例如 `transport` 的 `body` 控制车身，`food` 的 `rim` 控制碗边。
+- 这些选项在新建画布时生效。对已有作品，先保留原稿，在另一张画布试改。把同样的 `starter`、尺寸、`background` 和修改字段交给完整 `help` 可取得对应的 `canvas` 和 `steps`。需要更多自由度时使用下面的分步方法。
 
 ### 一套候鸟观察活动物料
 
@@ -117,7 +118,168 @@
 |---|---|---|
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
-[六份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+[八份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 按站点绘制路线示意图
+
+**示意图只表示经过顺序和相对位置，不能用于导航。** 示例地点均为虚构。创建项目后，把下面的请求传给 `create_composition`。只给站名时，引擎按顺序编号，依据可用空间排成一排、一列或折返的两排、两列。
+
+```json
+{
+  "name": "自然观察路线",
+  "starter": "map",
+  "width": 720,
+  "height": 720,
+  "starter_route": [
+    "海岸自然教育中心", "古渡口", "观潮亭", "红树林木栈道", "候鸟迁徙观察平台",
+    "灯塔", "旧码头", "潮间带研究站", "海湾书屋", "北门"
+  ]
+}
+```
+
+![自动排布十个站名](examples/starters/map-auto.png)
+
+要控制路线形状，把每站写成 `[站名, x, y]`。绘图区左上角为 `[0,0]`，右下角为 `[100,100]`，不包括标题、图例和预留边距。两站间可插入任意方向的拐点 `[x,y]`，拐点不占站号。相邻点以直线相连，换画幅后仍按百分比定位。
+
+```json
+{
+  "name": "海岸观鸟",
+  "starter": "map",
+  "width": 960,
+  "height": 540,
+  "starter_text": {"title":"海岸观鸟步道","subtitle":"COAST WALK   /   06"},
+  "starter_route": [
+    ["游客中心",5,82], [21,82], ["芦苇长廊",21,50], [37,50],
+    ["潮汐观察平台",37,17], [57,17], ["旧灯塔",57,53],
+    [71,53], ["白鹭湾",71,80], [92,80], ["北堤出口",92,24]
+  ],
+  "starter_colors": {"ink":"#153951","route":"#D64D2D","park":"#C8D6BC","water":"#A3D4D2"}
+}
+```
+
+![六站五拐点](examples/starters/map-wide.png)
+
+| 方形 720 × 720 | 竖版 540 × 960 |
+|---|---|
+| ![方形路线](examples/starters/map-square.png) | ![竖版路线](examples/starters/map-tall.png) |
+
+- 一条路线接受 2 至 10 站，含拐点最多 32 个点，首尾必须为站点。两种写法不可混用。站名须非空且为单行，最多 256 个 UTF-8 字节。可用 `"resolution":"4k","portrait":true` 替代宽高，尺寸限制与[海报](#海报和界面换画幅)相同。
+- 省略 `starter_route` 会画松溪公园。自定义路线使用装饰纹样，`park` 和 `water` 控制两角的线色。用 `ink` 改标题栏、站名和普通站点，`route` 改线路和终点。
+- 去掉 `name`，加上 `"compact":true` 调用 `help`。查看 `map.sample`、`map.automatic` 和站数 `map.stops`。`map.plot_px` 按像素给出绘图区左边、上边、宽度和高度。完整帮助返回可回放的绘制步骤。
+- 引擎会尝试挪动标签、分成两行或减小字号。站点过近、线路穿过其他站点或标签仍放不下时，缩短站名、拉开站距、移动拐点或调整画幅比例再试。请用 `get_canvas` 检查交叉线路的阅读顺序。
+
+## 按步骤绘制流程图
+
+在已有项目里用 `create_composition` 传入有序列表。每个节点可以只写名称，也可以用 `title` 和 `detail` 加上说明。下例混用两种写法。
+
+```json
+{
+  "name": "插画交付",
+  "starter": "diagram",
+  "width": 900,
+  "height": 630,
+  "starter_steps": [
+    "明确本次作品的主题和读者",
+    {"title": "绘制初稿", "detail": "先确定明暗关系和主体位置"},
+    "校对文案与图形",
+    "复核并导出",
+    "归档"
+  ]
+}
+```
+
+![长标题自动分行](examples/starters/diagram-long.png)
+
+用 `starter_text.title` 改整页标题，`starter_text.subtitle` 写副标题。用 `starter_colors` 的 `ink` 改首节点、标题和箭头，`accent` 改中间节点和副标题，`highlight` 改末节点。卡片内部文字固定为浅色，建议搭配深色。
+
+[候鸟记录的六步参数](examples/starter-edits.json)在下图保持一致。多行时第一行从左往右，沿箭头向下后反向阅读。单列从上往下读。可将宽高替换为 `"resolution":"4k","portrait":true`，尺寸限制与[海报](#海报和界面换画幅)相同。
+
+| 横版 960 × 540 | 方形 720 × 720 | 竖版 540 × 960 |
+|---|---|---|
+| ![横版](examples/starters/diagram-edit.png) | ![方形](examples/starters/diagram-square.png) | ![竖版](examples/starters/diagram-tall.png) |
+
+- `starter_steps` 接受 2 至 10 步。省略时使用四步插画示例。每个文本字段最多 512 个 UTF-8 字节，输入时不要插入换行。引擎按可用宽高试排一到两行，放不下时请缩短文案、拆图或换比例。
+- 去掉 `name` 并加上 `"compact":true` 调用 `help`，查看 `diagram.rows`、`columns`、`reading` 和 `sample`。完整帮助里的 `steps` 是绘制指令，输入流程节点用 `starter_steps`。
+- 目前自动排版只连接相邻步骤。旧的 `step1`、`detail1` 等字段改用节点列表，`feedback` 不再自动生成。需要回退箭头时可参考[带回路的可编辑画稿](examples/diagram-loop.json)，用其中的 `canvas` 加上名称创建空白画布，再替换 `YOUR_ID` 回放 `steps`。
+
+## 按数据绘制图表
+
+把下面的请求传给 `create_composition`。示例使用虚构的观鸟记录，换成自己的数据时也请更新标题、比较周期和单位。
+
+```json
+{
+  "name": "湿地周报",
+  "starter": "chart",
+  "starter_text": {
+    "title": "六处湿地的候鸟数量变化",
+    "subtitle": "较上周增减  /  单位：只  /  演示数据"
+  },
+  "starter_data": [
+    ["东滩", 18], ["盐田", -6], ["北湾", 0],
+    ["芦苇荡", 24], ["沙洲", 12], ["南堤", -3]
+  ],
+  "starter_colors": {"bars": "#65CEC1", "negative": "#FF927B", "highlight": "#FFCB72"}
+}
+```
+
+![正负数共用零线，北湾只显示数字零](examples/starters/chart-wide.png)
+
+每张图接受一个系列，按顺序传 1 至 12 对 `[标签, 数值]`。数值用 JSON 数字，支持零、正负整数和小数，非零绝对值范围为 1e-9 至 1e12。省略 `starter_data` 会画示例数据，传空数组或 null 会报错。传入数据后默认标题为“数据对比”，副标题留空。标题和分类标签都要用非空单行文字。
+
+横版和方形优先画竖柱。标签或数值排不下时改用横条，竖版直接用横条。零值只显示数字。唯一的正数最大值用 `highlight`，并列最高沿用 `bars`。负数用 `negative`。可另改 `ink`、`labels` 和 `grid`。尺寸范围与[海报](#海报和界面换画幅)相同。
+
+| 方形 720 × 720 | 竖版 540 × 960 | 12 项长标签 |
+|---|---|---|
+| ![方形柱状图](examples/starters/chart-square.png) | ![竖版条形图](examples/starters/chart-tall.png) | ![横条长标签](examples/starters/chart-long.png) |
+
+核对前可把请求去掉 `name`，加上 `"compact":true` 传给 `help`。查看 `chart.sample` 是否为 false、`chart.layout` 的方向和 `chart.ticks` 的刻度。`chart.subpixel_rows_1based` 列出不足一像素的非零项，序号从 1 开始。差距过大时建议分图，过长的标签可缩写。换数据时重新起稿，已生成的图保留文字、线段和矩形绘制指令。
+
+## 双格漫画换画幅
+
+给前面的登山漫画加上宽高即可换画幅。横版左右读，竖版和正方形上下读。`left` 始终是第一格，`right` 是第二格。下面的简短示例只改对白和两只宠物。
+
+```json
+{
+  "name": "登山竖版",
+  "starter": "comic",
+  "width": 540,
+  "height": 960,
+  "starter_text": {"left":"走这么远会累吗？","right":"才不会呢！\n我还想再翻过一座山！"},
+  "starter_figures": {"left_pet":{"subject":"fox"},"right_pet":{"subject":"fox"}}
+}
+```
+
+也可以去掉宽高，换成 `"resolution":"4k","portrait":true`。自定义尺寸范围与海报相同。下图沿用[完整登山改稿](examples/starter-edits.json)的动作、位置、文案和配色。第一句在方形稿上可以排成一行，第二句的手动换行保留。
+
+| [横版原稿](examples/starters/comic-edit.png) | 方形 | 竖版 |
+|---|---|---|
+| ![左右读](examples/starters/comic-edit.png) | ![方形上下读](examples/starters/comic-square.png) | ![竖版上下读](examples/starters/comic-tall.png) |
+
+把相同参数去掉 `name` 传给 `help`，可在创建前检查排版。引擎根据动作、镜像和笔迹范围估算占位，在同一格内分开人物与宠物，并避让气泡和爱心。发生挪位时，`adjusted_figures` 列出移动的角色。位置冲突无法消除时，缩小定位框或把两者分开。创建失败不占用画布。
+
+完整 `help` 的 `steps` 中，`draw_figure.bounds` 已换算成**输出画布**的整页百分比。直接重放即可，勿将这些坐标填回 `starter_figures`。自动避让按矩形估算，手动编辑步骤后请用 `get_canvas` 检查结果。
+
+## 海报和界面换画幅
+
+用 `create_composition` 新建同一场活动的横版海报和方形预约界面。两张图可放在同一个免费项目中。
+
+```json
+{"name":"横版海报","starter":"poster","resolution":"2k","starter_text":{"title":"海风里的第一堂课\n候鸟迁徙与灯塔夜观"}}
+```
+
+```json
+{"name":"方形预约页","starter":"ui","width":1080,"height":1080,"starter_text":{"title":"跟着自然向导去海边，在灯塔下记录秋天的第一群候鸟"}}
+```
+
+要做竖版，使用 `"resolution":"4k","portrait":true`。预设和自定义宽高二选一，自定义尺寸直接按宽高决定方向。每边 320 至 8192 像素，长边最多为短边的 2.5 倍。不传尺寸沿用原稿。文字先在原设计的区域内换行，调整尺寸后小字可能难读，建议检查原图。
+
+以下六张另用了[活动改稿中的配色、背景和完整文案](examples/starter-edits.json)。宽海报将文字和插画分栏。界面随可用空间改排行程，方形稿把按钮放在两栏下方。
+
+| 画幅 | 活动海报 | 预约界面 |
+|---|---|---|
+| 960 × 540 | ![横版海报](examples/starters/poster-wide.png) | ![横版预约页](examples/starters/ui-wide.png) |
+| 720 × 720 | ![方形海报](examples/starters/poster-square.png) | ![方形预约页](examples/starters/ui-square.png) |
+| 540 × 960 | ![竖版海报](examples/starters/poster-tall.png) | ![竖版预约页](examples/starters/ui-tall.png) |
 
 ## 修改构图和绘制步骤
 
@@ -129,7 +291,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。直接起稿采用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|
@@ -165,12 +327,12 @@
 |---|---|---|
 | ![溏心蛋拉面](examples/starters/food.png) | ![松溪公园步行路线](examples/starters/map.png) | ![水的循环](examples/starters/education.png) |
 
-直接传 `{"name":"窗边午睡","starter":"interior"}` 即可创建客厅。要画竖版近景人物，用 `"starter":"portrait"`，省略布尔参数 `portrait`。地图使用虚构地点，不能用于导航。换路线时同步改线段、站点顺序和图例。教学图简化了水循环，只展示一条地表回流路径。
+直接传 `{"name":"窗边午睡","starter":"interior"}` 即可创建客厅。要画竖版近景人物，用 `"starter":"portrait"`，省略布尔参数 `portrait`。地图使用虚构地点，不能用于导航。[换路线](#按站点绘制路线示意图)时按经过顺序传站点。教学图简化了水循环，只展示一条地表回流路径。
 
 ## 超出示例范围时
 
 - 先定画幅。自定义 2K、4K、8K 可用空白画布，例如 `{"name":"新海报","resolution":"4k","portrait":true}`。像素坐标、字号和线宽需要按新布局重新计算。
-- 精确文字、几何、箭头和图形用 `draw`。图表换数值时同时更新柱高、标签和坐标轴。图标和游戏场景输出为静态图，界面按钮没有交互。
+- 精确文字、几何、箭头和图形用 `draw`。多系列图表需要自行安排比例、标签和坐标轴。图标和游戏场景输出为静态图，界面按钮没有交互。
 - [画场景](draw-scene.md)可按相对位置安排建筑和几何体。[画人物](draw-figure.md)可调整关节、表情和姿势。[自由笔迹](draw-curves.md)可画曲线、明暗、毛发、水彩和石墨。
 - 多工具按从远到近的顺序叠画。用 `inspect_canvas` 核对边界、层和命令数，用[局部检查](review-drawing.md)检查支持的笔迹。多步起稿一次撤销只回退末组，重开工程后不要依赖原撤销栈。
 
