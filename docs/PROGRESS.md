@@ -107,4 +107,4 @@ cargo test --release -p storyseed-core --test graphite graphite_large_png_supers
 - 新 GitHub 仓库：`https://github.com/timtiger/storyseed`（账号 timtiger），SSH 已可免密推送。本地 `github` 远端指向该仓库，`main`（b12d387）已推送，`.github/workflows/ci.yml`、`release.yml` 一并在远端。
 - 推送前全历史扫描：未发现 `.env`、私钥、`.pypirc` 或硬编码 API/license 密钥；`EMBEDDED_CREEM_API_KEY` 为空串。本地 PyPI token 存于 `docs/secrets/.env`（已被 .gitignore 忽略，不进 git）。
 - pyproject `Repository`/`Issues` 已指向 GitHub。`master` 分支仍只在 Codeup，未推 GitHub。
-- GitHub 侧已添加 `PYPI_API_TOKEN`（用户在网页创建），但**层级未核实**：release.yml 的 publish job 当前没有 `environment:` 绑定。若 Secret 加在仓库级（Settings → Secrets and variables → Actions），现有 workflow 直接可读；若加在某 Environment 下，必须在 publish job 补 `environment: <环境名>`，否则 twine 步骤读不到。打 `v*` 标签才触发 release.yml；CI 推送 main 即自动运行。发布前需到 Actions 里核对该 Secret 是否被读取。
+- GitHub 侧已在**仓库级**添加 `PYPI_API_TOKEN`（Settings → Secrets and variables → Actions），release.yml 的 publish job 无需 environment 绑定即可读取。打 `v*` 标签才触发 release.yml；CI 推送 main 即自动运行。
