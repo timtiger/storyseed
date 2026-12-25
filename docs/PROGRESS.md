@@ -101,3 +101,10 @@ cargo test --release -p storyseed-core --test graphite graphite_large_png_supers
 ## 2026-12-25 Codeup 更名同步
 
 在 Codeup main 原有历史上同步 StorySeed 更名和官网免费展示。Rust 工作区测试、指定本地 StorySeed 可执行文件的 2 项作品库测试及官网生产构建均通过。后续发布包和部署官网需单独操作。
+
+## 2026-12-26 迁移 GitHub 发版
+
+- 新 GitHub 仓库：`https://github.com/timtiger/storyseed`（账号 timtiger），SSH 已可免密推送。本地 `github` 远端指向该仓库，`main`（b12d387）已推送，`.github/workflows/ci.yml`、`release.yml` 一并在远端。
+- 推送前全历史扫描：未发现 `.env`、私钥、`.pypirc` 或硬编码 API/license 密钥；`EMBEDDED_CREEM_API_KEY` 为空串。本地 PyPI token 存于 `docs/secrets/.env`（已被 .gitignore 忽略，不进 git）。
+- pyproject `Repository`/`Issues` 已指向 GitHub。`master` 分支仍只在 Codeup，未推 GitHub。
+- **待办（发布前必做）**：在 GitHub 仓库 Settings → Secrets and variables → Actions 添加 `PYPI_API_TOKEN`（值同本地 docs/secrets/.env），否则 release.yml 的 twine 上传会失败。打 `v*` 标签才触发 release.yml；CI 推送 main 即自动运行。
