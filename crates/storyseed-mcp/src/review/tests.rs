@@ -1,0 +1,218 @@
+use super::*;
+
+#[test]
+fn clipped_pen_uses_room_for_its_full_tip() {
+    let mut c = Canvas::new(100, 100, 72, None).unwrap();
+    paint(
+        &mut c,
+        json!([{"brush":"pen","points":[[0,20],[0,70]],"width":16}]),
+    );
+    let r = review(&mut c, json!({"auto_place":true,"apply":true})).unwrap();
+    assert_eq!(r["before"]["touches_edge"], true);
+    assert_eq!(r["after"]["touches_edge"], false);
+    assert!(r["after"]["painted_pixels"].as_u64() > r["before"]["painted_pixels"].as_u64());
+}
+
+#[test]
+fn layer_opacity_is_separate_from_upper_layer_coverage() {
+    let mut c = Canvas::new(100, 100, 72, None).unwrap();
+    c.apply_commands(&[DrawCommand::LayerCreate {
+        name: "top".into(),
+        opacity: 0.5,
+    }])
+    .unwrap();
+    paint(&mut c, json!([rect(10, 10, 20, 20)]));
+    let upper = review(&mut c, json!({})).unwrap();
+    assert_eq!(upper["before"]["layer_opacity"], 0.5);
+    assert_eq!(upper["before"]["covered_percent"], 0.);
+    c.apply_commands(&[DrawCommand::LayerSelect {
+        layer: "base".into(),
+    }])
+    .unwrap();
+    paint(&mut c, json!([rect(10, 10, 20, 20)]));
+    let r = review(&mut c, json!({"auto_place":true})).unwrap();
+    assert_eq!(r["before"]["covered_percent"], 50.);
+    assert_eq!(r["after"]["covered_percent"], 0.);
+}
+use crate::freehand::{figure::FigureArgs, CurvesArgs};
+use storyseed_core::DrawCommand;
+
+fn review(c: &mut Canvas, mut args: Value) -> Result<Value> {
+    args["composition_id"] = json!("test");
+    serde_json::from_value::<ReviewArgs>(args)?.run(c)
+}
+
+fn rect(x: u32, y: u32, w: u32, h: u32) -> Value {
+    json!({"brush":"fill","points":[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],"corners":[1,2,3,4]})
+}
+
+fn paint(c: &mut Canvas, strokes: Value) -> Value {
+    serde_json::from_value::<CurvesArgs>(
+        json!({"composition_id":"test","antialias":true,"units":"px","strokes":strokes}),
+    )
+    .unwrap()
+    .run(c)
+    .unwrap()
+}
+
+#[test]
+fn same_color_is_still_coverage_and_opaque_background_is_ignored() {
+    let mut c = Canvas::new(200, 100, 72, Some("#FFFFFF")).unwrap();
+    let mut front = rect(30, 10, 20, 20);
+    front["opacity"] = json!(0.5);
+    paint(&mut c, json!([rect(10, 10, 40, 20), front]));
+    let r = review(&mut c, json!({"stroke":1})).unwrap();
+    let m = &r["before"];
+    assert_eq!(m["bounds_px"], json!([10, 10, 50, 30]));
+    assert_eq!(m["visible_pixels"], 800);
+    assert_eq!(m["perimeter_px"], 120);
+    assert_eq!(m["aspect_ratio"], 2.0);
+    assert_eq!(m["covered_percent"], 25.1);
+    assert_eq!(m["findings"], json!(["partly_covered"]));
+    assert_eq!(m["center"], json!([15.0, 20.0]));
+    assert_eq!(r["applied"], false);
+}
+
+#[test]
+fn edge_and_repeated_strokes_are_addressable_as_one_group() {
+    let mut c = Canvas::new(200, 100, 72, None).unwrap();
+    paint(&mut c, json!([rect(180, 80, 20, 20)]));
+    let mut shape = rect(0, 0, 20, 20);
+    shape["repeat"] = json!({"count":2,"step":[40,0]});
+    let a = paint(&mut c, json!([shape, rect(90, 40, 10, 10)]));
+    assert_eq!(a["command_range"], json!([2, 4]));
+    assert_eq!(a["strokes"][0]["command_range"], json!([2, 3]));
+    assert_eq!(a["strokes"][1]["command_range"], json!([4, 4]));
+    let id = c.id.clone();
+    let r = review(
+        &mut c,
+        json!({"command_range":[2,3],"target":[20,20,80,80],"apply":true}),
+    )
+    .unwrap();
+    assert_eq!(r["before"]["touches_edge"], true);
+    assert_eq!(r["after"]["bounds_px"], json!([40, 30, 160, 70]));
+    assert_eq!(r["after"]["aspect_ratio"], 3.);
+    assert_eq!(c.id, id);
+    assert_eq!(c.command_count(), 4);
+    assert_eq!(
+        review(&mut c, json!({"command_range":[2,3]})).unwrap()["before"],
+        r["after"]
+    );
+}
+
+#[test]
+fn hidden_marks_move_to_front_and_undo_is_atomic() {
+    let mut c = Canvas::new(100, 100, 72, None).unwrap();
+    let mut mark = rect(20, 20, 20, 20);
+    mark["color"] = json!("#FF0000");
+    paint(&mut c, json!([mark, rect(0, 0, 100, 100)]));
+    let before = c.render();
+    let rev = c.revision;
+    assert!(review(&mut c, json!({"stroke":1,"auto_place":true,"apply":true})).is_err());
+    let mut args = json!({"stroke":1,"front":true,"revision":rev});
+    let p = review(&mut c, args.clone()).unwrap();
+    assert_eq!(p["before"]["findings"], json!(["hidden"]));
+    assert_eq!(p["before"]["visible_bounds_px"], Value::Null);
+    assert_eq!(p["after_range"], json!([2, 2]));
+    assert_eq!(c.render(), before);
+    args["apply"] = json!(true);
+    let r = review(&mut c, args.clone()).unwrap();
+    assert_eq!(r["command_range"], json!([2, 2]));
+    assert_eq!(r["after"], p["after"]);
+    assert_eq!(c.revision, rev + 1);
+    let after = c.render();
+    assert_ne!(after, before);
+    assert!(review(&mut c, args).is_err());
+    assert_eq!(
+        Canvas::from_project_bytes(&c.to_project_bytes().unwrap())
+            .unwrap()
+            .render(),
+        after
+    );
+    c.undo(1).unwrap();
+    assert_eq!(c.render(), before);
+    c.redo(1).unwrap();
+    assert_eq!(c.render(), after);
+}
+
+#[test]
+fn figure_range_preserves_relative_locations() {
+    let mut c = Canvas::new(280, 140, 72, None).unwrap();
+    let report = serde_json::from_value::<FigureArgs>(
+        json!({"composition_id":"test","bounds":[0,0,50,100],"pose":"wave"}),
+    )
+    .unwrap()
+    .run(&mut c)
+    .unwrap();
+    let range = report["command_range"].clone();
+    assert_eq!(range[1], report["stroke_count"]);
+    let r = review(
+        &mut c,
+        json!({"command_range":range,"center":[75,50],"apply":true}),
+    )
+    .unwrap();
+    let p = &r["after"]["center"];
+    assert!((p[0].as_f64().unwrap() - 75.).abs() < 0.5);
+    assert!((p[1].as_f64().unwrap() - 50.).abs() < 0.5);
+    assert_eq!(c.command_count(), range[1].as_u64().unwrap() as usize);
+}
+
+#[test]
+fn invalid_and_unsupported_reviews_leave_history_intact() {
+    let mut c = Canvas::new(100, 100, 72, None).unwrap();
+    paint(&mut c, json!([rect(20, 20, 30, 30)]));
+    let before = c.to_project_bytes().unwrap();
+    for args in [
+        json!({"stroke":0}),
+        json!({"stroke":2}),
+        json!({"command_range":[2,1]}),
+        json!({"stroke":1,"command_range":[1,1]}),
+        json!({"target":[70,50,20,80]}),
+        json!({"auto_place":true,"front":true}),
+        json!({"apply":true,"center":[0,0]}),
+        json!({"center":[150,50]}),
+    ] {
+        assert!(review(&mut c, args).is_err());
+        assert_eq!(before, c.to_project_bytes().unwrap());
+    }
+    let r = review(&mut c, json!({"apply":true,"auto_place":true})).unwrap();
+    assert_eq!(r["applied"], false);
+    c.apply_commands(&[DrawCommand::ClearLayer]).unwrap();
+    assert!(review(&mut c, json!({"stroke":1,"apply":true,"front":true})).is_err());
+    c.undo(1).unwrap();
+    assert_eq!(before, c.to_project_bytes().unwrap());
+}
+
+#[test]
+fn sunset_correction_matches_example_and_leaves_other_pixels_alone() {
+    let mut c = Canvas::new(640, 420, 72, Some("#FB9B70")).unwrap();
+    let args: CurvesArgs =
+        serde_json::from_str(include_str!("../../../../docs/examples/sunset.json")).unwrap();
+    args.run(&mut c).unwrap();
+    let before = c.render();
+    let rev = c.revision;
+    let p = review(&mut c, json!({"stroke":1,"auto_place":true})).unwrap();
+    assert_eq!(c.revision, rev);
+    assert_eq!(c.render(), before);
+    let q = review(
+        &mut c,
+        json!({"stroke":1,"auto_place":true,"apply":true,"revision":rev}),
+    )
+    .unwrap();
+    assert_eq!(p["after"], q["after"]);
+    assert_eq!(q["before"]["covered_percent"], 82.48);
+    assert_eq!(q["after"]["covered_percent"], 0.);
+    let after = c.render();
+    for (i, (old, new)) in before
+        .chunks_exact(4)
+        .zip(after.chunks_exact(4))
+        .enumerate()
+    {
+        if !(368..477).contains(&(i % 640)) || !(24..239).contains(&(i / 640)) {
+            assert_eq!(old, new);
+        }
+    }
+    let png = image::load_from_memory(include_bytes!("../../../../docs/examples/sunset-after.png"))
+        .unwrap();
+    assert_eq!(&after, png.to_rgba8().as_raw());
+}

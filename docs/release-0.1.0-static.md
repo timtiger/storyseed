@@ -1,16 +1,16 @@
-# OmniDraw 0.1.0 Static Release
+# StorySeed 0.1.0 Static Release
 
 ## Goal
 
-Ship the first usable static-image version of OmniDraw as an MCP-only drawing engine.
+Ship the first usable static-image version of StorySeed as an MCP-only drawing engine.
 
 This release is not trying to solve animation, timeline editing, or scene-object semantics. It is the baseline that proves an AI agent can create projects, manage multiple static compositions, inspect scene state, save/reload, and export static scenes through MCP with deterministic results.
 
 ## In Scope
 
-- MCP-only workflow via `omnidraw-mcp`
+- MCP-only workflow via `storyseed-mcp`
 - Project-aware workflow:
-  - one `project.omnidraw` source file per project
+  - one `project.storyseed` source file per project
   - `assets/` for imported source assets
   - `exports/` for rendered outputs
   - multiple compositions per project
@@ -75,7 +75,7 @@ This release is not trying to solve animation, timeline editing, or scene-object
 
 The release is considered acceptable when all of the following are true:
 
-1. An AI can create or open a project, create multiple compositions inside it, and persist them to one `project.omnidraw`.
+1. An AI can create or open a project, create multiple compositions inside it, and persist them to one `project.storyseed`.
 2. An AI can produce a static composition end-to-end through MCP only.
 3. A single scene can combine image import, path authoring, clip/mask operations, and Chinese text.
 4. `inspect_canvas` returns useful structural state for self-checking:
@@ -145,7 +145,7 @@ Observed result:
 ## Known Constraints
 
 - `image` still supports direct base64 payloads, but the preferred ergonomic path is `import_asset` + `asset_id`.
-- Internally, composition snapshots remain self-contained when written into `project.omnidraw`, so imported raster assets are currently duplicated between `assets/` and saved scene payloads.
+- Internally, composition snapshots remain self-contained when written into `project.storyseed`, so imported raster assets are currently duplicated between `assets/` and saved scene payloads.
 - `clip_*` and `mask_*` are destructive operations on the active layer alpha, not a retained compositing stack.
 - This version is optimized for static scenes, not future animation semantics.
 

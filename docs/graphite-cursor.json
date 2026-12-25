@@ -3,35 +3,35 @@
     "case": "cross",
     "model": "Grok 4.5 Low",
     "duration_ms": 20579,
-    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。OmniDraw 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸中部画一个大十字，恰好两笔。先用8H竖着轻画一条宽带，再用3B横着来回画一条宽带（一个连续笔画原路返回）。两者均用光滑纸和扁锋，长度为纸宽的70%，宽度为16%，每个点的压力为0.28。",
+    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。StorySeed 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸中部画一个大十字，恰好两笔。先用8H竖着轻画一条宽带，再用3B横着来回画一条宽带（一个连续笔画原路返回）。两者均用光滑纸和扁锋，长度为纸宽的70%，宽度为16%，每个点的压力为0.28。",
     "result": "graphite-cursor-cross.json"
   },
   {
     "case": "ladder",
     "model": "Grok 4.5 Low",
     "duration_ms": 18778,
-    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。OmniDraw 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：正方形白纸上用光滑纸、相同的扁锋宽度和相同的轻压力，从上到下等间隔画四条等长、互不相交的水平宽笔迹，从浅到深依次用 4H、HB、2B、6B。总共四笔，四边留白。",
+    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。StorySeed 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：正方形白纸上用光滑纸、相同的扁锋宽度和相同的轻压力，从上到下等间隔画四条等长、互不相交的水平宽笔迹，从浅到深依次用 4H、HB、2B、6B。总共四笔，四边留白。",
     "result": "graphite-cursor-ladder.json"
   },
   {
     "case": "grass",
     "model": "Grok 4.5 Low",
     "duration_ms": 12515,
-    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。OmniDraw 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸上用石墨画一小丛风中的草。恰好五笔。每根都是从同一处起笔、逐渐提尖的弧线，根在下方中央，五个尖端有高有低，都偏向右边。疏密有变化，四边留白。",
+    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。StorySeed 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸上用石墨画一小丛风中的草。恰好五笔。每根都是从同一处起笔、逐渐提尖的弧线，根在下方中央，五个尖端有高有低，都偏向右边。疏密有变化，四边留白。",
     "result": "graphite-cursor-grass.json"
   },
   {
     "case": "revised",
     "model": "Grok 4.5 Low",
     "duration_ms": 28885,
-    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。OmniDraw 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸上用石墨画一小丛风中的草。恰好五笔。每根都是从同一处起笔、逐渐提尖的弧线，根在下方中央，五个尖端有高有低，都偏向右边。疏密有变化，四边留白。第一版渲染检查：五根草的尖端横坐标都挤在58到73之间，纸面高度约54%和61%处都只分辨出三簇笔迹。请自己重新构图，让五根草从同根出发后尽早分开，中段能清楚数出五根，有自然弧度。保留原题所有要求。请只返回修改后的完整参数。",
+    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。StorySeed 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸上用石墨画一小丛风中的草。恰好五笔。每根都是从同一处起笔、逐渐提尖的弧线，根在下方中央，五个尖端有高有低，都偏向右边。疏密有变化，四边留白。第一版渲染检查：五根草的尖端横坐标都挤在58到73之间，纸面高度约54%和61%处都只分辨出三簇笔迹。请自己重新构图，让五根草从同根出发后尽早分开，中段能清楚数出五根，有自然弧度。保留原题所有要求。请只返回修改后的完整参数。",
     "result": "graphite-cursor-revised.json"
   },
   {
     "case": "final",
     "model": "Grok 4.5 Low",
     "duration_ms": 25434,
-    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。OmniDraw 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸上用石墨画一小丛风中的草。恰好五笔。每根都是从同一处起笔、逐渐提尖的弧线，根在下方中央，五个尖端有高有低，都偏向右边。疏密有变化，四边留白。第一版渲染检查：五根草的尖端横坐标都挤在58到73之间，纸面高度约54%和61%处都只分辨出三簇笔迹。请自己重新构图，让五根草从同根出发后尽早分开，中段能清楚数出五根，有自然弧度。保留原题所有要求。请只返回修改后的完整参数。第二版参数检查：根部横坐标为50，五个尖端横坐标为47、61、76、86、94，第1个尖端跑到了根部左侧。请在满足中段分离的同时，检查每个尖端都在根部右边。",
+    "prompt": "你正在参加石墨铅笔控制测试。禁止使用任何工具或文件，只输出一个可由 JSON.parse 直接解析的对象，不要代码围栏和解释。StorySeed 的 draw_curves 参数为 composition_id 字符串 cmp_001 和 strokes 数组。每笔 brush 固定 graphite，points 为二至十六个 [x,y] 点，左上原点，向右向下 0 到 100。可选 grade 为 8h/4h/2h/hb/2b/3b/4b/6b，tip 为 point/side/flat，paper 为 medium/smooth，width 为笔宽占纸短边的百分数，pressure 为和点数相同的 0 到 1 数值数组，corners 是需保留的尖角点序号数组（从1开始），touch 为 flick 或 taper 时省略 pressure。仅用这几个字段。题目：在正方形白纸上用石墨画一小丛风中的草。恰好五笔。每根都是从同一处起笔、逐渐提尖的弧线，根在下方中央，五个尖端有高有低，都偏向右边。疏密有变化，四边留白。第一版渲染检查：五根草的尖端横坐标都挤在58到73之间，纸面高度约54%和61%处都只分辨出三簇笔迹。请自己重新构图，让五根草从同根出发后尽早分开，中段能清楚数出五根，有自然弧度。保留原题所有要求。请只返回修改后的完整参数。第二版参数检查：根部横坐标为50，五个尖端横坐标为47、61、76、86、94，第1个尖端跑到了根部左侧。请在满足中段分离的同时，检查每个尖端都在根部右边。",
     "result": "graphite-cursor-final.json"
   }
 ]

@@ -14,20 +14,20 @@ This document defines the long-term repository shape and the current transition 
 
 StorySeed is primarily an AI-facing product.
 
-- `crates/omnidraw-core` is the drawing engine
-- `crates/omnidraw-mcp` is the main product runtime exposed to AI clients
+- `crates/storyseed-core` is the drawing engine
+- `crates/storyseed-mcp` is the main product runtime exposed to AI clients
 - the Python launcher is an install/distribution layer for local MCP usage
 - future website work should live alongside these modules, not in a separate repo
 
 ## Long-Term Top-Level Layout
 
 ```text
-omnidraw/
+storyseed/
   crates/
-    omnidraw-core/
-    omnidraw-mcp/
+    storyseed-core/
+    storyseed-mcp/
   packages/
-    omnidraw-python/
+    storyseed-python/
   apps/
     website/
   docs/
@@ -41,13 +41,13 @@ omnidraw/
 
 Rust source of truth.
 
-- `omnidraw-core`: scene model, replay, rendering, export
-- `omnidraw-mcp`: MCP tools, project/session model, license/runtime orchestration
+- `storyseed-core`: scene model, replay, rendering, export
+- `storyseed-mcp`: MCP tools, project/session model, license/runtime orchestration
 
 Rules:
 
 - business logic belongs here first
-- AI-facing capabilities should land in `omnidraw-mcp`
+- AI-facing capabilities should land in `storyseed-mcp`
 - no website-specific UI code should enter `crates/`
 
 ### `packages/`
@@ -56,7 +56,7 @@ Install and distribution adapters.
 
 Current first package:
 
-- `packages/omnidraw-python`: `pip install omnidraw`, bundle or locate the Rust MCP binary, expose the `omnidraw` command
+- `packages/storyseed-python`: `pip install storyseed`, bundle or locate the Rust MCP binary, expose the `storyseed` command
 
 Rules:
 
@@ -87,14 +87,14 @@ Rules:
 Current repository transition status:
 
 - `crates/` is already the stable Rust source layer
-- the Python launcher now lives in `packages/omnidraw-python`
+- the Python launcher now lives in `packages/storyseed-python`
 - `apps/website` exists as a placeholder for future web work
 
 Next structural steps:
 
 1. keep website build tooling isolated from Cargo
 2. keep Rust workspace membership limited to Rust crates only
-3. evolve `packages/omnidraw-python` into a publishable package
+3. evolve `packages/storyseed-python` into a publishable package
 4. add real website code under `apps/website` when web work starts
 
 ## Temporary Directories

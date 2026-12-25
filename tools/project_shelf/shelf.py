@@ -70,7 +70,7 @@ def regular(path):
 
 
 def inventory(root):
-    files = {"project.omnidraw": digest(regular(root / "project.omnidraw"))}
+    files = {"project.storyseed": digest(regular(root / "project.storyseed"))}
 
     def visit(folder):
         for item in regular(folder).iterdir():
@@ -90,7 +90,7 @@ def copy_project(src, dst, expected):
         raise ValueError("Source changed or snapshot damaged")
     dst.mkdir()
     (dst / "exports").mkdir()
-    shutil.copyfile(src / "project.omnidraw", dst / "project.omnidraw")
+    shutil.copyfile(src / "project.storyseed", dst / "project.storyseed")
     shutil.copytree(src / "assets", dst / "assets", symlinks=True)
     if inventory(dst) != expected or inventory(src) != expected:
         raise ValueError("Project changed while copying")
@@ -220,7 +220,7 @@ def main():
     add.add_argument("--note", default="")
     add.add_argument("--parent")
     add.add_argument("--part", action="append", default=[], metavar="NAME=cmp_001:1-10")
-    add.add_argument("--engine", default="omnidraw")
+    add.add_argument("--engine", default="storyseed")
     sub.add_parser("find").add_argument("query", nargs="?", default="")
     get = sub.add_parser("checkout")
     get.add_argument("id")

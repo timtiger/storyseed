@@ -14,15 +14,15 @@ jobs:
         include:
           - os: windows-latest
             rust-target: x86_64-pc-windows-msvc
-            binary: omnidraw.exe
+            binary: storyseed.exe
             plat-name: win_amd64
           - os: macos-latest
             rust-target: aarch64-apple-darwin
-            binary: omnidraw
+            binary: storyseed
             plat-name: macosx_11_0_arm64
           - os: ubuntu-latest
             rust-target: x86_64-unknown-linux-gnu
-            binary: omnidraw
+            binary: storyseed
             plat-name: manylinux_2_17_x86_64
 
     runs-on: ${{ matrix.os }}
@@ -38,7 +38,7 @@ jobs:
       - name: Build Rust binary
         env:
           CARGO_TARGET_DIR: target
-        run: cargo build --bin omnidraw --release --target ${{ matrix.rust-target }}
+        run: cargo build --bin storyseed --release --target ${{ matrix.rust-target }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -53,17 +53,17 @@ jobs:
         shell: bash
 
       - name: Build wheel
-        working-directory: packages/omnidraw-python
+        working-directory: packages/storyseed-python
         env:
-          OMNIDRAW_PACKAGE_BINARY: ${{ github.workspace }}/target/${{ matrix.rust-target }}/release/${{ matrix.binary }}
-          OMNIDRAW_PLAT_NAME: ${{ matrix.plat-name }}
+          STORYSEED_PACKAGE_BINARY: ${{ github.workspace }}/target/${{ matrix.rust-target }}/release/${{ matrix.binary }}
+          STORYSEED_PLAT_NAME: ${{ matrix.plat-name }}
         run: python -m build --wheel --no-isolation
 
       - name: Upload wheel artifact
         uses: actions/upload-artifact@v4
         with:
           name: wheel-${{ matrix.plat-name }}
-          path: packages/omnidraw-python/dist/*.whl
+          path: packages/storyseed-python/dist/*.whl
 
   sdist:
     runs-on: ubuntu-latest
@@ -79,14 +79,14 @@ jobs:
         run: pip install build
 
       - name: Build sdist
-        working-directory: packages/omnidraw-python
+        working-directory: packages/storyseed-python
         run: python -m build --sdist
 
       - name: Upload sdist artifact
         uses: actions/upload-artifact@v4
         with:
           name: sdist
-          path: packages/omnidraw-python/dist/*.tar.gz
+          path: packages/storyseed-python/dist/*.tar.gz
 
   publish:
     needs: [build, sdist]

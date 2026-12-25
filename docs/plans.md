@@ -33,4 +33,4 @@
 
 ## 发布前核对
 
-运行 `cargo test --workspace`、`cargo build --release -p omnidraw-mcp` 和 `python scripts/test-plan-boundaries.py zzbuild/release/omnidraw.exe --large`。最后一项使用隔离的本地测试授权，覆盖两个导出入口、免费 8K 工程和降级重开。检查网站说明、分发包授权配置和实际结账价格，确认测试凭据与正式发布隔离。线上购买、续费和取消仍需独立验收。
+运行 `cargo test --workspace`、`cargo build --release -p storyseed-mcp` 和 `python scripts/test-plan-boundaries.py zzbuild/release/storyseed.exe --large`。最后一项使用隔离的本地测试授权，覆盖两个导出入口、免费 8K 工程和降级重开。检查网站说明、分发包授权配置和实际结账价格，确认测试凭据与正式发布隔离。线上购买、续费和取消仍需独立验收。

@@ -1,6 +1,6 @@
 """Exercise figure geometry and replay through the real stdio server.
 
-Run with Python 3.10+ and Pillow after building omnidraw. Default is a
+Run with Python 3.10+ and Pillow after building storyseed. Default is a
 short deterministic sample. --until requires an offset-aware ISO timestamp.
 Each case can be replayed with --seed N --count 1.
 """
@@ -24,7 +24,7 @@ class Server:
     def __init__(self, binary):
         self.proc = subprocess.Popen(
             [binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            env={k: v for k, v in os.environ.items() if k != 'OMNIDRAW_LICENSE_KEY'},
+            env={k: v for k, v in os.environ.items() if k != 'STORYSEED_LICENSE_KEY'},
             stderr=subprocess.DEVNULL,
         )
         self.seq = 0

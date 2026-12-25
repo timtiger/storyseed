@@ -47,7 +47,7 @@ jobs:
           python-version: "3.12"
 
       - name: Check Python package metadata
-        working-directory: packages/omnidraw-python
+        working-directory: packages/storyseed-python
         run: |
           pip install build
           python -m build --sdist

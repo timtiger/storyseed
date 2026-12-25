@@ -4,10 +4,10 @@
 
 ## 接续一次创作
 
-先在原绘图会话调用 `save_project`，再执行入库。每次入库创建一个独立版本。工具复制 project.omnidraw 和 assets，在新进程里重新打开副本，为每张画布导出 PNG。全部画布均无绘制命令时拒绝入库。已有旧存档时，工具无法发现另一个进程尚未保存的改动。
+先在原绘图会话调用 `save_project`，再执行入库。每次入库创建一个独立版本。工具复制 project.storyseed 和 assets，在新进程里重新打开副本，为每张画布导出 PNG。全部画布均无绘制命令时拒绝入库。已有旧存档时，工具无法发现另一个进程尚未保存的改动。
 
 ```powershell
-python tools/project_shelf/shelf.py --library output/library add output/my-work --title "林间" --tag 素描 --engine zzbuild/release/omnidraw.exe
+python tools/project_shelf/shelf.py --library output/library add output/my-work --title "林间" --tag 素描 --engine zzbuild/release/storyseed.exe
 python tools/project_shelf/shelf.py --library output/library find 素描
 python tools/project_shelf/shelf.py --library output/library checkout <版本编号> output/next
 ```
@@ -25,6 +25,6 @@ python tools/project_shelf/shelf.py --library output/library checkout <版本编
 ## 回归检查
 
 ```powershell
-$env:OMNIDRAW_BIN=(Resolve-Path zzbuild/release/omnidraw.exe).Path
+$env:STORYSEED_BIN=(Resolve-Path zzbuild/release/storyseed.exe).Path
 python tools/project_shelf/test_shelf.py
 ```

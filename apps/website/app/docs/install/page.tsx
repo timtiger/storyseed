@@ -21,14 +21,14 @@ export default function InstallPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm leading-7 text-zinc-600">
-              StorySeed still uses the Python package name <code>omnidraw</code>. Make sure you have Python 3.10+
-              installed, then run:
+              Install the StorySeed wheel for your platform. Make sure you have Python 3.10+
+              installed. Replace the example path below with the path to your wheel file.
             </p>
             <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-4 text-sm leading-7 text-zinc-200">
-              <code>pip install omnidraw</code>
+              <code>python -m pip install ./path/to/storyseed.whl</code>
             </pre>
             <p className="text-sm leading-7 text-zinc-600">
-              This installs the <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-zinc-800">omnidraw</code> command
+              This installs the <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-zinc-800">storyseed</code> command
               on your system.
             </p>
           </CardContent>
@@ -46,8 +46,8 @@ export default function InstallPage() {
             <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-4 text-sm leading-7 text-zinc-200">
               <code>{`{
   "mcpServers": {
-    "omnidraw": {
-      "command": "omnidraw"
+    "storyseed": {
+      "command": "storyseed"
     }
   }
 }`}</code>
@@ -105,32 +105,6 @@ export default function InstallPage() {
             </Card>
           ))}
         </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 pb-20 lg:px-10">
-        <Card className="border-zinc-900 bg-zinc-900 text-white">
-          <CardHeader>
-            <CardTitle className="text-white">Pro license activation</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm leading-7 text-zinc-300">
-            <p>
-              Set your license key as an environment variable to unlock unlimited
-              compositions per project, asset imports and supersampling.
-            </p>
-            <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-4 text-zinc-200">
-              <code>{`# Set your Pro license key
-export OMNIDRAW_LICENSE_KEY="your-license-key"
-
-# Then restart your MCP client`}</code>
-            </pre>
-            <p>
-              Don&apos;t have a license key yet?{" "}
-              <Link href="/pricing" className="text-white underline underline-offset-4 hover:text-zinc-100">
-                View pricing plans
-              </Link>
-            </p>
-          </CardContent>
-        </Card>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-20 lg:px-10">

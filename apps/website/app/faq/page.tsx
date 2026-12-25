@@ -23,16 +23,12 @@ const faqs = [
     a: "StorySeed runs entirely on your local machine. No data is sent to the cloud. The only time an internet connection is needed is for license validation (Pro tier) and initial installation.",
   },
   {
-    q: "What's the difference between Free and Pro?",
-    a: "Free lets you create up to two compositions per project, save, reopen and export at up to 8K. Pro adds unlimited compositions per project, image asset imports and supersampling. If you return to Free, you can keep editing and exporting existing work.",
-  },
-  {
-    q: "How do I activate a Pro license?",
-    a: "Set the OMNIDRAW_LICENSE_KEY environment variable to your license key and restart your MCP client. Visit the install page for step-by-step instructions.",
+    q: "Is the preview free?",
+    a: "Yes. Create up to two compositions per project, save and reopen your work, and export up to 8K without a license key.",
   },
   {
     q: "What image formats does StorySeed export?",
-    a: "Both plans export PNG, JPEG and WebP. Pro supersampling smooths edges while keeping the original image dimensions.",
+    a: "Export PNG, JPEG and WebP images.",
   },
   {
     q: "Can I use StorySeed for commercial projects?",

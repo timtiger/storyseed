@@ -10,10 +10,10 @@ output/
 ref_*.png
 scene_*.png
 aa_*.png
-omnidraw-v010-validation*.png
-omnidraw-v010-validation.omnidraw
-omnidraw-real-png-*.png
-omnidraw-react-real-png-*.png
+/*-validation*.png
+/*-validation.*
+/*-real-png-*.png
+
 rust-topic*.png
 react-topic*.png
 
@@ -28,7 +28,7 @@ apps/website/out/
 apps/website/node_modules/
 apps/website/.vercel/
 
-# OmniDraw project files (examples)
+# StorySeed project files (examples)
 apps/website/examples/
 
 # Local notes, credentials and generated files

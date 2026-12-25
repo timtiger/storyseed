@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "Home" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/pricing", label: "Free preview" },
   { href: "/docs/install", label: "Install" },
   { href: "/examples", label: "Examples" },
   { href: "/faq", label: "FAQ" },

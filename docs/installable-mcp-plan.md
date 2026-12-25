@@ -7,8 +7,8 @@ Make StorySeed installable as a local MCP command so users can configure:
 ```json
 {
   "mcpServers": {
-    "omnidraw": {
-      "command": "omnidraw"
+    "storyseed": {
+      "command": "storyseed"
     }
   }
 }
@@ -21,41 +21,41 @@ instead of hardcoding a repo-local Rust binary path.
 Current implementation is intentionally minimal and Windows-first:
 
 - keep Rust as the real MCP server
-- add a Python launcher package at `packages/omnidraw-python`
-- `pip install ./packages/omnidraw-python` bundles a prebuilt Rust binary into the installed package
-- installed console script `omnidraw` launches the bundled binary
+- add a Python launcher package at `packages/storyseed-python`
+- `pip install ./packages/storyseed-python` bundles a prebuilt Rust binary into the installed package
+- installed console script `storyseed` launches the bundled binary
 
 ## Packaging Flow
 
-1. Build `crates/omnidraw-mcp` into `zzbuild-live/release/omnidraw.exe`
-2. Run `pip install ./packages/omnidraw-python` from the repo root
-3. `setup.py` copies the built binary into `omnidraw_launcher/bin/`
-4. `pip` exposes the `omnidraw` console command
-5. MCP clients point at `command: "omnidraw"`
+1. Build `crates/storyseed-mcp` into `zzbuild-live/release/storyseed.exe`
+2. Run `pip install ./packages/storyseed-python` from the repo root
+3. `setup.py` copies the built binary into `storyseed_launcher/bin/`
+4. `pip` exposes the `storyseed` console command
+5. MCP clients point at `command: "storyseed"`
 
 Current repo helper:
 
-- `scripts/reinstall-omnidraw-local.ps1`: build Rust release + force-reinstall the Python package for the common local dev loop
-- `scripts/build-omnidraw-python-dist.ps1`: build Rust release + produce Python `sdist` / wheel artifacts
+- `scripts/reinstall-storyseed-local.ps1`: build Rust release + force-reinstall the Python package for the common local dev loop
+- `scripts/build-storyseed-python-dist.ps1`: build Rust release + produce Python `sdist` / wheel artifacts
 
 ## Environment Variables
 
 ### Build time
 
-- `OMNIDRAW_PACKAGE_BINARY`: explicit binary path to bundle during package build
+- `STORYSEED_PACKAGE_BINARY`: explicit binary path to bundle during package build
 
 ### Runtime
 
-- `OMNIDRAW_BIN`: explicit runtime binary path override
-- `OMNIDRAW_LICENSE_KEY`
-- `OMNIDRAW_LICENSE_PROVIDER`
-- `OMNIDRAW_PRODUCT_SLUG`
-- `OMNIDRAW_OFFLINE_KEY`
+- `STORYSEED_BIN`: explicit runtime binary path override
+- `STORYSEED_LICENSE_KEY`
+- `STORYSEED_LICENSE_PROVIDER`
+- `STORYSEED_PRODUCT_SLUG`
+- `STORYSEED_OFFLINE_KEY`
 
 ### Diagnostics
 
-- `omnidraw --print-binary-path`
-- `omnidraw --launcher-diagnostics`
+- `storyseed --print-binary-path`
+- `storyseed --launcher-diagnostics`
 
 ## Why Python First
 
@@ -67,7 +67,7 @@ Current repo helper:
 ## Next Phase
 
 - add macOS/Linux binary packaging
-- move from local `pip install ./packages/omnidraw-python` to publishable wheels
+- move from local `pip install ./packages/storyseed-python` to publishable wheels
 - add CI matrix builds
 - add website install docs and downloadable releases
 - serve install and pricing content from `apps/website`

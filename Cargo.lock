@@ -812,7 +812,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "omnidraw-core"
+name = "storyseed-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -829,7 +829,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "omnidraw-mcp"
+name = "storyseed-mcp"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -837,7 +837,7 @@ dependencies = [
  "dirs-next",
  "hostname",
  "image",
- "omnidraw-core",
+ "storyseed-core",
  "rmcp",
  "serde",
  "serde_json",

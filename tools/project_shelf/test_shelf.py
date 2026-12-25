@@ -13,7 +13,7 @@ class ProjectShelfTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.lib = self.root / "library"
-        self.binary = os.getenv("OMNIDRAW_BIN", "omnidraw")
+        self.binary = os.getenv("STORYSEED_BIN", "storyseed")
 
     def test_ranges(self):
         pages = [{"composition_id": "a", "command_count": 2}]

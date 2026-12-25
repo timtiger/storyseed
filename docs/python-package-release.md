@@ -2,13 +2,13 @@
 
 ## Scope
 
-This document describes how to build and prepare the `packages/omnidraw-python` distribution package.
+This document describes how to build and prepare the `packages/storyseed-python` distribution package.
 
-The current package is Windows-first and bundles a prebuilt Rust `omnidraw` MCP binary into the Python distribution.
+The current package is Windows-first and bundles a prebuilt Rust `storyseed` MCP binary into the Python distribution.
 
 ## Package Location
 
-- `packages/omnidraw-python`
+- `packages/storyseed-python`
 
 ## Current Release Shape
 
@@ -18,8 +18,8 @@ The current package is Windows-first and bundles a prebuilt Rust `omnidraw` MCP 
 ## Release Checklist
 
 1. update version in:
-   - `packages/omnidraw-python/pyproject.toml`
-   - `packages/omnidraw-python/src/omnidraw_launcher/__init__.py`
+   - `packages/storyseed-python/pyproject.toml`
+   - `packages/storyseed-python/src/storyseed_launcher/__init__.py`
 2. build the Rust release binary
 3. build the Python package artifacts
 4. verify launcher diagnostics against the installed package
@@ -30,31 +30,31 @@ The current package is Windows-first and bundles a prebuilt Rust `omnidraw` MCP 
 From the repo root:
 
 ```powershell
-.\scripts\build-omnidraw-python-dist.ps1
+.\scripts\build-storyseed-python-dist.ps1
 ```
 
 What the script does:
 
-1. builds `crates/omnidraw-mcp` into `zzbuild-live/release/omnidraw.exe`
-2. sets `OMNIDRAW_PACKAGE_BINARY`
-3. runs `python -m build packages/omnidraw-python`
+1. builds `crates/storyseed-mcp` into `zzbuild-live/release/storyseed.exe`
+2. sets `STORYSEED_PACKAGE_BINARY`
+3. runs `python -m build packages/storyseed-python`
 
 Expected output:
 
-- `packages/omnidraw-python/dist/`
+- `packages/storyseed-python/dist/`
 
 ## Local Reinstall Loop
 
 For daily development, use:
 
 ```powershell
-.\scripts\reinstall-omnidraw-local.ps1
+.\scripts\reinstall-storyseed-local.ps1
 ```
 
 This is separate from release packaging:
 
-- `reinstall-omnidraw-local.ps1` is for local MCP use
-- `build-omnidraw-python-dist.ps1` is for producing distributable artifacts
+- `reinstall-storyseed-local.ps1` is for local MCP use
+- `build-storyseed-python-dist.ps1` is for producing distributable artifacts
 
 ## Current Constraints
 

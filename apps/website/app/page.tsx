@@ -52,9 +52,9 @@ const highlights = [
       "Create a project, describe what you want, and export production-ready images — all within one conversation.",
   },
   {
-    title: "Free to start, Pro when ready",
+    title: "Free local projects",
     body:
-      "Save, reopen and export your work at up to 8K for free. Pro adds unlimited compositions per project, image asset imports and supersampling.",
+      "Save, reopen and export your work at up to 8K for free.",
   },
 ];
 
@@ -62,7 +62,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-zinc-50 text-zinc-950">
       <PageHero
-        eyebrow="Now available"
+        eyebrow="Free preview"
         title="The drawing engine built for AI"
         description="StorySeed lets your AI assistant create, edit, and export images — right from the chat. Install it once, and start drawing with natural language."
       >
@@ -72,10 +72,10 @@ export default function Home() {
             <Download className="size-4" />
           </Link>
           <Link
-            href="/pricing"
+            href="/examples"
             className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
           >
-            View pricing
+            See examples
             <ArrowRight className="size-4" />
           </Link>
         </div>
@@ -90,7 +90,7 @@ export default function Home() {
                 One-time setup
               </Badge>
               <h2 className="text-3xl font-semibold tracking-tight text-zinc-950">
-                Up and running in under a minute
+                Connect StorySeed to your AI assistant
               </h2>
               <p className="max-w-2xl leading-8 text-zinc-600">
                 Install with pip, add one line to your MCP client config, and you&apos;re
@@ -116,14 +116,14 @@ export default function Home() {
             </CardHeader>
             <CardContent>
               <pre className="overflow-x-auto rounded-lg bg-zinc-900 p-4 text-sm leading-7 text-zinc-200">
-                <code>{`# 1. Install
-pip install omnidraw
+                <code>{`# 1. Replace the path with your preview wheel file
+python -m pip install ./path/to/storyseed.whl
 
 # 2. Add to your MCP client config
 {
   "mcpServers": {
-    "omnidraw": {
-      "command": "omnidraw"
+    "storyseed": {
+      "command": "storyseed"
     }
   }
 }
@@ -211,13 +211,7 @@ pip install omnidraw
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-20 lg:px-10">
-        <div className="grid gap-4 md:grid-cols-4">
-          <Link href="/pricing" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-            <p className="font-medium text-zinc-950">Pricing</p>
-            <p className="mt-2 text-sm leading-7 text-zinc-600">
-              Free and Pro plans for individuals and teams.
-            </p>
-          </Link>
+        <div className="grid gap-4 md:grid-cols-3">
           <Link href="/docs/install" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
             <p className="font-medium text-zinc-950">Install</p>
             <p className="mt-2 text-sm leading-7 text-zinc-600">

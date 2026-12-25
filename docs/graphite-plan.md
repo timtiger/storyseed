@@ -96,7 +96,7 @@ StorySeed 目前没有存量用户，不要求向后兼容。优先考虑画质�
 |---|---|
 | ![关闭堆积](examples/graphite-check.png) | ![打开堆积](examples/graphite-rubbing.png) |
 
-运行 `cargo build -p omnidraw-mcp` 后，用 `python scripts/test-graphite-mcp.py zzbuild/debug/omnidraw.exe` 检查本地示例。脚本需要 Python 3.10 以上和 Pillow，逐张验证预演、像素、撤销和重做，带 `-v1` 的图片用原始配方和 `classic` 回放。
+运行 `cargo build -p storyseed-mcp` 后，用 `python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe` 检查本地示例。脚本需要 Python 3.10 以上和 Pillow，逐张验证预演、像素、撤销和重做，带 `-v1` 的图片用原始配方和 `classic` 回放。
 
 ### 第四轮纸面叠画
 
@@ -270,9 +270,9 @@ Cursor CLI 2026.12.23-045d656 列出了 Nano，但服务端拒绝该请求，团
 在仓库根目录运行下列命令即可离线复查已保存的模型输出、几何建议、压力实验和示例图。按本机实际构建路径替换可执行文件。
 
 ```powershell
-python scripts/check-graphite-cursor.py --binary zzbuild/debug/omnidraw.exe
-python scripts/check-graphite-pressure.py zzbuild/debug/omnidraw.exe
-python scripts/test-graphite-mcp.py zzbuild/debug/omnidraw.exe
+python scripts/check-graphite-cursor.py --binary zzbuild/debug/storyseed.exe
+python scripts/check-graphite-pressure.py zzbuild/debug/storyseed.exe
+python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 ```
 
 **第一课待验。** 下一步复查合成测试中无解的宽笔迹，以及几何上已分开、落到纸上仍难分辨的区域。实物压痕标定和专业盲评仍待进行。
@@ -319,7 +319,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/omnidraw.exe
 
 给出建议且重新预演通过的组数从 92 增至 104。剩余 4 组均为 400 × 800 画布上宽度 2%、共 7 笔的四个斜向。预检只说明几何条件，较大的旋转还需检查构图是否合意。
 
-在仓库根目录运行 `python scripts/check-graphite-gesture.py zzbuild/debug/omnidraw.exe` 复查四张草稿、试笔纸配方和转折测量。用上一节的 `check-graphite-cursor.py --binary` 命令复查宽笔迹。两张试验稿只读图统计，不计入 MCP 重画测试。
+在仓库根目录运行 `python scripts/check-graphite-gesture.py zzbuild/debug/storyseed.exe` 复查四张草稿、试笔纸配方和转折测量。用上一节的 `check-graphite-cursor.py --binary` 命令复查宽笔迹。两张试验稿只读图统计，不计入 MCP 重画测试。
 
 **第一课待验。** 接下来继续对照细线在不同纸面上断续落粉的情况，重点分清刻意提笔和纸纹造成的意外断线。
 
@@ -361,7 +361,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/omnidraw.exe
 
 与直接调低颗粒相比，这组细笔尖在 10 像素间隔上的变化接近，保留了更多相邻像素变化。回看五根草的[原稿](examples/graphite-gesture.png)和[细笔尖稿](examples/graphite-gesture-fine.png)，83 行中恰好分出五组的行数只从 48 增至 49。线条变连贯，对笔迹挤在一起的问题帮助有限。
 
-在仓库根目录运行 `python scripts/check-graphite-fine.py zzbuild/debug/omnidraw.exe` 可核对配方、统计示例并重画全部试笔纸。追加 `--quick` 可只重画 640 中纹纸横线。
+在仓库根目录运行 `python scripts/check-graphite-fine.py zzbuild/debug/storyseed.exe` 可核对配方、统计示例并重画全部试笔纸。追加 `--quick` 可只重画 640 中纹纸横线。
 
 **第一课待验。** 这批试笔检验数字笔迹的连续性。下一步继续研究运笔差异，重点检查同一组短线的起笔、转折和收笔是否过于整齐。仍需可核验的同条件实物细线样本和画师盲评。
 
@@ -392,7 +392,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/omnidraw.exe
 | 光滑 | 0 | 17 | 0.03 | 0.91 |
 | 光滑 | 0.9 | 17、23、41 各测一次 | 2.68～3.36 | 4.20～5.51 |
 
-六组平均每笔黑度总和相对各自对照的变化均小于 2%。每组固定种子重画，图像一致。这些数据说明弯度和轻重分布有变化，数值越大并不代表越像手绘。运行 `python scripts/check-graphite-hand.py zzbuild/debug/omnidraw.exe` 可复查。
+六组平均每笔黑度总和相对各自对照的变化均小于 2%。每组固定种子重画，图像一致。这些数据说明弯度和轻重分布有变化，数值越大并不代表越像手绘。运行 `python scripts/check-graphite-hand.py zzbuild/debug/storyseed.exe` 可复查。
 
 **第一课待验。** 下一步用同一条长弧线比较稀疏与密集关键点，检查运笔变化在接点附近是否显得刻板。仍缺实物运笔压力记录与专业盲评。
 
@@ -423,7 +423,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/omnidraw.exe
 
 例如种子 17 的弧线，`flow` 相对自身对照的偏移幅度从 5 点的 2.691 像素到 65 点的 2.692 像素，变化得以保留。另将每列总黑度除以同点数对照的总黑度，比较 5 点和 65 点的比值。三组弧线的比值差均方根在 `flow` 下为 0.0081～0.0120，在 `hand` 下为 0.0867～0.1754。黑度受到线宽、落粉和栅格采样影响，不能当作实物压力。
 
-这些测试只衡量两条指定路径在加点时的稳定性。底稿插值本身会随点数改变，表中结果不能当作成图位置误差。运行 `python scripts/check-graphite-flow.py zzbuild/debug/omnidraw.exe` 可复测。在仓库根目录运行 `python scripts/test-graphite-mcp.py zzbuild/debug/omnidraw.exe` 可逐张检查示例。
+这些测试只衡量两条指定路径在加点时的稳定性。底稿插值本身会随点数改变，表中结果不能当作成图位置误差。运行 `python scripts/check-graphite-flow.py zzbuild/debug/storyseed.exe` 可复测。在仓库根目录运行 `python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe` 可逐张检查示例。
 
 #### 变化过强会压缩间距
 
@@ -474,7 +474,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/omnidraw.exe
 复测需要 NumPy、Pillow。加 `--paper` 时需要 PyMuPDF 和前面核验过的本地论文。省略该选项可单独测笔迹和检查两对画稿参数。
 
 ```powershell
-python scripts/check-graphite-sketch.py zzbuild/debug/omnidraw.exe --paper zzbuild/graphite-sousa.pdf
+python scripts/check-graphite-sketch.py zzbuild/debug/storyseed.exe --paper zzbuild/graphite-sousa.pdf
 ```
 
 本轮 150 个自动化测试通过，本地 MCP 对 44 张石墨示例逐像素复现并验证撤销重做。[素描纸教程](draw-curves.md#素描纸)中的调用已单独执行。未重新调用外部模型。旧 JSON 兼容，直接构造 Rust 的 `DrawCommand::Graphite` 时需补充 `sketch: false` 以保留原有行为。
@@ -500,9 +500,9 @@ python scripts/check-graphite-sketch.py zzbuild/debug/omnidraw.exe --paper zzbui
 复测使用 Pillow，命令中的输出目录用于存放原图和预览。用旧版二进制时追加 `--baseline`，另选输出目录。
 
 ```powershell
-cargo build --release -p omnidraw-mcp
-python scripts/check-graphite-resolution.py zzbuild/release/omnidraw.exe --output output/graphite-resolution13
-cargo test --release -p omnidraw-core --test graphite graphite_large_png_supersampling -- --ignored --exact
+cargo build --release -p storyseed-mcp
+python scripts/check-graphite-resolution.py zzbuild/release/storyseed.exe --output output/graphite-resolution13
+cargo test --release -p storyseed-core --test graphite graphite_large_png_supersampling -- --ignored --exact
 ```
 
 [使用预设与预览](draw-curves.md#多分辨率绘制) · [复测脚本](../scripts/check-graphite-resolution.py)
@@ -534,8 +534,8 @@ cargo test --release -p omnidraw-core --test graphite graphite_large_png_supersa
 复测需要 Pillow 和 psutil。先保留改动前的本地构建供对比。省略 `--compare` 可单独测当前版。
 
 ```powershell
-cargo build --release -p omnidraw-mcp
-python scripts/check-graphite-edits.py zzbuild/release/omnidraw.exe --compare zzbuild/graphite-before14.exe
+cargo build --release -p storyseed-mcp
+python scripts/check-graphite-edits.py zzbuild/release/storyseed.exe --compare zzbuild/graphite-before14.exe
 ```
 
 **后续风险**　混合笔刷组仍会复制全画布，长历史撤销仍需从头重放目标版本。旧工程打开时先解压图层再按指令重建，下一次检查应独立计时并保留损坏文件检查。继续第一课时固定上述基线，同时用实物扫描复查缩小后的纸纹反差。此次加速保持原有笔迹，画质仍待验收。
@@ -581,7 +581,7 @@ python scripts/check-graphite-edits.py zzbuild/release/omnidraw.exe --compare zz
 [笔迹参数](examples/graphite-ridge.json) · [粗纹纸用法](draw-curves.md#粗纹纸) · [复测脚本](../scripts/check-graphite-texture.py)
 
 ```powershell
-python scripts/check-graphite-texture.py zzbuild/release/omnidraw.exe --paper zzbuild/graphite-sousa.pdf --scales --hairlines
+python scripts/check-graphite-texture.py zzbuild/release/storyseed.exe --paper zzbuild/graphite-sousa.pdf --scales --hairlines
 ```
 
 ### 第十六轮压力与石墨沉积
@@ -633,9 +633,9 @@ python scripts/check-graphite-texture.py zzbuild/release/omnidraw.exe --paper zz
 统一看 640 × 360 预览，只统计任一尺寸黑度超过 10 的位置。开启积粉后，4K、8K 相对 2K 的平均绝对灰度差分别为 0.193、0.230，95 分位均为 1。第十四轮旧画稿编辑脚本对照前后构建，三档原图和预览摘要相同。单轮 8K 追加一笔中位数为 0.575 → 0.604 毫秒，预览为 90.5 → 105.4 毫秒，后续仍需复测。169 个常规测试、独立高内存超采样测试和 54 张石墨示例的像素复现、撤销、重做通过。
 
 ```powershell
-python scripts/check-graphite-settling.py zzbuild/release/omnidraw.exe --full --paper zzbuild/graphite-sousa.pdf --output output/settle16
-python scripts/check-graphite-settling.py zzbuild/release/omnidraw.exe --scales
-python scripts/test-graphite-mcp.py zzbuild/release/omnidraw.exe
+python scripts/check-graphite-settling.py zzbuild/release/storyseed.exe --full --paper zzbuild/graphite-sousa.pdf --output output/settle16
+python scripts/check-graphite-settling.py zzbuild/release/storyseed.exe --scales
+python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 ```
 
 ### 第十七轮纸擦笔与暗部层次
@@ -669,8 +669,8 @@ python scripts/test-graphite-mcp.py zzbuild/release/omnidraw.exe
 新增 `graphite_smudge` 指令，旧版无法识别。擦笔依赖底稿，局部遮挡分析不能跨过擦笔。移动的是浮粉估计量，颜色来自同层已合成的像素，同层其他颜色可能受到影响。透明度按像素对守恒，混色受 8 位舍入精度限制。
 
 ```powershell
-python scripts/check-graphite-stump.py zzbuild/release/omnidraw.exe --scales
-python scripts/test-graphite-mcp.py zzbuild/release/omnidraw.exe
+python scripts/check-graphite-stump.py zzbuild/release/storyseed.exe --scales
+python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 ```
 
 ### 第十八轮橡皮提亮
@@ -715,8 +715,8 @@ python scripts/test-graphite-mcp.py zzbuild/release/omnidraw.exe
 180 个常规测试和 1 个独立高内存测试通过。61 张示例均通过本地 MCP 逐像素复现和撤销重做。
 
 ```powershell
-python scripts/check-graphite-lift.py zzbuild/release/omnidraw.exe --scales
-python scripts/test-graphite-mcp.py zzbuild/release/omnidraw.exe
+python scripts/check-graphite-lift.py zzbuild/release/storyseed.exe --scales
+python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 ```
 
 ### 第十九轮反复提亮与宽笔铺灰
@@ -754,11 +754,11 @@ python scripts/test-graphite-mcp.py zzbuild/release/omnidraw.exe
 183 个常规测试、1 个独立高内存测试通过，63 张示例通过预演、像素复现、撤销和重做。教程示例也已单独运行。
 
 ```powershell
-python scripts/check-graphite-lift.py zzbuild/release/omnidraw.exe --scales
-python scripts/check-graphite-lift.py zzbuild/release/omnidraw.exe --scales --paths
+python scripts/check-graphite-lift.py zzbuild/release/storyseed.exe --scales
+python scripts/check-graphite-lift.py zzbuild/release/storyseed.exe --scales --paths
 # 加 --separate 可复测分笔方式。下一项需要先保留上轮的本地可执行文件。
-python scripts/bench-graphite-sweep.py zzbuild/baseline19.exe zzbuild/release/omnidraw.exe
-python scripts/test-graphite-mcp.py zzbuild/release/omnidraw.exe
+python scripts/bench-graphite-sweep.py zzbuild/baseline19.exe zzbuild/release/storyseed.exe
+python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 ```
 
 ### 第二十轮石墨柔边与免费模型测试
@@ -789,9 +789,9 @@ OpenCode 2.4.1 在独立临时目录中用同一道四笔题分别请求 `openco
 下列命令只做本地测量。省略 `--answer` 使用对照稿。有模型原始 JSON 时加 `--answer 文件路径`，先检查笔数、坐标、间距和参数，再用本地 MCP 渲染并测量。无需再次调用模型即可重复验收。
 
 ```powershell
-python scripts/check-graphite-feather.py zzbuild/release/omnidraw.exe --scales
-python scripts/bench-graphite-sweep.py zzbuild/baseline20.exe zzbuild/release/omnidraw.exe
-python scripts/test-graphite-mcp.py zzbuild/release/omnidraw.exe
+python scripts/check-graphite-feather.py zzbuild/release/storyseed.exe --scales
+python scripts/bench-graphite-sweep.py zzbuild/baseline20.exe zzbuild/release/storyseed.exe
+python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 ```
 
 #### 性能和工程兼容性
@@ -812,7 +812,7 @@ python scripts/test-graphite-mcp.py zzbuild/release/omnidraw.exe
 
 沿运笔方向区分左右，端部平滑衔接，急转处按转向识别外侧。增加了笔端、135 度转角、反向换边、双侧等值与单值一致、工程恢复和超采样测试。原 JSON 中单值或省略的行为保留。数组需要新版引擎，直接构造 Rust 石墨指令时原数值改为 `GraphiteFeather::Uniform(value)`，两侧分别设置用 `GraphiteFeather::Sides([left, right])`。没有新增常驻逐像素缓存。
 
-运行 `python scripts/check-graphite-edges.py zzbuild/release/omnidraw.exe --scales --output output/edges21`。[四笔试色](examples/graphite-edges-960.png)使用满压 6B 普通笔尖，关闭颗粒。四档水平直线中段的硬边与未柔化对照逐像素一致，交换左右可镜像，反向并换边能复现同一中段。第二笔按照黑度落在峰值 10% 到 50% 区间的行数衡量过渡，统一折算为 540 像素高。
+运行 `python scripts/check-graphite-edges.py zzbuild/release/storyseed.exe --scales --output output/edges21`。[四笔试色](examples/graphite-edges-960.png)使用满压 6B 普通笔尖，关闭颗粒。四档水平直线中段的硬边与未柔化对照逐像素一致，交换左右可镜像，反向并换边能复现同一中段。第二笔按照黑度落在峰值 10% 到 50% 区间的行数衡量过渡，统一折算为 540 像素高。
 
 | 画布 | 上沿行数 | 下沿行数 |
 |---|---:|---:|
@@ -853,7 +853,7 @@ python scripts/test-graphite-mcp.py zzbuild/release/omnidraw.exe
 
 `repeat.to` 在首尾笔对应的关键点之间插值，每条路径按自身长度重新采样。先把内部序号最多移动 0.42 个间隔，再按 `bias` 调整疏密，保留首尾。相对进度始终递增，但这不保证曲线不相交。引擎沿用普通笔迹和采样总量限制。
 
-运行 `python scripts/check-graphite-spacing.py zzbuild/release/omnidraw.exe --scales`。三组各 14 笔，固定中间关键点的横坐标，关闭颗粒，测量该处每条线的黑度重心。四档均检出 42 条线。误差折算为 960 × 540 的像素。耗时为本机单次 draw_curves 调用，未计导出。
+运行 `python scripts/check-graphite-spacing.py zzbuild/release/storyseed.exe --scales`。三组各 14 笔，固定中间关键点的横坐标，关闭颗粒，测量该处每条线的黑度重心。四档均检出 42 条线。误差折算为 960 × 540 的像素。耗时为本机单次 draw_curves 调用，未计导出。
 
 | 画布宽度 | 截面最大偏差 | 42 笔耗时 |
 |---|---:|---:|

@@ -98,11 +98,7 @@ export default function PrivacyPage() {
 
         <h2>10. Contact Us</h2>
         <p>
-          If you have questions about this Privacy Policy, please contact us at{" "}
-          <a href="mailto:support@omnidraw.dev" className="text-zinc-900 underline">
-            support@omnidraw.dev
-          </a>
-          .
+          If you have questions about this Privacy Policy, please use the support channel provided with your software.
         </p>
       </article>
     </main>

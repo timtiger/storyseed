@@ -16,11 +16,17 @@ Server = runpy.run_path(str(Path(__file__).with_name("test-figure-mcp.py")))["Se
 
 
 class PlanServer(Server):
+    @staticmethod
+    def check_manifest(root):
+        # A pre-rename binary can advertise the same server name and version.
+        if not (root / "project.storyseed").is_file():
+            raise AssertionError("Expected project.storyseed after save_project. Check the native binary path.")
+
     def __init__(self, binary, pro):
-        env = {k: v for k, v in os.environ.items() if not k.startswith("OMNIDRAW_")}
-        env.update(OMNIDRAW_LICENSE_PROVIDER="offline", OMNIDRAW_OFFLINE_KEY=uuid4().hex)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("STORYSEED_")}
+        env.update(STORYSEED_LICENSE_PROVIDER="offline", STORYSEED_OFFLINE_KEY=uuid4().hex)
         if pro:
-            env["OMNIDRAW_LICENSE_KEY"] = env["OMNIDRAW_OFFLINE_KEY"]
+            env["STORYSEED_LICENSE_KEY"] = env["STORYSEED_OFFLINE_KEY"]
         self.proc = subprocess.Popen([binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env)
         self.seq = 0
 
@@ -79,6 +85,7 @@ def verify(binary, directory, large):
                 dict(brush="graphite", points=[[40, 80], [55, 42], [70, 20]])])
         s.denied("create_composition", name="third", **small)
         s.call("save_project")
+        s.check_manifest(root)
     with session(binary) as s:
         assert s.call("open_project", project_root=str(root))["composition_count"] == 2
         assert s.call("get_canvas", composition_id=first) == original

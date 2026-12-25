@@ -54,16 +54,16 @@ export default function SuccessPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm leading-7 text-zinc-600">
-              Add <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-zinc-800">OMNIDRAW_LICENSE_KEY</code> to
+              Add <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-zinc-800">STORYSEED_LICENSE_KEY</code> to
               your MCP client&apos;s server configuration:
             </p>
             <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-4 text-sm leading-7 text-zinc-200">
               <code>{`{
   "mcpServers": {
-    "omnidraw": {
-      "command": "omnidraw",
+    "storyseed": {
+      "command": "storyseed",
       "env": {
-        "OMNIDRAW_LICENSE_KEY": "YOUR-LICENSE-KEY-HERE"
+        "STORYSEED_LICENSE_KEY": "YOUR-LICENSE-KEY-HERE"
       }
     }
   }

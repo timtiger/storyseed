@@ -102,11 +102,7 @@ export default function TermsPage() {
 
         <h2>12. Contact Us</h2>
         <p>
-          If you have questions about these Terms, please contact us at{" "}
-          <a href="mailto:support@omnidraw.dev" className="text-zinc-900 underline">
-            support@omnidraw.dev
-          </a>
-          .
+          If you have questions about these Terms, please use the support channel provided with your software.
         </p>
       </article>
     </main>

@@ -1,6 +1,6 @@
 # StorySeed
 
-StorySeed keeps the existing `omnidraw` Python package, command, `OMNIDRAW_*` settings and `project.omnidraw` files. Launchers built from this checkout also provide the `storyseed` command.
+The Python package and command are both `storyseed`. Projects are saved as `project.storyseed`.
 
 AI-only drawing engine for MCP workflows. StorySeed gives an LLM a deterministic canvas, scene model, and export pipeline so it can generate static visual output without a GUI.
 
@@ -17,15 +17,15 @@ Free includes local project save and reopen, up to two compositions per project,
 ```text
 AI (Cursor / Claude / GPT / agent)
   ↓ MCP stdio
-omnidraw-mcp
+storyseed-mcp
   ↓
-omnidraw-core
+storyseed-core
   ↓
 scene/document replay → layer compositing → PNG/JPEG/WebP export
 ```
 
-- `omnidraw-core`: scene/document model, layer system, brush engine, vector/path rendering, image import, mask/clip, text rendering, pixel export
-- `omnidraw-mcp`: MCP server binary exposing project/composition/asset tools via stdio
+- `storyseed-core`: scene/document model, layer system, brush engine, vector/path rendering, image import, mask/clip, text rendering, pixel export
+- `storyseed-mcp`: MCP server binary exposing project/composition/asset tools via stdio
 - Repository is MCP-only; legacy HTTP server flow has been removed
 
 ## Repository Layout
@@ -34,9 +34,9 @@ StorySeed is evolving toward a single monorepo with separate layers for engine/r
 
 Current source layout:
 
-- `crates/omnidraw-core`: Rust drawing engine
-- `crates/omnidraw-mcp`: Rust MCP runtime
-- `packages/omnidraw-python`: Python launcher package for local installable MCP packaging
+- `crates/storyseed-core`: Rust drawing engine
+- `crates/storyseed-mcp`: Rust MCP runtime
+- `packages/storyseed-python`: Python launcher package for local installable MCP packaging
 - `apps/website`: placeholder for the future website app
 - `docs/`: release, install, and repository design docs
 
@@ -100,12 +100,12 @@ StorySeed is now project-aware. One project can contain multiple editable compos
 ```text
 <parent-dir>/
   <project-name>/
-    project.omnidraw
+    project.storyseed
     assets/
     exports/
 ```
 
-- `project.omnidraw`: the saved source of truth for the whole project
+- `project.storyseed`: the saved source of truth for the whole project
 - `assets/`: imported external assets copied into the project
 - `exports/`: rendered PNG/JPEG/WebP outputs
 - `composition_id`: stable ID for one screen/artboard/keyframe-sized drawing surface
@@ -125,7 +125,7 @@ Recommended workflow:
 The current `v0.10` / `0.1.0` static baseline has been validated for:
 
 - Scene-state unification across preview, undo/redo, save/load, and supersampling export
-- Project-aware save/load with multiple compositions in a single `project.omnidraw`
+- Project-aware save/load with multiple compositions in a single `project.storyseed`
 - Imported asset management via `asset_id` and project-local `assets/`
 - Embedded raster image import
 - Destructive clip and mask operations
@@ -251,12 +251,12 @@ Compact point formats:
 Toolchain: `x86_64-pc-windows-gnullvm`
 
 ```powershell
-& "$env:USERPROFILE\.cargo\bin\cargo.exe" build -p omnidraw-mcp --release
+& "$env:USERPROFILE\.cargo\bin\cargo.exe" build -p storyseed-mcp --release
 ```
 
 Binary output:
 
-- `omnidraw/zzbuild/release/omnidraw.exe`
+- `storyseed/zzbuild/release/storyseed.exe`
 
 ## Local Installable MCP
 
@@ -266,8 +266,8 @@ Current status:
 
 - local packaging flow is implemented
 - current documented path is Windows-first
-- the Python package bundles an already-built `omnidraw` Rust binary
-- runtime override is supported with `OMNIDRAW_BIN`
+- the Python package bundles an already-built `storyseed` Rust binary
+- runtime override is supported with `STORYSEED_BIN`
 
 ### 1. Build the Rust MCP binary
 
@@ -275,41 +275,41 @@ Recommended local build path:
 
 ```powershell
 $env:CARGO_TARGET_DIR="zzbuild-live"
-& "$env:USERPROFILE\.cargo\bin\cargo.exe" build -p omnidraw-mcp --release
+& "$env:USERPROFILE\.cargo\bin\cargo.exe" build -p storyseed-mcp --release
 ```
 
 Expected binary:
 
-- `omnidraw/zzbuild-live/release/omnidraw.exe`
+- `storyseed/zzbuild-live/release/storyseed.exe`
 
-You can also override the packaged binary path during `pip install` with `OMNIDRAW_PACKAGE_BINARY`.
+You can also override the packaged binary path during `pip install` with `STORYSEED_PACKAGE_BINARY`.
 
 ### 2. Install the launcher package
 
 From the repository root:
 
 ```powershell
-pip install ./packages/omnidraw-python
+pip install ./packages/storyseed-python
 ```
 
 For the usual local dev loop, you can also run:
 
 ```powershell
-.\scripts\reinstall-omnidraw-local.ps1
+.\scripts\reinstall-storyseed-local.ps1
 ```
 
 To build distributable Python package artifacts instead of reinstalling locally:
 
 ```powershell
-.\scripts\build-omnidraw-python-dist.ps1
+.\scripts\build-storyseed-python-dist.ps1
 ```
 
 What happens during install:
 
 - `setup.py` looks for a built StorySeed binary in `zzbuild-live/release/`, `zzbuild-live2/release/`, `zzbuild/release/`, or `target/release/`
 - the discovered binary is copied into the installed Python package
-- `pip` exposes a console command named `omnidraw`
-- the launcher package lives in `packages/omnidraw-python`
+- `pip` exposes a console command named `storyseed`
+- the launcher package lives in `packages/storyseed-python`
 
 ### 3. Point your MCP client at the installed command
 
@@ -318,8 +318,8 @@ Once installed, the MCP command becomes simply:
 ```json
 {
   "mcpServers": {
-    "omnidraw": {
-      "command": "omnidraw",
+    "storyseed": {
+      "command": "storyseed",
       "args": []
     }
   }
@@ -328,20 +328,20 @@ Once installed, the MCP command becomes simply:
 
 ### Optional environment variables
 
-- `OMNIDRAW_BIN`: override the packaged runtime binary path
-- `OMNIDRAW_PACKAGE_BINARY`: override which binary gets bundled during `pip install`
-- `OMNIDRAW_LICENSE_KEY`: Pro license key
-- `OMNIDRAW_LICENSE_PROVIDER`: `creem`, `mcp_marketplace`, or `offline`
-- `OMNIDRAW_PRODUCT_SLUG`: product slug for hosted license providers
-- `OMNIDRAW_OFFLINE_KEY`: accepted key when `OMNIDRAW_LICENSE_PROVIDER=offline`
+- `STORYSEED_BIN`: override the packaged runtime binary path
+- `STORYSEED_PACKAGE_BINARY`: override which binary gets bundled during `pip install`
+- `STORYSEED_LICENSE_KEY`: Pro license key
+- `STORYSEED_LICENSE_PROVIDER`: `creem`, `mcp_marketplace`, or `offline`
+- `STORYSEED_PRODUCT_SLUG`: product slug for hosted license providers
+- `STORYSEED_OFFLINE_KEY`: accepted key when `STORYSEED_LICENSE_PROVIDER=offline`
 
 ### Launcher diagnostics
 
 After reinstalling, these commands help confirm which Rust binary the Python launcher is using:
 
 ```powershell
-omnidraw --print-binary-path
-omnidraw --launcher-diagnostics
+storyseed --print-binary-path
+storyseed --launcher-diagnostics
 ```
 
 ## Cursor MCP Configuration
@@ -349,8 +349,8 @@ omnidraw --launcher-diagnostics
 ```json
 {
   "mcpServers": {
-    "omnidraw": {
-      "command": "omnidraw",
+    "storyseed": {
+      "command": "storyseed",
       "args": []
     }
   }

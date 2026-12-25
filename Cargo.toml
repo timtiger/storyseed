@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/omnidraw-core", "crates/omnidraw-mcp"]
+members = ["crates/storyseed-core", "crates/storyseed-mcp"]
 resolver = "2"
 
 [workspace.package]
