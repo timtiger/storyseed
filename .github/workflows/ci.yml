@@ -1,8 +1,7 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
   pull_request:
     branches: [main]
 
@@ -12,42 +11,53 @@ permissions:
 jobs:
   rust:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-24.04, windows-latest, macos-15]
 
     runs-on: ${{ matrix.os }}
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.94.0
         with:
           components: clippy
 
       - name: Cargo clippy
         env:
           CARGO_TARGET_DIR: target
-        run: cargo clippy --workspace --all-targets -- -D warnings -A dead_code -A clippy::derivable_impls -A clippy::needless_range_loop -A clippy::too_many_arguments
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings -A dead_code -A clippy::derivable_impls -A clippy::needless_range_loop -A clippy::too_many_arguments
 
       - name: Cargo test
         env:
           CARGO_TARGET_DIR: target
-        run: cargo test --workspace
+        run: cargo test --locked --workspace
 
-  python:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Check Python package metadata
-        working-directory: packages/storyseed-python
+      - name: Build and test installed wheel
+        timeout-minutes: 30
+        shell: bash
+        env:
+          CARGO_TARGET_DIR: target
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
         run: |
-          pip install build
-          python -m build --sdist
+          cargo build --locked --release --bin storyseed
+          python -m pip install build twine
+          binary=target/release/storyseed
+          if [[ "$RUNNER_OS" == Windows ]]; then binary+=.exe; fi
+          python scripts/package-release.py "$binary" dist "$GITHUB_RUN_NUMBER"
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: wheel-${{ matrix.os }}
+          path: dist/storyseed-*.whl
+          if-no-files-found: error
+          overwrite: true

@@ -2,115 +2,65 @@ name: Release to PyPI
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            rust-target: x86_64-pc-windows-msvc
-            binary: storyseed.exe
-            plat-name: win_amd64
-          - os: macos-latest
-            rust-target: aarch64-apple-darwin
-            binary: storyseed
-            plat-name: macosx_11_0_arm64
-          - os: ubuntu-latest
-            rust-target: x86_64-unknown-linux-gnu
-            binary: storyseed
-            plat-name: manylinux_2_17_x86_64
-
-    runs-on: ${{ matrix.os }}
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.rust-target }}
-
-      - name: Build Rust binary
-        env:
-          CARGO_TARGET_DIR: target
-        run: cargo build --bin storyseed --release --target ${{ matrix.rust-target }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install Python build tools
-        run: pip install build wheel setuptools
-
-      - name: Verify Rust binary exists
-        run: ls -la target/${{ matrix.rust-target }}/release/${{ matrix.binary }}
-        shell: bash
-
-      - name: Build wheel
-        working-directory: packages/storyseed-python
-        env:
-          STORYSEED_PACKAGE_BINARY: ${{ github.workspace }}/target/${{ matrix.rust-target }}/release/${{ matrix.binary }}
-          STORYSEED_PLAT_NAME: ${{ matrix.plat-name }}
-        run: python -m build --wheel --no-isolation
-
-      - name: Upload wheel artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: wheel-${{ matrix.plat-name }}
-          path: packages/storyseed-python/dist/*.whl
-
-  sdist:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install build tools
-        run: pip install build
-
-      - name: Build sdist
-        working-directory: packages/storyseed-python
-        run: python -m build --sdist
-
-      - name: Upload sdist artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: sdist
-          path: packages/storyseed-python/dist/*.tar.gz
+  verify:
+    uses: ./.github/workflows/ci.yml
 
   publish:
-    needs: [build, sdist]
+    needs: verify
     runs-on: ubuntu-latest
+    environment: pypi
     permissions:
       contents: read
-
+      id-token: write
     steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
+          pattern: wheel-*
           path: dist
           merge-multiple: true
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Require three wheels for the same version
+        shell: python
+        run: |
+          from pathlib import Path
+          files = list(Path("dist").iterdir())
+          versions = {p.name.split("-")[1] for p in files}
+          if len(versions) != 1:
+              raise ValueError("Expected exactly one version")
+          tags = ["win_amd64", "manylinux_2_39_x86_64", "macosx_11_0_arm64"]
+          expected = {f"storyseed-{next(iter(versions))}-py3-none-{tag}.whl" for tag in tags}
+          if {p.name for p in files} != expected:
+              raise ValueError("Incomplete release")
+
+      - name: Publish wheels to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          python-version: "3.12"
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          skip-existing: true
 
-      - name: Install twine
-        run: pip install twine
-
-      - name: Publish to PyPI
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
-        run: twine upload dist/*
+      - name: Verify published files against local hashes
+        shell: python
+        run: |
+          import hashlib, json, time, urllib.request
+          from pathlib import Path
+          files = list(Path("dist").glob("*.whl"))
+          version = files[0].name.split("-")[1]
+          expected = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+          for attempt in range(12):
+              try:
+                  with urllib.request.urlopen(f"https://pypi.org/pypi/storyseed/{version}/json", timeout=10) as response:
+                      actual = {item["filename"]: item["digests"]["sha256"] for item in json.load(response)["urls"]}
+                  if actual == expected:
+                      print(f"Verified StorySeed {version} on PyPI")
+                      break
+              except OSError as error:
+                  print(error)
+              time.sleep(10)
+          else:
+              raise RuntimeError("PyPI files did not match this build")
