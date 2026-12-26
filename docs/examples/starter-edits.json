@@ -1,4 +1,9 @@
 {
+  "food": {
+    "starter_toppings": ["mushroom", "tomato", "corn", "tofu", "scallion", "egg"],
+    "starter_colors": {"rim":"#344978","broth":"#D28336","noodles":"#FFE99F","chopsticks":"#84382E"},
+    "background": "#367878"
+  },
   "map": {
     "starter_text": {"title":"海岸观鸟步道","subtitle":"COAST WALK   /   06"},
     "starter_route": [

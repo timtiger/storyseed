@@ -25,7 +25,7 @@ impl Placement {
                 "x" | "cx" | "x1" | "x2" => self.x,
                 "y" | "cy" | "y1" | "y2" => self.y,
                 "width" | "height" | "rx" | "ry" | "radius" | "font_size" => 0.,
-                "vertices" => {
+                "vertices" | "points" => {
                     for point in val.as_array_mut().context("polygon vertices")? {
                         for (i, delta) in [self.x, self.y].into_iter().enumerate() {
                             point[i] =

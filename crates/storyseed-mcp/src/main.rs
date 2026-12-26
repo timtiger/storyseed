@@ -69,7 +69,7 @@ enum Resolution {
 struct CreateCompositionArgs {
     /// Human-readable composition name.
     name: String,
-    /// Editable example. Only map, diagram, chart, comic, poster and ui can also take a size or preset.
+    /// Editable example. Only food, map, diagram, chart, comic, poster and ui can also take a size or preset.
     /// Omit size for the original design. Ask help with the same options for steps.
     starter: Option<Starter>,
     #[serde(flatten)]
@@ -103,7 +103,7 @@ impl CreateCompositionArgs {
             let page = starter.sized(&self.size)?;
             return Ok((page.width, page.height));
         }
-        anyhow::ensure!(self.edits.is_empty(), "starter_route, starter_steps, starter_data, starter_text, starter_colors and starter_figures require a starter");
+        anyhow::ensure!(self.edits.is_empty(), "starter_toppings, starter_route, starter_steps, starter_data, starter_text, starter_colors and starter_figures require a starter");
         self.size.dimensions()
     }
 }
@@ -1083,7 +1083,7 @@ impl StorySeedServer {
 
     #[tool(
         name = "create_composition",
-        description = "Create an editable canvas from a starter (map, diagram, chart, comic, poster and ui also accept sizing), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id. Free tier limited to 2 compositions."
+        description = "Create an editable canvas from a starter (food, map, diagram, chart, comic, poster and ui also accept sizing), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id. Free tier limited to 2 compositions."
     )]
     fn create_composition(
         &self,
@@ -1392,7 +1392,7 @@ impl StorySeedServer {
 
 ## Editable starters
 After create_project try create_composition with {"name":"Sketch","starter":"comic"}.
-Use get_canvas to inspect it. Only map, diagram, chart, comic, poster and ui accept a custom size or preset (short edge >=320px, aspect ratio 2:5 to 5:2).
+Use get_canvas to inspect it. Only food, map, diagram, chart, comic, poster and ui accept a custom size or preset (short edge >=320px, aspect ratio 2:5 to 5:2).
 Try {"name":"Festival","starter":"poster","resolution":"4k","portrait":true} or {"name":"Tour","starter":"ui","width":960,"height":960}.
 For comic, left and right become top and bottom on square or portrait pages. Keep starter_figures bounds in the original 960x540 design percentages.
 Pass the same sizing options to help for matching steps. Omit dimensions for all other starters.
@@ -1406,6 +1406,7 @@ For a single series use {"name":"Change","starter":"chart","starter_data":[["A",
 Pass 1-12 label/number pairs in display order. Omit starter_data for sample values. See help with starter chart for axis ticks and orientation.
 For an ordered flow use {"name":"Review","starter":"diagram","starter_steps":["Draft",{"title":"Review","detail":"Check labels"},"Export"]}.
 Use 2-10 steps. Set starter_text.title and subtitle for the page. Follow numbered arrows, alternating direction on successive rows. No automatic branches.
+For noodles use {"name":"Lunch","starter":"food","starter_toppings":["egg","mushroom","nori"]}. Up to 6 portions, repeats OK, [] for plain. Ask help with starter food and compact:true for choices.
 For a schematic route use {"name":"Walk","starter":"map","starter_route":["Gate","Bridge","Hill"]}.
 Or position 2-10 stops with optional bends: [["Gate",5,80],[45,80],["Hill",90,10]]. Coordinates 0-100 from top left, not GPS. Up to 32 total points. No navigation.
 See the starter enum for choices. Product details are examples.

@@ -118,7 +118,33 @@
 |---|---|---|
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
-[八份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+[九份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 给汤面换配料
+
+在已有项目中把下方参数交给 `create_composition`。要先看菜单，用 `help` 查询 `{"starter":"food","compact":true}`。
+
+```json
+{
+  "name": "香菇番茄面",
+  "starter": "food",
+  "width": 960,
+  "height": 540,
+  "starter_toppings": ["mushroom", "tomato", "corn", "tofu", "scallion", "egg"],
+  "starter_colors": {"rim":"#344978","broth":"#D28336","noodles":"#FFE99F","chopsticks":"#84382E"},
+  "background": "#367878"
+}
+```
+
+![香菇番茄面横版](examples/starters/food-wide.png)
+
+| 方形 | 竖版 |
+|---|---|
+| ![方形汤面](examples/starters/food-square.png) | ![竖版汤面](examples/starters/food-tall.png) |
+
+- 可选溏心蛋 `egg`、叉烧 `pork`、葱花 `scallion`、海苔 `nori`、香菇 `mushroom`、玉米 `corn`、番茄 `tomato` 和豆腐 `tofu`。省略列表使用默认搭配，传 `[]` 去掉所有配料。最多六份，双份蛋写成 `["egg","egg"]`。
+- 单份居中，多份按列表顺时针排列。份数相同时只改一项，其余位置保持不变。每份配料有独立绘制步骤。用相同参数查询 `help`，去掉 `name`，可取回完整步骤。`food.bowl` 和 `food.portions` 用像素表示圆心横坐标、纵坐标和半径。
+- 默认 720 × 720。长边达到短边的 1.4 倍时，筷子和蘸碟移到右侧或下方。可用 `"resolution":"4k","portrait":true` 替代宽高。用 `rim` 同时调整碗碟边色，`broth`、`noodles`、`chopsticks` 分别控制汤、面和筷身。当前只支持俯视汤面。
 
 ## 按站点绘制路线示意图
 
@@ -291,7 +317,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。除 `map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|

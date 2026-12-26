@@ -88,16 +88,16 @@ pub(super) struct Page {
 
 impl Starter {
     fn responsive(self) -> bool {
-        matches!(self, Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
+        matches!(self, Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
     }
 
     pub fn sized(self, size: &CanvasSize) -> Result<Page> {
         let mut page = self.page();
         if size.specified() {
-            anyhow::ensure!(self.responsive(), "only map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
+            anyhow::ensure!(self.responsive(), "only food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
             let (w, h) = size.dimensions()?;
             anyhow::ensure!(w.min(h) >= 320 && w.max(h) * 2 <= w.min(h) * 5,
-                "map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
+                "food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
             (page.width, page.height) = (w, h);
         }
         Ok(page)
@@ -158,6 +158,7 @@ impl Starter {
 mod chart;
 mod comic;
 mod diagram;
+mod food;
 mod layout;
 mod route;
 mod responsive;
@@ -167,6 +168,10 @@ type Labels = Fields<String>;
 
 #[derive(Debug, Default, Deserialize, JsonSchema)]
 pub(super) struct Overrides {
+    /// Food only. Up to six portions in clockwise order. Repeat for extra portions, [] for plain noodles.
+    #[serde(default, deserialize_with = "food::read_toppings", skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Vec<food::Topping>", length(max = 6))]
+    starter_toppings: Option<Vec<food::Topping>>,
     /// Map only. Either 2-10 stop names, or [name,x,y] stops with optional [x,y] bends.
     /// Coordinates run from 0 to 100, left to right and top to bottom. Schematic only.
     #[serde(default, deserialize_with = "route::read_route", skip_serializing_if = "Option::is_none")]
@@ -214,6 +219,10 @@ struct FigureEdit {
 #[derive(Default, Serialize)]
 struct Slots {
     #[serde(skip_serializing_if = "Option::is_none")]
+    starter_toppings: Option<Vec<food::Topping>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    food: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     starter_route: Option<Vec<route::Waypoint>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     map: Option<Value>,
@@ -246,7 +255,8 @@ fn known<T, U>(what: &str, edits: &Fields<T>, defaults: &Fields<U>) -> Result<()
 
 impl Overrides {
     pub(super) fn is_empty(&self) -> bool {
-        self.starter_data.is_none()
+        self.starter_toppings.is_none()
+            && self.starter_data.is_none()
             && self.starter_route.is_none()
             && self.starter_steps.is_none()
             && self.starter_text.is_empty()
@@ -427,6 +437,7 @@ impl Overrides {
 }
 impl Page {
     fn steps(&self, id: &str, edits: &Overrides) -> Result<(Vec<Step>, Slots)> {
+        anyhow::ensure!(edits.starter_toppings.is_none() || matches!(self.starter, Starter::Food), "starter_toppings requires starter food");
         anyhow::ensure!(edits.starter_route.is_none() || matches!(self.starter, Starter::Map), "starter_route requires starter map");
         anyhow::ensure!(edits.starter_steps.is_none() || matches!(self.starter, Starter::Diagram), "starter_steps requires starter diagram");
         if matches!(self.starter, Starter::Chart) {
@@ -438,6 +449,9 @@ impl Page {
         }
         if matches!(self.starter, Starter::Map) {
             return route::recipe(self, id, edits);
+        }
+        if matches!(self.starter, Starter::Food) {
+            return food::recipe(self, id, edits);
         }
         let mut steps: Vec<Step> = if let Some(tool) = self.study {
             let calls = match serde_json::from_str(self.source)? {
@@ -537,7 +551,7 @@ mod tests {
 
     #[test]
     fn create_and_help_agree_on_responsive_sizes_and_rejections() {
-        for name in ["map", "diagram", "chart", "comic", "poster", "ui"] {
+        for name in ["food", "map", "diagram", "chart", "comic", "poster", "ui"] {
             for (mut args, expected) in [
                 (json!({"resolution":"8k"}), Some((7680, 4320))),
                 (json!({"resolution":"4k","portrait":true}), Some((2160, 3840))),
@@ -568,6 +582,36 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn food_menu_accepts_plain_and_double_portions() {
+        let page = Starter::Food.page();
+        let sample = page.instructions(true, &Overrides::default()).unwrap();
+        assert_eq!(sample["food"]["choices"].as_array().unwrap().len(), 8);
+        for items in [json!([]), json!(["egg", "egg"]), sample["starter_toppings"].clone()] {
+            let edits = serde_json::from_value(json!({"starter_toppings":items})).unwrap();
+            let result = page.instructions(false, &edits).unwrap();
+            assert_eq!(result["starter_toppings"], items);
+            assert_eq!(result["food"]["portions"].as_array().unwrap().len(), items.as_array().unwrap().len());
+            assert!(Starter::Map.page().instructions(true, &edits).is_err());
+        }
+    }
+
+    #[test]
+    fn food_rejects_invalid_menus_and_unrelated_edits() {
+        for items in [json!(null), json!(["unknown"]), json!("egg"), json!(vec!["egg"; 7])] {
+            let edits = serde_json::from_value(json!({"starter_toppings":items}));
+            if let Ok(edits) = edits {
+                assert!(Starter::Food.page().instructions(true, &edits).is_err());
+            }
+        }
+        let args: CreateCompositionArgs = serde_json::from_value(
+            json!({"name":"plain","width":600,"height":600,"starter_toppings":[]})
+        ).unwrap();
+        assert!(args.dimensions().is_err());
+        let edits = serde_json::from_value(json!({"starter_data":[["A",2]]})).unwrap();
+        assert!(Starter::Food.page().instructions(true, &edits).is_err());
     }
 
     #[test]

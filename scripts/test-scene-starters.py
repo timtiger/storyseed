@@ -174,7 +174,65 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
-RESPONSIVE = ("map", "diagram", "chart", "comic", "poster", "ui")
+RESPONSIVE = ("food", "map", "diagram", "chart", "comic", "poster", "ui")
+
+
+def check_food_steps(recipe, items):
+    assert recipe["starter_toppings"] == items
+    cx, cy, radius = recipe["food"]["bowl"]
+    assert any(c["rx"] == c["ry"] and math.isclose(c["rx"], radius)
+               for c in recipe["steps"][0]["arguments"]["commands"] if c["type"] == "ellipse"
+               and math.isclose(c["cx"], cx) and math.isclose(c["cy"], cy))
+    portions = recipe["food"]["portions"]
+    assert len(portions) == len(items) == len(recipe["steps"]) - 2
+    for index, (x, y, r) in enumerate(portions):
+        assert math.hypot(x-cx, y-cy) + r < radius * .78
+        for u, v, other in portions[:index]:
+            assert math.hypot(x-u, y-v) > r + other
+
+
+def check_food_cases(binary):
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        s.call("create_project", parent_dir=tmp, project_name="food")
+        for invalid in [dict(starter="map", starter_toppings=[]),
+                        dict(starter="food", starter_colors={"rim": "pink"}),
+                        *(dict(starter="food", starter_toppings=v)
+                          for v in (None, "egg", ["fish"], ["egg"]*7))]:
+            for tool in ("help", "create_composition"):
+                args = invalid if tool == "help" else dict(invalid, name="invalid")
+                try:
+                    result = s.rpc("tools/call", name=tool, arguments=args)
+                except RuntimeError as error:
+                    assert "-32602" in str(error), error
+                else:
+                    assert result.get("isError"), args
+        assert s.call("get_project_info")["composition_count"] == 0
+        choices = s.call("help", starter="food", compact=True)["food"]["choices"]
+        for w, h in [(960, 540), (720, 720), (540, 960), (320, 800), (800, 320)]:
+            for count in range(7):
+                items = choices[:count]
+                recipe = s.call("help", starter="food", starter_toppings=items, width=w, height=h)
+                check_food_steps(recipe, items)
+
+        # Change one portion without disturbing the adjacent egg or the rest of the table.
+        def render(items):
+            args = dict(starter="food", starter_toppings=items)
+            cid = s.call("create_composition", name="meal", **args)["composition_id"]
+            return Image.open(io.BytesIO(s.call("get_canvas", composition_id=cid))).convert("RGB")
+
+        for i, item in enumerate(choices):
+            s.call("create_project", parent_dir=tmp, project_name=f"swap{i}")
+            items = ["egg"]*6
+            x, y, r = s.call("help", starter="food", starter_toppings=items)["food"]["portions"][i%6]
+            items[i%6] = item
+            before = render(items)
+            items[i%6] = choices[i-1]
+            diff = ImageChops.difference(before, render(items))
+            box = diff.getbbox()
+            assert box
+            assert all(math.hypot(px-x, py-y) <= r+2 for px in range(box[0], box[2])
+                       for py in range(box[1], box[3]) if diff.getpixel((px, py)) != (0, 0, 0))
+    print("Food: 35 layouts, 8 isolated swaps and invalid inputs OK")
 
 
 def check_comic_steps(recipe, labels, w, h):
@@ -461,7 +519,14 @@ def check_layout(binary, name, shape, size, output, large=False):
         assert (canvas["width"], canvas["height"]) == size
         commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
         assert all("block" not in c and "slot" not in c for c in commands)
-        if name == "map":
+        if name == "food":
+            assert compact["food"] == recipe["food"]
+            check_food_steps(recipe, options["starter_toppings"])
+            assert {c.get("fill") or c.get("color") for c in commands} >= {
+                options["starter_colors"][k] for k in ("broth", "rim", "chopsticks")}
+            assert all(c["color"] == options["starter_colors"]["noodles"]
+                       for c in recipe["steps"][1]["arguments"]["strokes"])
+        elif name == "map":
             assert compact["map"] == recipe["map"]
             check_route_steps(recipe, options["starter_route"])
         elif name == "comic":
@@ -609,6 +674,9 @@ if __name__ == "__main__":
         for tool in ("help", "create_composition"):
             assert {"starter_colors", "starter_figures", "starter_text", "starter_data", "width", "height",
                     "resolution", "portrait", "background"} <= schemas[tool]["properties"].keys()
+            menu = schemas[tool]["properties"]["starter_toppings"]
+            assert menu["type"] == "array" and menu["maxItems"] == 6
+            assert "starter_toppings" not in schemas[tool].get("required", [])
             route = schemas[tool]["properties"]["starter_route"]
             assert route["type"] == "array" and (route["minItems"], route["maxItems"]) == (2, 32)
             assert "starter_route" not in schemas[tool].get("required", [])
@@ -618,6 +686,7 @@ if __name__ == "__main__":
             series = schemas[tool]["properties"]["starter_data"]
             assert series["type"] == "array" and (series["minItems"], series["maxItems"]) == (1, 12)
             assert "starter_data" not in schemas[tool].get("required", [])
+    check_food_cases(binary)
     check_route_cases(binary, args.output)
     check_diagram_cases(binary, args.output)
     check_chart_cases(binary, args.output)
@@ -626,6 +695,7 @@ if __name__ == "__main__":
             check_layout(binary, name, shape, size, args.output)
         # Either side of each layout switch and the two extreme aspect ratios.
         edges = {
+            "food": [(559, 400), (560, 400), (400, 559), (400, 560)],
             "map": [(849, 640), (850, 640)],
             "diagram": [(400, 400), (400, 401)],
             "chart": [(400, 400), (400, 401)],
