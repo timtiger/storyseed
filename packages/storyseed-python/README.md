@@ -7,20 +7,18 @@ The Python package and command are both `storyseed`. Projects are saved as `proj
 
 ## Install
 
-Replace the example path with the actual filename of your platform wheel.
-
 ```bash
-python -m pip install ./path/to/storyseed.whl
+python -m pip install --upgrade storyseed
 ```
 
-**Supported platforms:** Windows (x64), macOS (Apple Silicon), Linux (x64).
+**Supported platforms:** Windows (x64), macOS (Apple Silicon), Linux (x64, glibc 2.39+).
 
 ## Quick start
 
 1. Install StorySeed:
 
 ```bash
-python -m pip install ./path/to/storyseed.whl
+python -m pip install --upgrade storyseed
 ```
 
 2. Add to your MCP client config (Cursor, Claude Desktop, etc.):

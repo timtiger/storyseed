@@ -1,5 +1,11 @@
 # StorySeed 项目进度与交接
 
+## 2026-12-26 自动发版准备
+
+本地 release.yml 在每次 main push 后调用 ci.yml，为 Windows x64、Linux x64（glibc 2.39+）、macOS arm64 构建 wheel。补丁号为 pyproject.toml 的基础补丁号加发布工作流运行序号。PR 只做验证。三个平台全部通过后上传 PyPI 并回查 SHA256。不上传缺少原生引擎的 sdist。npm 暂缓。
+
+基于 24d84f3 的隔离副本移除重复属性，用 Rust 1.94.0 通过 Clippy，216 项测试通过、1 项忽略。Windows 模拟序号 1、2 的 wheel 通过 Twine 严格检查、独立安装、引擎哈希和 MCP 验证。actionlint、模拟缺包和哈希校验通过。未纳入并行菜单开发。首次上线前核对 PYPI_API_TOKEN 或 PyPI 可信发布配置（timtiger/storyseed、release.yml、环境 pypi），上线后核对三平台运行结果并从 PyPI 安装验证。
+
 更新于 2026-12-26。当前为首版静态图准备期。此页记录当前优先级和已验证范围，历史研发日志只用于追溯实验。
 
 ## Codeup（迁移历史）

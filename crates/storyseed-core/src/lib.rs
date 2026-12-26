@@ -2552,7 +2552,6 @@ impl Canvas {
     }
 
     #[allow(clippy::too_many_arguments)]
-    #[allow(clippy::too_many_arguments)]
     fn draw_stroke_gradient(
         &mut self,
         points: &[Point],
