@@ -176,7 +176,7 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
-RESPONSIVE = ("game", "interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
+RESPONSIVE = ("landscape", "game", "interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
 
 
 def check_product_steps(commands, options, w, h):
@@ -565,6 +565,43 @@ def check_chart_cases(binary, output):
     print("Chart zero, single, negative, decimal, 12 long labels and rejected inputs OK")
 
 
+def check_landscape_cases(binary):
+    """Only the sailboat and its reflection move when changing anchors."""
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        s.call("create_project", parent_dir=tmp, project_name="invalid")
+        for name, pct in [("landscape", 34), ("landscape", 71), ("game", 55)]:
+            args = dict(starter=name, starter_horizon=pct)
+            for tool in ("help", "create_composition"):
+                params = args if tool == "help" else dict(args, name="invalid")
+                assert s.rpc("tools/call", name=tool, arguments=params).get("isError"), params
+        assert s.call("get_project_info")["composition_count"] == 0
+        for w, h in [(320, 800), (800, 320), (721, 721), (960, 540), (540, 960)]:
+            for pct in (35, 70):
+                s.call("create_project", parent_dir=tmp, project_name=f"lake-{w}-{h}-{pct}")
+                images, boxes = [], []
+                for side in ("left", "right"):
+                    args = dict(starter="landscape", width=w, height=h,
+                                starter_horizon=pct, starter_anchor=side)
+                    info = s.call("help", compact=True, **args)
+                    frame = info["landscape_layout"]
+                    assert frame["horizon_y"] == math.floor(h*pct/100 + 0.5)
+                    x, y, bw, bh = frame["boat"]
+                    assert 0 < x < x+bw < w and frame["horizon_y"] < y < y+bh < h
+                    boxes.append((math.floor(x), math.floor(y), math.ceil(x+bw), math.ceil(y+bh)))
+                    cid = s.call("create_composition", name=side, **args)["composition_id"]
+                    img = Image.open(io.BytesIO(s.call("get_canvas", composition_id=cid))).convert("RGB")
+                    sx, sy, _ = frame["sun"]
+                    for key, point in [("sun", (int(sx), int(sy))), ("lake", (w//2, int(frame["horizon_y"])+1))]:
+                        assert bytes(img.getpixel(point)) == bytes.fromhex(info["starter_colors"][key][1:])
+                    images.append(img)
+                diff = ImageChops.difference(*images)
+                for box in boxes:
+                    assert diff.crop(box).getbbox(), (w, h, pct, box)
+                    diff.paste((0, 0, 0), box)
+                assert not diff.getbbox(), (w, h, pct, diff.getbbox())
+    print("Landscape: 10 horizon and anchor comparisons OK")
+
+
 def check_game_cases(binary):
     """Moving the sprite changes only the two involved platforms' contents."""
     palette = EDITS["game"]["starter_colors"]
@@ -856,7 +893,17 @@ def check_layout(binary, name, shape, size, output, large=False):
         assert (canvas["width"], canvas["height"]) == size
         commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
         assert all("block" not in c and "slot" not in c for c in commands)
-        if name == "game":
+        if name == "landscape":
+            frame = compact["landscape_layout"]
+            assert frame == recipe["landscape_layout"] and frame["anchor"] == "left"
+            sun = commands[1]
+            assert [sun["cx"], sun["cy"], sun["rx"]] == frame["sun"]
+            assert sun["rx"] == sun["ry"] and sun["fill"] == options["starter_colors"]["sun"]
+            water = recipe["steps"][2]["arguments"]["commands"][0]
+            assert water["y"] == frame["horizon_y"] == math.floor(h*frame["starter_horizon"]/100+0.5)
+            assert water["height"] + water["y"] == h and water["width"] == w
+            assert "color_slot" not in json.dumps(recipe["steps"])
+        elif name == "game":
             frame = compact["game_layout"]
             assert frame == recipe["game_layout"] and frame["starter_platform"] == 2
             assert frame["climb"] == (w < 1.2*h)
@@ -1085,6 +1132,8 @@ if __name__ == "__main__":
         for tool in ("help", "create_composition"):
             assert {"starter_colors", "starter_figures", "starter_text", "starter_data", "width", "height",
                     "resolution", "portrait", "background"} <= schemas[tool]["properties"].keys()
+            horizon = schemas[tool]["properties"]["starter_horizon"]
+            assert (horizon["minimum"], horizon["maximum"]) == (35, 70)
             menu = schemas[tool]["properties"]["starter_toppings"]
             assert menu["type"] == "array" and menu["maxItems"] == 6
             assert "starter_toppings" not in schemas[tool].get("required", [])
@@ -1099,6 +1148,7 @@ if __name__ == "__main__":
             assert "starter_data" not in schemas[tool].get("required", [])
     check_product_pixels(binary)
     check_food_cases(binary)
+    check_landscape_cases(binary)
     check_game_cases(binary)
     check_interior_cases(binary)
     check_transport_cases(binary)
@@ -1113,6 +1163,7 @@ if __name__ == "__main__":
             check_layout(binary, name, shape, size, args.output)
         # Either side of each layout switch and the two extreme aspect ratios.
         edges = {
+            "landscape": [(399, 400), (400, 400), (401, 400)],
             "game": [(479, 400), (480, 400), (481, 400), (320, 320), (321, 799)],
             "interior": [(799, 640), (800, 640), (801, 640), (953, 640), (954, 640), (955, 640),
                          (400, 550), (400, 551)],

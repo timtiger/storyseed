@@ -1,4 +1,15 @@
 {
+  "landscape": {
+    "background":"#A7CDE0",
+    "starter_anchor":"left",
+    "starter_colors":{
+      "glow":"#D0DFDF", "sun":"#FFF3CC", "cloud":"#F1E4D8", "birds":"#34395F",
+      "ridge":"#A194B2", "hills":"#646597", "foothills":"#374871", "lake":"#4988A0",
+      "light":"#FDE1AC", "waves":"#88C4C6", "shore":"#132B42", "hull":"#172638",
+      "trim":"#C84B33", "flag":"#C83B39", "sail":"#FFF8E2", "fold":"#FFCD9D",
+      "jib":"#F36B41", "shadow":"#214461"
+    }
+  },
   "game": {
     "background":"#162840",
     "starter_platform":2,
