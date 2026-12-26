@@ -118,7 +118,36 @@
 |---|---|---|
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
-[十三份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+[十四份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 浮岛游戏场景
+
+在已有项目中调用 `create_composition`。下面的示例把小旅人放在第二座浮岛上，另外三座各有一颗宝石。
+
+```json
+{
+  "name": "月桥上的旅人",
+  "starter": "game",
+  "width": 960,
+  "height": 540,
+  "starter_platform": 2
+}
+```
+
+![默认配色，第一座浮岛](examples/starters/game.png)
+
+上图为默认画幅、第一座浮岛。下图在示例参数上应用了[改稿参数](examples/starter-edits.json)里 `game` 的配色，包括天空底色 `background`，旅人站在第二座浮岛。
+
+![横版城堡和浮岛](examples/starters/game-wide.png)
+
+| 方形 720 × 720 | 竖版 540 × 960 |
+|---|---|
+| ![方形浮岛](examples/starters/game-square.png) | ![竖版浮岛](examples/starters/game-tall.png) |
+
+- 默认画布为 800 × 480。宽高比达到 1.2 时，四座浮岛从左到右逐级升高。较窄的画幅中，路线从左下角折返向上，第二座岛上的旅人转向左边。生成 4K 竖版时，用 `"resolution":"4k","portrait":true` 替换宽高。
+- `starter_platform` 按从低到高的顺序取 1 至 4，省略时选 1。换站位会把原位置的旅人换成宝石。可用 `starter_colors` 调整帽衫 `hood`、围巾 `scarf`、宝石 `gem`、草面 `grass` 和城堡灯光 `lights` 等颜色。
+- 去掉 `name`，用相同参数调用 `help` 并添加 `"compact":true`。`game_layout.landings` 按编号给出四个草面中心的像素坐标 `[x,y]`，`platform_width` 是草面宽度，`pixel` 是角色每格的设计像素尺寸，`climb` 表示是否折返向上。
+- 完整帮助按天空、城堡湖面、浮岛、角色与宝石返回四组可编辑指令。当前输出是静态场景插画，平台数量固定，未模拟跳跃物理或碰撞。
 
 ## 窗边客厅换画幅
 
@@ -509,7 +538,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。除 `interior`、`transport`、`portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `game`、`interior`、`transport`、`portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|

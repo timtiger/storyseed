@@ -1,4 +1,15 @@
 {
+  "game": {
+    "background":"#162840",
+    "starter_platform":2,
+    "starter_colors":{
+      "dusk":"#15425C", "sky":"#1C6479", "mist":"#248996", "glow":"#56B6B2",
+      "horizon":"#A6E4C7", "moon":"#FFF4BF", "star":"#F2FFF2", "stone":"#216072",
+      "castle":"#142F4A", "lights":"#FFCB69", "shadow":"#0D1A36", "rock":"#44436B",
+      "water":"#174968", "waves":"#297593", "grass":"#FBB767", "moss":"#BB5363",
+      "hood":"#F66744", "boots":"#B53550", "mask":"#271939", "scarf":"#FFD962", "gem":"#54FFE0"
+    }
+  },
   "interior": {
     "background":"#ECA47F",
     "starter_colors": {

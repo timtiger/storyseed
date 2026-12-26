@@ -88,16 +88,16 @@ pub(super) struct Page {
 
 impl Starter {
     fn responsive(self) -> bool {
-        matches!(self, Self::Interior | Self::Transport | Self::Portrait | Self::Logo | Self::Education | Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
+        matches!(self, Self::Game | Self::Interior | Self::Transport | Self::Portrait | Self::Logo | Self::Education | Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
     }
 
     pub fn sized(self, size: &CanvasSize) -> Result<Page> {
         let mut page = self.page();
         if size.specified() {
-            anyhow::ensure!(self.responsive(), "only interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
+            anyhow::ensure!(self.responsive(), "only game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
             let (w, h) = size.dimensions()?;
             anyhow::ensure!(w.min(h) >= 320 && w.max(h) * 2 <= w.min(h) * 5,
-                "interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
+                "game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
             (page.width, page.height) = (w, h);
         }
         Ok(page)
@@ -160,6 +160,7 @@ mod comic;
 mod diagram;
 mod education;
 mod food;
+mod game;
 mod layout;
 mod logo;
 mod portrait;
@@ -182,6 +183,10 @@ type Labels = Fields<String>;
 
 #[derive(Debug, Default, Deserialize, JsonSchema)]
 pub(super) struct Overrides {
+    /// Game only. Choose the traveler's platform from 1 (start, default) to 4 (highest).
+    #[serde(default)]
+    #[schemars(range(min = 1, max = 4))]
+    starter_platform: Option<u8>,
     /// Portrait or transport only. Position the subject within the available horizontal space.
     #[serde(default)]
     starter_anchor: Option<Anchor>,
@@ -236,6 +241,8 @@ struct FigureEdit {
 #[derive(Default, Serialize)]
 struct Slots {
     #[serde(skip_serializing_if = "Option::is_none")]
+    game_layout: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     interior_layout: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     transport_layout: Option<Value>,
@@ -282,7 +289,8 @@ fn known<T, U>(what: &str, edits: &Fields<T>, defaults: &Fields<U>) -> Result<()
 
 impl Overrides {
     pub(super) fn is_empty(&self) -> bool {
-        self.starter_anchor.is_none()
+        self.starter_platform.is_none()
+            && self.starter_anchor.is_none()
             && self.starter_toppings.is_none()
             && self.starter_data.is_none()
             && self.starter_route.is_none()
@@ -468,6 +476,7 @@ impl Overrides {
 }
 impl Page {
     fn steps(&self, id: &str, edits: &Overrides) -> Result<(Vec<Step>, Slots)> {
+        anyhow::ensure!(edits.starter_platform.is_none() || matches!(self.starter, Starter::Game), "starter_platform requires starter game");
         anyhow::ensure!(edits.starter_anchor.is_none() || matches!(self.starter, Starter::Portrait | Starter::Transport), "starter_anchor requires starter portrait or transport");
         anyhow::ensure!(edits.starter_toppings.is_none() || matches!(self.starter, Starter::Food), "starter_toppings requires starter food");
         anyhow::ensure!(edits.starter_route.is_none() || matches!(self.starter, Starter::Map), "starter_route requires starter map");
@@ -487,6 +496,9 @@ impl Page {
         }
         if matches!(self.starter, Starter::Education) {
             return education::recipe(self, id, edits);
+        }
+        if matches!(self.starter, Starter::Game) {
+            return game::recipe(self, id, edits);
         }
         if matches!(self.starter, Starter::Interior) {
             return interior::recipe(self, id, edits);
@@ -597,7 +609,7 @@ mod tests {
 
     #[test]
     fn create_and_help_agree_on_responsive_sizes_and_rejections() {
-        for name in ["interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
+        for name in ["game", "interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
             for (mut args, expected) in [
                 (json!({"resolution":"8k"}), Some((7680, 4320))),
                 (json!({"resolution":"4k","portrait":true}), Some((2160, 3840))),

@@ -176,7 +176,7 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
-RESPONSIVE = ("interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
+RESPONSIVE = ("game", "interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
 
 
 def check_product_steps(commands, options, w, h):
@@ -565,6 +565,53 @@ def check_chart_cases(binary, output):
     print("Chart zero, single, negative, decimal, 12 long labels and rejected inputs OK")
 
 
+def check_game_cases(binary):
+    """Moving the sprite changes only the two involved platforms' contents."""
+    palette = EDITS["game"]["starter_colors"]
+    boots, grass, gem = [tuple(bytes.fromhex(palette[key][1:])) for key in ("boots", "grass", "gem")]
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        schemas = {t["name"]: t["inputSchema"] for t in s.rpc("tools/list")["tools"]}
+        for name in ("help", "create_composition"):
+            slot = schemas[name]["properties"]["starter_platform"]
+            assert (slot["minimum"], slot["maximum"]) == (1, 4)
+            assert "starter_platform" not in schemas[name].get("required", [])
+        s.call("create_project", parent_dir=tmp, project_name="bad-platform")
+        for args in (dict(starter="game", starter_platform=0), dict(starter="game", starter_platform=5),
+                     dict(starter="interior", starter_platform=2), dict(width=640, height=480, starter_platform=1)):
+            error = s.rpc("tools/call", name="create_composition", arguments=dict(name="invalid", **args))
+            assert error.get("isError"), args
+        assert s.call("get_project_info")["composition_count"] == 0
+        for w, h in [(320, 800), (800, 320), (720, 720), (479, 400), (480, 400), (960, 540)]:
+            for index in range(4):
+                s.call("create_project", parent_dir=tmp, project_name=f"game-{w}-{h}-{index}")
+                args = dict(EDITS["game"], starter="game", width=w, height=h, starter_platform=index+1)
+                frame = s.call("help", compact=True, **args)["game_layout"]
+                assert frame["starter_platform"] == index+1
+                points, p = frame["landings"], frame["pixel"]
+                cid = s.call("create_composition", name="level", **args)["composition_id"]
+                image = Image.open(io.BytesIO(s.call("get_canvas", composition_id=cid))).convert("RGB")
+                for i, (x, y) in enumerate(points):
+                    x, y = int(x), int(y)
+                    assert image.getpixel((x, y)) == grass
+                    if i == index:
+                        sign = -1 if frame["climb"] and i == 1 else 1
+                        for dx in (-1.5, 4.5):
+                            assert image.getpixel((int(x+sign*dx*p), y-1)) == boots
+                            assert image.getpixel((int(x+sign*dx*p), y)) == grass
+                    else:
+                        assert image.getpixel((x, int(y-6.5*p))) == gem
+                if index == 0:
+                    first = image
+                    continue
+                diff = ImageChops.difference(first, image)
+                for x, y in (points[0], points[index]):
+                    box = (round(x-8*p), round(y-16*p), round(x+8*p), int(y))
+                    assert diff.crop(box).getbbox()
+                    diff.paste((0, 0, 0), box)
+                assert not diff.getbbox()
+    print("Game: 24 platform contacts, gem positions and local edits OK")
+
+
 def check_interior_cases(binary):
     """Use an outdoor-only repaint to detect leaks through the frame or the furniture."""
     with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
@@ -809,7 +856,19 @@ def check_layout(binary, name, shape, size, output, large=False):
         assert (canvas["width"], canvas["height"]) == size
         commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
         assert all("block" not in c and "slot" not in c for c in commands)
-        if name == "interior":
+        if name == "game":
+            frame = compact["game_layout"]
+            assert frame == recipe["game_layout"] and frame["starter_platform"] == 2
+            assert frame["climb"] == (w < 1.2*h)
+            points = frame["landings"]
+            assert len(points) == 4 and all(a[1] > b[1] for a, b in zip(points, points[1:]))
+            for step in recipe["steps"]:
+                for c in step["arguments"]["commands"]:
+                    assert "color_slot" not in c
+                    if c["type"] == "rect":
+                        assert 0 <= c["x"] < c["x"]+c["width"] <= w
+                        assert 0 <= c["y"] < c["y"]+c["height"] <= h
+        elif name == "interior":
             frame = compact["interior_layout"]
             assert frame == recipe["interior_layout"] and frame["stacked"] == (w < 1.25*h)
             x, y, width, height = frame["sofa"]
@@ -1040,6 +1099,7 @@ if __name__ == "__main__":
             assert "starter_data" not in schemas[tool].get("required", [])
     check_product_pixels(binary)
     check_food_cases(binary)
+    check_game_cases(binary)
     check_interior_cases(binary)
     check_transport_cases(binary)
     check_portrait_cases(binary, args.output)
@@ -1053,6 +1113,7 @@ if __name__ == "__main__":
             check_layout(binary, name, shape, size, args.output)
         # Either side of each layout switch and the two extreme aspect ratios.
         edges = {
+            "game": [(479, 400), (480, 400), (481, 400), (320, 320), (321, 799)],
             "interior": [(799, 640), (800, 640), (801, 640), (953, 640), (954, 640), (955, 640),
                          (400, 550), (400, 551)],
             "transport": [(879, 600), (880, 600), (881, 600), (400, 626), (400, 630)],
