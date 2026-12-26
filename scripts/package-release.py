@@ -53,7 +53,7 @@ def build(binary: Path, output: Path, number: int) -> None:
     if number < 1:
         raise ValueError("Expected a positive workflow run number")
     with tempfile.TemporaryDirectory() as temp:
-        root = Path(temp)
+        root = Path(temp).resolve(strict=True)
         pkg = root / "package"
         shutil.copytree(source, pkg, ignore=shutil.ignore_patterns(
             "dist", "build", "*.egg-info", "__pycache__", "bin", ".venv"))
@@ -78,7 +78,7 @@ def build(binary: Path, output: Path, number: int) -> None:
         launcher = tools / ("storyseed.exe" if os.name == "nt" else "storyseed")
         os.environ.pop("STORYSEED_BIN", None)
         info = json.loads(subprocess.check_output([str(launcher), "--launcher-diagnostics"]))
-        installed = Path(info["binary_path"])
+        installed = Path(info["binary_path"]).resolve(strict=True)
         if info["launcher_version"] != version or not installed.is_relative_to(root / "install"):
             raise RuntimeError("Wrong launcher or binary location")
         if hashlib.sha256(installed.read_bytes()).digest() != hashlib.sha256(binary.read_bytes()).digest():
