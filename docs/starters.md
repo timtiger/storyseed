@@ -118,7 +118,35 @@
 |---|---|---|
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
-[十一份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+[十二份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 山湖公路取景
+
+在已有项目中调用 `create_composition`。车头朝右，选 `left` 能为前方的公路多留一点空间。
+
+```json
+{
+  "name": "山湖公路",
+  "starter": "transport",
+  "width": 960,
+  "height": 540,
+  "starter_anchor": "left",
+  "starter_colors": {"body": "#167B80", "stripe": "#50C4AD", "board": "#F89046"}
+}
+```
+
+下图使用[完整的日落配色](examples/starter-edits.json)中 `transport` 一组参数。`background` 控制天空，`ridge`、`shade`、`hills` 分别对应山脊、山体暗面和近山。湖面和倒影用 `lake`、`ripples` 调整。
+
+![日落时分的山湖公路](examples/starters/transport-wide.png)
+
+| 方形 720 × 720 | 竖版 540 × 960 |
+|---|---|
+| ![方形山湖公路](examples/starters/transport-square.png) | ![竖版远帆](examples/starters/transport-tall.png) |
+
+- 默认画幅为 960 × 600，车辆居中。可选 `left`、`center`、`right`。横向可移动距离受车底阴影限制，窄画幅下位置差异较小。
+- 生成 4K 竖版时，将宽高替换为 `"resolution":"4k","portrait":true`。车身和轮胎等比缩放，山湖背景铺满画面。车顶上方的可见湖面足够宽时会出现一艘帆船。
+- 将相同参数去掉 `name` 后传给 `help`，加上 `"compact":true` 可查看 `transport_layout`。`vehicle` 依次为车辆左边、顶边、宽、高的像素值，包含冲浪板，不含阴影。`road_top` 是路面上沿，`ground_y` 是轮胎落地线。完整帮助中，第一步绘制背景，第二步绘制车辆和阴影。
+- 当前起稿只有这一款侧视旅行车，切换位置时车头方向保持不变。
 
 ## 人物近景取景
 
@@ -134,7 +162,7 @@
 }
 ```
 
-`starter_anchor` 只用于人物近景，取值为 `left`、`center`（默认）或 `right`。肩部左右没有余量时三种取景一致。五官和耳饰等比缩放，窄长画幅会裁去部分肩部边缘、延伸衣身和门襟。当前起稿使用同一张人像，人物朝向和表情固定。
+`starter_anchor` 适用于人物近景和交通工具，取值为 `left`、`center`（默认）或 `right`。肩部左右没有余量时三种取景一致。五官和耳饰等比缩放，窄长画幅会裁去部分肩部边缘、延伸衣身和门襟。当前起稿使用同一张人像，人物朝向和表情固定。
 
 `"starter":"portrait"` 选择人像题材，布尔值 `"portrait":true` 用于切换预设分辨率的方向。例如下面的 4K 竖版可直接创建。自定义宽高与预设二选一，尺寸范围与[海报](#海报和界面换画幅)相同。
 
@@ -451,7 +479,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。除 `portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `transport`、`portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|

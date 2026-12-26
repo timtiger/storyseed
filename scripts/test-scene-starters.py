@@ -176,7 +176,7 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
-RESPONSIVE = ("portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
+RESPONSIVE = ("transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
 
 
 def check_product_steps(commands, options, w, h):
@@ -565,6 +565,42 @@ def check_chart_cases(binary, output):
     print("Chart zero, single, negative, decimal, 12 long labels and rejected inputs OK")
 
 
+def check_transport_cases(binary):
+    """Measure the van against a replay of just its landscape, including road contact."""
+    road = tuple(bytes.fromhex(EDITS["transport"]["starter_colors"]["road"][1:]))
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        for w, h in [(960, 540), (720, 720), (540, 960), (320, 800), (800, 320)]:
+            centers = []
+            for side in ("left", "center", "right"):
+                s.call("create_project", parent_dir=tmp, project_name=f"van-{w}-{h}-{side}")
+                args = dict(EDITS["transport"], starter="transport", width=w, height=h, starter_anchor=side)
+                recipe = s.call("help", **args)
+                frame = recipe["transport_layout"]
+                x, y, width, _ = frame["vehicle"]
+                centers.append(x + width / 2)
+                cid = s.call("create_composition", name="van", **args)["composition_id"]
+                image = Image.open(io.BytesIO(s.call("get_canvas", composition_id=cid))).convert("RGB")
+                if side == "left":
+                    landscape = recipe["steps"][0]
+                    bg = s.call("create_composition", name="road", **recipe["canvas"])["composition_id"]
+                    replay(s, [landscape], bg)
+                    bare = Image.open(io.BytesIO(s.call("get_canvas", composition_id=bg))).convert("RGB")
+                else:
+                    assert recipe["steps"][0] == landscape
+                bounds = ImageChops.difference(image, bare).getbbox()
+                ground = int(frame["ground_y"])
+                shadow = recipe["steps"][1]["arguments"]["commands"][0]
+                expected = (shadow["cx"]-shadow["rx"], y, shadow["cx"]+shadow["rx"], ground)
+                assert all(abs(a-b) < 2 for a, b in zip(bounds, expected)), (bounds, expected)
+                assert all(bare.getpixel((i, int(frame["road_top"])+2)) == road for i in range(w))
+                for wheel in recipe["steps"][1]["arguments"]["commands"][-10::5]:
+                    col = int(wheel["cx"])
+                    assert image.getpixel((col, ground-2)) == tuple(bytes.fromhex(wheel["fill"][1:]))
+                    assert image.getpixel((col, ground+2)) == road
+            assert centers[0] < centers[1] < centers[2] and math.isclose(centers[1], w/2)
+    print("Transport: 15 vehicle bounds, anchor and road contact checks OK")
+
+
 def check_portrait_cases(binary, output):
     """Check headroom, hem continuity and space for a speaker bio in the actual PNG."""
     colors = EDITS["portrait"]["starter_colors"]
@@ -740,7 +776,19 @@ def check_layout(binary, name, shape, size, output, large=False):
         assert (canvas["width"], canvas["height"]) == size
         commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
         assert all("block" not in c and "slot" not in c for c in commands)
-        if name == "portrait":
+        if name == "transport":
+            frame = compact["transport_layout"]
+            assert frame == recipe["transport_layout"] and frame["anchor"] == "left"
+            assert commands[0]["rx"] == commands[0]["ry"]
+            assert commands[0]["fill"] == options["starter_colors"]["sun"]
+            van = recipe["steps"][1]["arguments"]["commands"]
+            tires = [c for c in van if c["type"] == "ellipse" and c["rx"] == c["ry"]]
+            assert len(tires) == 10
+            for tire in tires[::5]:
+                assert tire["cy"] < frame["road_top"] < tire["cy"] + tire["ry"]
+                assert math.isclose(tire["cy"] + tire["ry"], frame["ground_y"])
+            assert any(c.get("fill") == options["starter_colors"]["body"] for c in van)
+        elif name == "portrait":
             frame = compact["portrait_layout"]
             assert frame == recipe["portrait_layout"] and frame["anchor"] == "right"
             assert frame["center_x"] >= w / 2
@@ -945,6 +993,7 @@ if __name__ == "__main__":
             assert "starter_data" not in schemas[tool].get("required", [])
     check_product_pixels(binary)
     check_food_cases(binary)
+    check_transport_cases(binary)
     check_portrait_cases(binary, args.output)
     check_logo_cases(binary, args.output)
     check_education_cases(binary)
@@ -956,6 +1005,7 @@ if __name__ == "__main__":
             check_layout(binary, name, shape, size, args.output)
         # Either side of each layout switch and the two extreme aspect ratios.
         edges = {
+            "transport": [(879, 600), (880, 600), (881, 600), (400, 626), (400, 630)],
             "portrait": [(639, 760), (640, 760), (560, 760), (560, 761), (560, 762)],
             "logo": [(559, 400), (560, 400)],
             "education": [(499, 400), (500, 400), (400, 599), (400, 600)],

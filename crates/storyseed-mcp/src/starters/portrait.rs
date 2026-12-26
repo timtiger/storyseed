@@ -1,18 +1,7 @@
 //! Frame the 640 × 760 bust without changing facial proportions.
-use super::{responsive::Placement, Page, Step, Tool};
+use super::{responsive::Placement, Anchor, Page, Step, Tool};
 use anyhow::{bail, Context, Result};
-use rmcp::schemars::{self, JsonSchema};
-use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-
-#[derive(Debug, Default, Clone, Copy, Deserialize, Serialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub(super) enum Anchor {
-    Left,
-    #[default]
-    Center,
-    Right,
-}
 
 fn crop_shoulders(cmd: &mut Value, shirt: bool, w: f64, h: f64, extend: bool) -> Result<()> {
     let points = cmd["points"].as_array_mut().context("shoulder points")?;

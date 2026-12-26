@@ -1,4 +1,14 @@
 {
+  "transport": {
+    "starter_anchor": "left",
+    "starter_colors": {
+      "sun":"#FFF2A8", "ridge":"#CC7270", "shade":"#A35269", "hills":"#784F72",
+      "lake":"#AB7081", "ripples":"#FFD998", "trees":"#372F51", "bank":"#ED9E60",
+      "road":"#504560", "markings":"#FFDCAB", "body":"#167B80", "stripe":"#50C4AD",
+      "glass":"#23344E", "glint":"#506081", "trim":"#FFEDCD", "board":"#F89046", "vents":"#154A5C"
+    },
+    "background":"#FFA76D"
+  },
   "portrait": {
     "starter_anchor": "right",
     "starter_colors": {
