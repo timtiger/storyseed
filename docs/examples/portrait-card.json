@@ -1,0 +1,10 @@
+{
+  "commands": [
+    {"type":"rect","x":62,"y":110,"width":46,"height":5,"fill":"#AC4236"},
+    {"type":"text","x":62,"y":154,"text":"FIELD NOTES    /    07","font_size":17,"font_weight":"bold","color":"#27518B"},
+    {"type":"text","x":58,"y":259,"text":"林  岚","font_size":74,"font_weight":"bold","color":"#222040"},
+    {"type":"text","x":62,"y":313,"text":"自然插画师  ·  观鸟人","font_size":24,"color":"#222040"},
+    {"type":"line","x1":62,"y1":360,"x2":376,"y2":360,"width":2,"color":"#69ACA9"},
+    {"type":"text","x":62,"y":402,"text":"用画笔记录海岸的四季","font_size":20,"color":"#27518B"}
+  ]
+}

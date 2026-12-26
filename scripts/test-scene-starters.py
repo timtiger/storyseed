@@ -176,7 +176,7 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
-RESPONSIVE = ("logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
+RESPONSIVE = ("portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
 
 
 def check_product_steps(commands, options, w, h):
@@ -565,6 +565,65 @@ def check_chart_cases(binary, output):
     print("Chart zero, single, negative, decimal, 12 long labels and rejected inputs OK")
 
 
+def check_portrait_cases(binary, output):
+    """Check headroom, hem continuity and space for a speaker bio in the actual PNG."""
+    colors = EDITS["portrait"]["starter_colors"]
+    bg = bytes.fromhex(EDITS["portrait"]["background"][1:])
+    shirt = bytes.fromhex(colors["shirt"][1:])
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        for w, h in [(960, 540), (640, 640), (320, 800), (800, 320), (560, 762)]:
+            centers = []
+            for side in ("left", "center", "right"):
+                s.call("create_project", parent_dir=tmp, project_name=f"head-{w}-{h}-{side}")
+                args = dict(EDITS["portrait"], starter="portrait", width=w, height=h, starter_anchor=side)
+                frame = s.call("help", compact=True, **args)["portrait_layout"]
+                centers.append(frame["center_x"])
+                cid = s.call("create_composition", name="profile", **args)["composition_id"]
+                image = s.call("get_canvas", composition_id=cid)
+                rgb = Image.open(io.BytesIO(image)).convert("RGB")
+                diff = ImageChops.difference(rgb, Image.new("RGB", rgb.size, tuple(bg)))
+                assert abs(diff.getbbox()[1] - frame["head"][1]) < 2
+                assert all(bytes(rgb.getpixel((int(frame["center_x"] + dx), h-1))) == shirt
+                           for dx in (-0.1*min(w, h), 0.1*min(w, h)))
+                box = frame["copy_area"]
+                if w <= h or side == "center":
+                    assert box is None
+                    continue
+                x, y, width, height = box
+                rect = (int(x), int(y), int(x+width), int(y+height))
+                assert not diff.crop(rect).getbbox(), (args, rect)
+                if (w, h, side) == (960, 540, "right"):
+                    path = Path(__file__).resolve().parents[1] / "docs/examples/portrait-card.json"
+                    overlay = json.loads(path.read_text(encoding="utf-8"))
+                    s.call("draw", composition_id=cid, **overlay)
+                    card = s.call("get_canvas", composition_id=cid)
+                    delta = ImageChops.difference(rgb, Image.open(io.BytesIO(card)).convert("RGB"))
+                    assert delta.crop(rect).getbbox()
+                    delta.paste(0, rect)
+                    assert not delta.getbbox()
+                    s.call("undo", composition_id=cid, steps=len(overlay["commands"]))
+                    assert image == s.call("get_canvas", composition_id=cid)
+                    s.call("redo", composition_id=cid, steps=len(overlay["commands"]))
+                    assert card == s.call("get_canvas", composition_id=cid)
+                    if output:
+                        output.mkdir(exist_ok=True, parents=True)
+                        (output / "portrait-card.png").write_bytes(card)
+            assert centers[1] == w/2 and centers == sorted(centers)
+            assert (centers[0] < centers[2]) == (w*760 > h*640)
+        try:
+            s.call("help", starter="portrait", starter_anchor="up")
+        except RuntimeError as exc:
+            assert "-32602" in str(exc) and "unknown variant" in str(exc)
+        else:
+            raise AssertionError("invalid portrait anchor accepted")
+        for invalid in ({"starter": "logo", "starter_anchor": "right"},
+                        {"starter_anchor": "left", "width": 640, "height": 640}):
+            error = s.rpc("tools/call", name="create_composition", arguments=dict(name="bad", **invalid))
+            assert error.get("isError"), invalid
+        assert s.call("get_project_info")["composition_count"] == 1
+    print("Portrait: 15 crops, reserved copy area and editable card OK")
+
+
 def check_logo_cases(binary, output):
     """Replay the mark, then each line separately to measure actual ink bounds."""
     cases = [
@@ -681,7 +740,18 @@ def check_layout(binary, name, shape, size, output, large=False):
         assert (canvas["width"], canvas["height"]) == size
         commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
         assert all("block" not in c and "slot" not in c for c in commands)
-        if name == "logo":
+        if name == "portrait":
+            frame = compact["portrait_layout"]
+            assert frame == recipe["portrait_layout"] and frame["anchor"] == "right"
+            assert frame["center_x"] >= w / 2
+            x, y, width, height = frame["head"]
+            assert 0 < x < x + width < w and 0 < y < y + height < h
+            assert math.isclose(width / height, 456 / 535)
+            assert commands[0]["rx"] == commands[0]["ry"]
+            assert commands[0]["fill"] == options["starter_colors"]["halo"]
+            assert all("block" not in cmd for step in recipe["steps"]
+                       for field in ("commands", "strokes") for cmd in step["arguments"].get(field, []))
+        elif name == "logo":
             assert compact["logo"] == recipe["logo"]
             assert compact["two_line_fields"] == ["name", "tagline"]
             wide = w * 5 >= h * 7
@@ -875,6 +945,7 @@ if __name__ == "__main__":
             assert "starter_data" not in schemas[tool].get("required", [])
     check_product_pixels(binary)
     check_food_cases(binary)
+    check_portrait_cases(binary, args.output)
     check_logo_cases(binary, args.output)
     check_education_cases(binary)
     check_route_cases(binary, args.output)
@@ -885,6 +956,7 @@ if __name__ == "__main__":
             check_layout(binary, name, shape, size, args.output)
         # Either side of each layout switch and the two extreme aspect ratios.
         edges = {
+            "portrait": [(639, 760), (640, 760), (560, 760), (560, 761), (560, 762)],
             "logo": [(559, 400), (560, 400)],
             "education": [(499, 400), (500, 400), (400, 599), (400, 600)],
             "product": [(499, 400), (500, 400), (400, 499), (400, 500)],

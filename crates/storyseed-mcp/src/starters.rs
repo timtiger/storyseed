@@ -88,16 +88,16 @@ pub(super) struct Page {
 
 impl Starter {
     fn responsive(self) -> bool {
-        matches!(self, Self::Logo | Self::Education | Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
+        matches!(self, Self::Portrait | Self::Logo | Self::Education | Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
     }
 
     pub fn sized(self, size: &CanvasSize) -> Result<Page> {
         let mut page = self.page();
         if size.specified() {
-            anyhow::ensure!(self.responsive(), "only logo, education, product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
+            anyhow::ensure!(self.responsive(), "only portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
             let (w, h) = size.dimensions()?;
             anyhow::ensure!(w.min(h) >= 320 && w.max(h) * 2 <= w.min(h) * 5,
-                "logo, education, product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
+                "portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
             (page.width, page.height) = (w, h);
         }
         Ok(page)
@@ -162,6 +162,7 @@ mod education;
 mod food;
 mod layout;
 mod logo;
+mod portrait;
 mod route;
 mod responsive;
 
@@ -170,6 +171,9 @@ type Labels = Fields<String>;
 
 #[derive(Debug, Default, Deserialize, JsonSchema)]
 pub(super) struct Overrides {
+    /// Portrait starter only. Position the subject when there is room beside the shoulders.
+    #[serde(default)]
+    starter_anchor: Option<portrait::Anchor>,
     /// Food only. Up to six portions in clockwise order. Repeat for extra portions, [] for plain noodles.
     #[serde(default, deserialize_with = "food::read_toppings", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Vec<food::Topping>", length(max = 6))]
@@ -221,6 +225,8 @@ struct FigureEdit {
 #[derive(Default, Serialize)]
 struct Slots {
     #[serde(skip_serializing_if = "Option::is_none")]
+    portrait_layout: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     logo: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     education: Option<Value>,
@@ -261,7 +267,8 @@ fn known<T, U>(what: &str, edits: &Fields<T>, defaults: &Fields<U>) -> Result<()
 
 impl Overrides {
     pub(super) fn is_empty(&self) -> bool {
-        self.starter_toppings.is_none()
+        self.starter_anchor.is_none()
+            && self.starter_toppings.is_none()
             && self.starter_data.is_none()
             && self.starter_route.is_none()
             && self.starter_steps.is_none()
@@ -446,6 +453,7 @@ impl Overrides {
 }
 impl Page {
     fn steps(&self, id: &str, edits: &Overrides) -> Result<(Vec<Step>, Slots)> {
+        anyhow::ensure!(edits.starter_anchor.is_none() || matches!(self.starter, Starter::Portrait), "starter_anchor requires starter portrait");
         anyhow::ensure!(edits.starter_toppings.is_none() || matches!(self.starter, Starter::Food), "starter_toppings requires starter food");
         anyhow::ensure!(edits.starter_route.is_none() || matches!(self.starter, Starter::Map), "starter_route requires starter map");
         anyhow::ensure!(edits.starter_steps.is_none() || matches!(self.starter, Starter::Diagram), "starter_steps requires starter diagram");
@@ -489,7 +497,9 @@ impl Page {
             args.insert("composition_id".into(), json!(id));
         }
         let mut defaults = edits.apply(&mut steps, self)?;
-        if matches!(self.starter, Starter::Comic) {
+        if matches!(self.starter, Starter::Portrait) {
+            defaults.portrait_layout = Some(portrait::arrange(self, &mut steps, edits.starter_anchor.unwrap_or_default())?);
+        } else if matches!(self.starter, Starter::Comic) {
             defaults.adjusted_figures = comic::arrange(self, &mut steps)?;
         } else if self.starter.responsive() {
             responsive::arrange(self, &mut steps)?;
@@ -566,7 +576,7 @@ mod tests {
 
     #[test]
     fn create_and_help_agree_on_responsive_sizes_and_rejections() {
-        for name in ["logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
+        for name in ["portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
             for (mut args, expected) in [
                 (json!({"resolution":"8k"}), Some((7680, 4320))),
                 (json!({"resolution":"4k","portrait":true}), Some((2160, 3840))),

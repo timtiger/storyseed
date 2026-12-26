@@ -1,4 +1,13 @@
 {
+  "portrait": {
+    "starter_anchor": "right",
+    "starter_colors": {
+      "halo":"#FFB977", "hair":"#222040", "shine":"#494374",
+      "skin":"#CC7956", "shade":"#A04D40", "shadow":"#713139",
+      "lips":"#86263B", "shirt":"#27518B", "collar":"#4A85B7", "gold":"#FFCC73"
+    },
+    "background":"#A8DCD8"
+  },
   "education": {
     "starter_text": {
       "title":"一滴水的旅行",

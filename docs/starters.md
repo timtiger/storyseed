@@ -118,7 +118,44 @@
 |---|---|---|
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
-[十份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+[十一份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 人物近景取景
+
+在已有项目里调用 `create_composition`。用 `starter_anchor` 选择人物靠左、居中或靠右。下面的横版给左侧留出介绍文字的位置。
+
+```json
+{
+  "name": "人物介绍",
+  "starter": "portrait",
+  "starter_anchor": "right",
+  "width": 960,
+  "height": 540
+}
+```
+
+`starter_anchor` 只用于人物近景，取值为 `left`、`center`（默认）或 `right`。肩部左右没有余量时三种取景一致。五官和耳饰等比缩放，窄长画幅会裁去部分肩部边缘、延伸衣身和门襟。当前起稿使用同一张人像，人物朝向和表情固定。
+
+`"starter":"portrait"` 选择人像题材，布尔值 `"portrait":true` 用于切换预设分辨率的方向。例如下面的 4K 竖版可直接创建。自定义宽高与预设二选一，尺寸范围与[海报](#海报和界面换画幅)相同。
+
+```json
+{"name":"竖版人物","starter":"portrait","resolution":"4k","portrait":true}
+```
+
+下图采用[人物配色](examples/starter-edits.json)中的 `portrait` 参数。可用 `starter_colors` 分别调整光圈 `halo`、头发 `hair`、发丝高光 `shine`、皮肤的亮中暗三色 `skin`、`shade`、`shadow`，以及 `lips`、`shirt`、`collar` 和 `gold`。
+
+![人物靠右](examples/starters/portrait-wide.png)
+
+| 方形 | 竖版 |
+|---|---|
+| ![方形人像](examples/starters/portrait-square.png) | ![竖版人像](examples/starters/portrait-tall.png) |
+
+**加一段人物介绍**
+
+1. 用同样的取景和尺寸调用 `help`，加上 `"compact":true`，查看 `portrait_layout.head` 和 `copy_area`。两者按左、上、宽、高返回像素范围。居中或侧边空间不足时 `copy_area` 为 `null`。
+2. 在 960 × 540 靠右的示例中，把新画布的 `composition_id` 加到[介绍卡绘制参数](examples/portrait-card.json)中调用 `draw`。文字与饰线共六条指令，可用 `undo` 的 `steps:6` 一起撤销。其他画幅需按实际留白调整坐标和字号。
+
+![虚构人物林岚的介绍卡](examples/starters/portrait-card.png)
 
 ## 品牌标志换画幅
 
@@ -414,7 +451,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。除 `logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|
@@ -450,7 +487,7 @@
 |---|---|---|
 | ![溏心蛋拉面](examples/starters/food.png) | ![松溪公园步行路线](examples/starters/map.png) | ![水的循环](examples/starters/education.png) |
 
-直接传 `{"name":"窗边午睡","starter":"interior"}` 即可创建客厅。要画竖版近景人物，用 `"starter":"portrait"`，省略布尔参数 `portrait`。地图使用虚构地点，不能用于导航。[换路线](#按站点绘制路线示意图)时按经过顺序传站点。教学图简化了水循环，只展示一条地表回流路径。
+直接传 `{"name":"窗边午睡","starter":"interior"}` 即可创建客厅。[人物近景](#人物近景取景)默认使用 640 × 760 画布。地图使用虚构地点，不能用于导航。[换路线](#按站点绘制路线示意图)时按经过顺序传站点。教学图简化了水循环，只展示一条地表回流路径。
 
 ## 超出示例范围时
 
