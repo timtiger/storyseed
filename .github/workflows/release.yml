@@ -11,8 +11,48 @@ jobs:
   verify:
     uses: ./.github/workflows/ci.yml
 
-  publish:
+  snapshot:
     needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.validate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+
+      - name: Require three wheels for the same version
+        id: validate
+        shell: python
+        run: |
+          import os, re
+          from pathlib import Path
+          files = list(Path("dist").iterdir())
+          versions = {p.name.split("-")[1] for p in files}
+          if len(versions) != 1:
+              raise ValueError("Expected exactly one version")
+          tags = ["win_amd64", "manylinux_2_39_x86_64", "macosx_11_0_arm64"]
+          expected = {f"storyseed-{next(iter(versions))}-py3-none-{tag}.whl" for tag in tags}
+          if {p.name for p in files} != expected:
+              raise ValueError("Incomplete release")
+          version = versions.pop()
+          if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+              raise ValueError("Invalid release version")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"version={version}", file=output)
+
+      - name: Save the exact build commit without moving existing tags
+        env:
+          VERSION: ${{ steps.validate.outputs.version }}
+        run: git push origin "$GITHUB_SHA:refs/tags/v$VERSION"
+
+  publish:
+    needs: snapshot
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -24,20 +64,6 @@ jobs:
           pattern: wheel-*
           path: dist
           merge-multiple: true
-
-      - name: Require three wheels for the same version
-        shell: python
-        run: |
-          from pathlib import Path
-          files = list(Path("dist").iterdir())
-          versions = {p.name.split("-")[1] for p in files}
-          if len(versions) != 1:
-              raise ValueError("Expected exactly one version")
-          tags = ["win_amd64", "manylinux_2_39_x86_64", "macosx_11_0_arm64"]
-          expected = {f"storyseed-{next(iter(versions))}-py3-none-{tag}.whl" for tag in tags}
-          if {p.name for p in files} != expected:
-              raise ValueError("Incomplete release")
-
       - name: Publish wheels to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
@@ -66,9 +92,9 @@ jobs:
               raise RuntimeError("PyPI files did not match this build")
 
   npm:
-    needs: publish
+    needs: [snapshot, publish]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,8 +109,11 @@ jobs:
           path: dist
           merge-multiple: true
       - name: Package and test the npm launcher
+        env:
+          VERSION: ${{ needs.snapshot.outputs.version }}
         run: |
           python3 scripts/package-npm.py dist "$RUNNER_TEMP/storyseed"
+          test "$(node -p "require('$RUNNER_TEMP/storyseed/package.json').version")" = "$VERSION"
           npm pack "$RUNNER_TEMP/storyseed" --ignore-scripts --pack-destination "$RUNNER_TEMP"
           npm install --prefix "$RUNNER_TEMP/check" --offline --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/storyseed-*.tgz
           python3 - <<'PY'
@@ -104,17 +133,43 @@ jobs:
           archive="storyseed-$version.tgz"
           expected="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
           spec="storyseed@$version"
-          if npm view "$spec" dist.integrity > integrity 2> lookup.log; then
+          if npm view "$spec" dist.integrity --prefer-online > integrity 2> lookup.log; then
             test "$(cat integrity)" = "$expected"
           else
             grep -q E404 lookup.log || { cat lookup.log; exit 1; }
             npm publish "$archive" --access public --ignore-scripts
           fi
-          for attempt in {1..12}; do
-            if [[ "$(npm view "$spec" dist.integrity --prefer-online)" == "$expected" ]]; then
+          deadline=$((SECONDS + 600))
+          while (( SECONDS < deadline )); do
+            if actual=$(npm view "$spec" dist.integrity --prefer-online --fetch-retries=0 --fetch-timeout=10000 2> lookup.log) && [[ -n "$actual" ]]; then
+              if [[ "$actual" != "$expected" ]]; then
+                echo "::error::Integrity mismatch for $spec"
+                exit 1
+              fi
               echo "Verified $spec"
               exit 0
             fi
+            echo "Waiting for $spec to appear on npm"
             sleep 10
           done
+          cat lookup.log >&2
+          echo "::error::Could not verify $spec within 10 minutes. Check the registry before retrying."
           exit 1
+
+  release:
+    needs: [snapshot, npm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub Release for the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.snapshot.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+          if ! gh release view "$tag" >/dev/null; then
+            gh release create "$tag" --verify-tag --title "StorySeed $VERSION" --notes "Commit $GITHUB_SHA"
+          fi
