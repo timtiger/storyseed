@@ -151,7 +151,7 @@ def vary(name, steps):
     elif name == "solids":
         first["view"] = "left"
     elif name == "figure":
-        first["pose"] = "jump"
+        steps[1]["arguments"]["pose"] = "jump"
     elif name == "still_life":
         first["light"] = "top_right"
     elif name == "ink_wash":
@@ -174,7 +174,7 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
-RESPONSIVE = ("architecture", "landscape", "game", "interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
+RESPONSIVE = ("figure", "architecture", "landscape", "game", "interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
 
 
 def check_product_steps(commands, options, w, h):
@@ -563,6 +563,46 @@ def check_chart_cases(binary, output):
     print("Chart zero, single, negative, decimal, 12 long labels and rejected inputs OK")
 
 
+def check_figure_cases(binary):
+    """Measure each actor's real painted pixels separately, including mirrored shoes."""
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        s.call("create_project", parent_dir=tmp, project_name="invalid")
+        for name, poses in [("figure", []), ("figure", ["wave"]*7), ("comic", ["wave"]),
+                            ("figure", [{"pose": "stand", "skin": "#XYZ123"}]),
+                            ("figure", [{"pose": "wave", "color": "red"}])]:
+            for tool in ("help", "create_composition"):
+                params = dict(starter=name, starter_poses=poses)
+                if tool == "create_composition":
+                    params["name"] = "invalid"
+                assert s.rpc("tools/call", name=tool, arguments=params).get("isError"), params
+        assert s.call("get_project_info")["composition_count"] == 0
+        actions = ["stand", "wave", "stride", "jump", "jump", "stride"]
+        for w, h in [(320, 800), (800, 320), (721, 721), (540, 960), (960, 540)]:
+            for mirror in (False, True):
+                s.call("create_project", parent_dir=tmp, project_name=f"actors-{w}-{h}-{mirror}")
+                poses = [dict(pose=p, mirror=mirror) for p in actions]
+                recipe = s.call("help", starter="figure", width=w, height=h, starter_poses=poses)
+                frame = recipe["figure_layout"]
+                side = frame["side"]
+                cid = s.call("create_composition", name="measure", **recipe["canvas"])["composition_id"]
+                canvas = dict(composition_id=cid)
+                blank = Image.open(io.BytesIO(s.call("get_canvas", **canvas))).convert("RGB")
+                boxes = []
+                for step, (cx, ground) in zip(recipe["steps"][1:], frame["ground"]):
+                    replay(s, [step], cid)
+                    painted = Image.open(io.BytesIO(s.call("get_canvas", **canvas))).convert("RGB")
+                    box = ImageChops.difference(painted, blank).getbbox()
+                    assert box and 0 < box[0] < cx < box[2] < w and 0 < box[1] < box[3] < h
+                    gap = side*0.15 if step["arguments"]["pose"] == "jump" else 0
+                    assert abs(box[3] - (ground-gap)) <= 2, (w, h, box, ground, gap)
+                    for a, b, r, d in boxes:
+                        assert r < box[0] or a > box[2] or d < box[1] or b > box[3], boxes
+                    boxes.append(box)
+                    s.call("undo", **canvas)
+                assert len(boxes) == len(actions)
+    print("Figure: 60 painted extents, mirrors, ground levels and jump clearances OK")
+
+
 def check_architecture_cases(binary):
     """Recolor only the door, including on the smallest three-storey facade."""
     with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
@@ -921,6 +961,11 @@ def check_layout(binary, name, shape, size, output, large=False):
     if name == "architecture" and shape == "three":
         options = dict(starter=name, starter_anchor="right", starter_floors=3,
                        starter_colors={"timber": "#327E78", "shade": "#255D62", "door": "#C43F32"})
+    if name == "figure" and shape == "six":
+        options = dict(starter=name, starter_colors={"coat": "#34588D"},
+                       starter_poses=["stand", "wave", "stride", "jump",
+                                      {"pose": "stride", "mirror": True},
+                                      {"pose": "wave", "mirror": True, "expression": "closed"}])
     if name in ("logo", "product"):
         fixture = Path(__file__).resolve().parents[1] / f"docs/examples/{name}-layout.json"
         options = json.loads(fixture.read_text(encoding="utf-8"))
@@ -936,7 +981,25 @@ def check_layout(binary, name, shape, size, output, large=False):
         assert (canvas["width"], canvas["height"]) == size
         commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
         assert all("block" not in c and "slot" not in c for c in commands)
-        if name == "architecture":
+        if name == "figure":
+            layout = compact["figure_layout"]
+            assert layout == recipe["figure_layout"] and "color_slot" not in json.dumps(recipe["steps"])
+            actions = options["starter_poses"]
+            actors = recipe["steps"][1:]
+            assert len(actors) == len(actions) == len(layout["ground"])
+            assert layout["rows"] == math.ceil(len(actions)/layout["columns"])
+            for step, action, (x, y) in zip(actors, actions, layout["ground"]):
+                if isinstance(action, str):
+                    action = {"pose": action}
+                actor = step["arguments"]
+                assert step["tool"] == "draw_figure" and all(actor[k] == v for k, v in action.items())
+                assert actor["color"] == action.get("color", options["starter_colors"]["coat"])
+                l, t, r, b = actor["bounds"]
+                assert 0 <= l < r <= 100 and 0 <= t < b <= 100
+                assert math.isclose((r-l)*w/100, layout["side"])
+                assert math.isclose((b-t)*h/100, layout["side"])
+                assert math.isclose((l+r)*w/200, x) and t*h/100 < y < b*h/100
+        elif name == "architecture":
             frame = compact["architecture_layout"]
             assert frame == recipe["architecture_layout"] and frame["anchor"] == options["starter_anchor"]
             floors = options["starter_floors"]
@@ -1113,7 +1176,7 @@ def check_layout(binary, name, shape, size, output, large=False):
         s.call("open_project", project_root=str(Path(tmp) / name))
         saved = s.call("export_composition", composition_id=cid, filename="result.png")
         assert Path(saved["path"]).read_bytes() == actual
-        if output and shape in {"wide", "square", "tall", "three"}:
+        if output and shape in {"wide", "square", "tall", "three", "six"}:
             output.mkdir(exist_ok=True, parents=True)
             (output / f"{name}-{shape}.png").write_bytes(actual)
         print(name, shape, size, "OK", flush=True)
@@ -1196,6 +1259,8 @@ if __name__ == "__main__":
         for tool in ("help", "create_composition"):
             assert {"starter_colors", "starter_figures", "starter_text", "starter_data", "width", "height",
                     "resolution", "portrait", "background"} <= schemas[tool]["properties"].keys()
+            poses = schemas[tool]["properties"]["starter_poses"]
+            assert (poses["minItems"], poses["maxItems"]) == (1, 6)
             floors = schemas[tool]["properties"]["starter_floors"]
             assert (floors["minimum"], floors["maximum"]) == (1, 3)
             horizon = schemas[tool]["properties"]["starter_horizon"]
@@ -1214,6 +1279,8 @@ if __name__ == "__main__":
             assert "starter_data" not in schemas[tool].get("required", [])
     check_product_pixels(binary)
     check_food_cases(binary)
+    check_figure_cases(binary)
+    check_layout(binary, "figure", "six", (900, 720), args.output)
     check_architecture_cases(binary)
     check_layout(binary, "architecture", "three", (960, 640), args.output)
     check_landscape_cases(binary)
@@ -1231,6 +1298,7 @@ if __name__ == "__main__":
             check_layout(binary, name, shape, size, args.output)
         # Either side of each layout switch and the two extreme aspect ratios.
         edges = {
+            "figure": [(323, 800), (324, 800), (325, 800), (613, 400), (614, 400), (615, 400)],
             "architecture": [(392, 500), (393, 500), (394, 500), (599, 400), (600, 400), (601, 400)],
             "landscape": [(399, 400), (400, 400), (401, 400)],
             "game": [(479, 400), (480, 400), (481, 400), (320, 320), (321, 799)],

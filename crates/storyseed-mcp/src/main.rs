@@ -69,7 +69,7 @@ enum Resolution {
 struct CreateCompositionArgs {
     /// Human-readable composition name.
     name: String,
-    /// Editable example. Only architecture, landscape, game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui can also take a size or preset.
+    /// Editable example. Only figure, architecture, landscape, game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui can also take a size or preset.
     /// Omit size for the original design. Ask help with the same options for steps.
     starter: Option<Starter>,
     #[serde(flatten)]
@@ -1083,7 +1083,7 @@ impl StorySeedServer {
 
     #[tool(
         name = "create_composition",
-        description = "Create an editable canvas from a starter (architecture, landscape, game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui also accept sizing), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id. Free tier limited to 2 compositions."
+        description = "Create an editable canvas from a starter (figure, architecture, landscape, game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui also accept sizing), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id. Free tier limited to 2 compositions."
     )]
     fn create_composition(
         &self,
@@ -1392,11 +1392,12 @@ impl StorySeedServer {
 
 ## Editable starters
 After create_project try create_composition with {"name":"Sketch","starter":"comic"}.
-Use get_canvas to inspect it. Only architecture, landscape, game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept a custom size or preset (short edge >=320px, aspect ratio 2:5 to 5:2).
+Use get_canvas to inspect it. Only figure, architecture, landscape, game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept a custom size or preset (short edge >=320px, aspect ratio 2:5 to 5:2).
 Try {"name":"Festival","starter":"poster","resolution":"4k","portrait":true} or {"name":"Tour","starter":"ui","width":960,"height":960}.
 For comic, left and right become top and bottom on square or portrait pages. Keep starter_figures bounds in the original 960x540 design percentages.
 For starter "game", set starter_platform to 1 through 4 to position the traveler. Compact help gives the landing points in order.
 For "landscape", starter_horizon sets the horizon 35 to 70 percent down from the top.
+For "figure", use starter_poses with 1 to 6 actions, e.g. ["stand",{"pose":"wave","mirror":true},"stride","jump"]. Compact help gives the grid and ground positions.
 For "architecture", starter_floors chooses 1 to 3 floors below the gable. Compact help returns the cabin bounds and door location.
 For starter "architecture", "landscape", "portrait" or "transport", use starter_anchor "left", "center" (default) or "right" to position the subject. The separate portrait flag rotates resolution presets.
 Pass the same sizing options to help for matching steps. Omit dimensions for all other starters.

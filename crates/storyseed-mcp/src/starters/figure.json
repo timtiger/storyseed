@@ -1,0 +1,10 @@
+{
+  "sample": ["stand", "wave", "stride", {"pose":"jump","expression":"closed"}],
+  "backdrop": [
+    {"type":"ellipse","cx":50,"cy":-50,"rx":37,"ry":37,"fill":"#F6CE83","color_slot":"halo"},
+    {"type":"smooth_fill","vertices":[[12,-84],[13,-80],[17,-79],[13,-78],[12,-74],[11,-78],[7,-79],[11,-80]],"color":"#CF6038","color_slot":"spark"},
+    {"type":"ellipse","cx":87,"cy":-68,"rx":1.4,"ry":1.4,"fill":"#CF6038","color_slot":"spark"},
+    {"type":"ellipse","cx":11,"cy":-20,"rx":1.2,"ry":1.2,"fill":"#CF6038","color_slot":"spark"},
+    {"type":"ellipse","cx":50,"cy":0,"rx":35,"ry":3.4,"fill":"#E0BC89","color_slot":"shadow"}
+  ]
+}

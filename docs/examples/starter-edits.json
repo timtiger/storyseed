@@ -1,4 +1,14 @@
 {
+  "figure": {
+    "background": "#E8F4F2",
+    "starter_poses": [
+      {"pose":"wave", "expression":"closed", "mirror":true, "color":"#634B97"},
+      "stride",
+      {"pose":"jump", "expression":"surprised", "color":"#CA4F40", "skin":"#AA6446"},
+      {"pose":"stand", "color":"#306B9B"}
+    ],
+    "starter_colors":{"coat":"#177567", "halo":"#ABDCD7", "spark":"#268A91", "shadow":"#86BEBE"}
+  },
   "architecture": {
     "background":"#193458",
     "starter_floors":2,

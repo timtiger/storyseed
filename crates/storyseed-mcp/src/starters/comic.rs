@@ -118,7 +118,7 @@ impl Actor {
             side >= 32.,
             "starter_figures.{slot}.bounds needs at least 32px per side after layout"
         );
-        let [lo, hi] = figure.comic_extent()?;
+        let [lo, hi] = figure.frame_extent()?;
         let px = |u: f32| x + w / 2. + (u as f64 - 50.) * side / 100.;
         let py = |v: f32| bottom - h / 2. + (v as f64 - 50.) * side / 100.;
         Ok(Self {

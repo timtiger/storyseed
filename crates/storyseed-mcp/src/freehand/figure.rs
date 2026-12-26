@@ -63,9 +63,9 @@ enum Fit {
     Content,
 }
 
-#[derive(Debug, Default, Deserialize, JsonSchema, PartialEq)]
+#[derive(Debug, Default, Deserialize, serde::Serialize, JsonSchema, PartialEq)]
 #[serde(rename_all = "snake_case")]
-enum Expression {
+pub(crate) enum Expression {
     #[default]
     #[serde(alias = "微笑")]
     Smile,
@@ -227,6 +227,12 @@ impl Drawing {
 
 impl FigureArgs {
     fn drawing(&self) -> Result<Drawing> {
+        for c in self.color.iter().chain(&self.skin) {
+            ensure!(
+                c.len() == 7 && c.starts_with('#') && c[1..].bytes().all(|v| v.is_ascii_hexdigit()),
+                "use a color like #337766"
+            );
+        }
         let mut d = Drawing::default();
         ensure!(
             self.subject == Subject::Custom || (self.joints.is_empty() && self.bones.is_empty()),
@@ -240,10 +246,10 @@ impl FigureArgs {
         Ok(d)
     }
 
-    // Built-in comic actors use frame fit without attachments. Return the
+    // Built-in starter actors use frame fit without attachments. Return the
     // mirrored stroke envelope in the same 0..100 square used by run().
-    pub(crate) fn comic_extent(&self) -> Result<[Pt; 2]> {
-        ensure!(self.fit == Fit::Frame && self.parts.is_empty(), "expected plain comic actor");
+    pub(crate) fn frame_extent(&self) -> Result<[Pt; 2]> {
+        ensure!(self.fit == Fit::Frame && self.parts.is_empty(), "expected plain starter actor");
         let [mut lo, mut hi] = self.drawing()?.extent()?;
         if self.mirror {
             (lo[0], hi[0]) = (100. - hi[0], 100. - lo[0]);
@@ -264,12 +270,6 @@ impl FigureArgs {
             side >= 32.,
             "use a figure area at least 32 pixels wide and tall"
         );
-        for c in self.color.iter().chain(&self.skin) {
-            ensure!(
-                c.len() == 7 && c.starts_with('#') && c[1..].bytes().all(|v| v.is_ascii_hexdigit()),
-                "use a color like #337766"
-            );
-        }
         let mut d = self.drawing()?;
         rig::attach(
             &mut d,

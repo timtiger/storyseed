@@ -105,7 +105,7 @@
 
 - 人物用 `left_person`、`right_person`，动作 `pose` 可选 `stand`、`wave`、`stride`、`jump`。宠物用 `left_pet`、`right_pet`，可选 `subject` 为 `cat` 或 `fox`，目前只有坐姿。换宠物不会自动换毛色，想保持同一只宠物就同时改两格。
 - 表情 `expression` 可选 `smile`、`closed`、`surprised`。用 `mirror` 水平翻转。`starter_figures` 的 `bounds` 始终按 **960 × 540 原稿**的整页百分比指定左、上、右、下边界。第一格限制在 `[3,32,48,94]`，第二格限制在 `[51,32,97,94]`。换画幅后每个角色的定位框宽高至少各 32 像素。
-- `starter_colors` 的值用 `#RRGGBB`。共 19 类可直接改色，包括上述 9 类文字起稿，以及 `architecture`、`landscape`、`game`、`ink_wash`、`oil`、`solids`、`interior`、`transport`、`portrait` 和 `food`。先查各自字段，例如 `transport` 的 `body` 控制车身，`food` 的 `rim` 控制碗边。
+- `starter_colors` 的值用 `#RRGGBB`。共 20 类可直接改色，包括上述 9 类文字起稿，以及 `figure`、`architecture`、`landscape`、`game`、`ink_wash`、`oil`、`solids`、`interior`、`transport`、`portrait` 和 `food`。先查各自字段，例如 `transport` 的 `body` 控制车身，`food` 的 `rim` 控制碗边。
 - 这些选项在新建画布时生效。对已有作品，先保留原稿，在另一张画布试改。把同样的 `starter`、尺寸、`background` 和修改字段交给完整 `help` 可取得对应的 `canvas` 和 `steps`。需要更多自由度时使用下面的分步方法。
 
 ### 一套候鸟观察活动物料
@@ -118,7 +118,41 @@
 |---|---|---|
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
-[十六份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+[十七份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 人物动作排布
+
+在已有项目里调用 `create_composition`。例如，给同一位蓝衣人物画一组动作，最后两个动作水平翻转。
+
+```json
+{
+  "name": "雪地热身",
+  "starter": "figure",
+  "width": 900,
+  "height": 720,
+  "starter_colors": {"coat": "#34588D"},
+  "starter_poses": [
+    "stand", "wave", "stride", "jump",
+    {"pose": "stride", "mirror": true},
+    {"pose": "wave", "mirror": true, "expression": "closed"}
+  ]
+}
+```
+
+![六个热身动作](examples/starters/figure-six.png)
+
+- `starter_poses` 可以给 1～6 个动作，按从左到右、从上到下的顺序排列。站立用 `stand`，挥手用 `wave`，迈步用 `stride`，跳跃用 `jump`。允许重复。省略时各画一个。
+- 需要单独改一个人物时，把动作名写成对象，例如 `{"pose":"jump","expression":"surprised","color":"#CA4F40","skin":"#AA6446"}`。表情支持 `smile`、`closed`、`surprised`。服装颜色 `color` 优先于全局外套色 `starter_colors.coat`，`skin` 控制肤色。颜色均为 `#RRGGBB`。
+- 还可以改底色 `background`，以及 `starter_colors` 中的圆形背景 `halo`、装饰 `spark` 和脚下投影 `shadow`。同一页的人物等比缩放，每排按鞋底对齐，跳跃时鞋底高出地面约一个人物定位框高度的 15%。
+- 去掉 `name`，加上 `"compact":true` 传给 `help`。返回的 `figure_layout` 给出行列数、定位框边长 `side` 和每个人脚下的地面中心坐标 `ground`，单位为像素。完整帮助包含可逐人修改的 `draw_figure` 指令。
+
+下图使用[改稿参数](examples/starter-edits.json)里的 `figure` 配色与动作。这是静态动作展示，人物之间不做接触或互动。原来的[头身比例练习](examples/figure-poses.json)仍可单独回放。
+
+![横版人物动作](examples/starters/figure-wide.png)
+
+| 方形 | 竖版 |
+|---|---|
+| ![方形动作](examples/starters/figure-square.png) | ![竖版动作](examples/starters/figure-tall.png) |
 
 ## 雪山木屋换画幅
 
@@ -596,7 +630,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。除 `architecture`、`landscape`、`game`、`interior`、`transport`、`portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `figure`、`architecture`、`landscape`、`game`、`interior`、`transport`、`portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|

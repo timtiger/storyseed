@@ -88,16 +88,16 @@ pub(super) struct Page {
 
 impl Starter {
     fn responsive(self) -> bool {
-        matches!(self, Self::Architecture | Self::Landscape | Self::Game | Self::Interior | Self::Transport | Self::Portrait | Self::Logo | Self::Education | Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
+        matches!(self, Self::Figure | Self::Architecture | Self::Landscape | Self::Game | Self::Interior | Self::Transport | Self::Portrait | Self::Logo | Self::Education | Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
     }
 
     pub fn sized(self, size: &CanvasSize) -> Result<Page> {
         let mut page = self.page();
         if size.specified() {
-            anyhow::ensure!(self.responsive(), "only architecture, landscape, game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
+            anyhow::ensure!(self.responsive(), "only figure, architecture, landscape, game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
             let (w, h) = size.dimensions()?;
             anyhow::ensure!(w.min(h) >= 320 && w.max(h) * 2 <= w.min(h) * 5,
-                "architecture, landscape, game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
+                "figure, architecture, landscape, game, interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
             (page.width, page.height) = (w, h);
         }
         Ok(page)
@@ -146,7 +146,7 @@ impl Starter {
             Self::Education => page!(960, 640, "#DFF4F7", "education"),
             Self::Landscape => page!(640, 420, "#FB9B70", "landscape"),
             Self::Architecture => page!(840, 480, "#F8C89F", "architecture"),
-            Self::Figure => page!(1160, 290, "#FFF1DA", "figure-poses", DrawFigure),
+            Self::Figure => page!(960, 420, "#F9F1DE", "figure"),
             Self::Animal => page!(780, 780, "#FFF1D9", "fox", DrawCurves),
             Self::Watercolor => page!(660, 760, "#FFF9EE", "poppies", DrawCurves),
             Self::StillLife => page!(680, 540, "#FFF3DA", "still", DrawCurves),
@@ -161,6 +161,7 @@ mod diagram;
 mod education;
 mod food;
 mod game;
+mod poses;
 mod architecture;
 mod landscape;
 mod layout;
@@ -197,6 +198,10 @@ pub(super) struct Overrides {
     #[serde(default)]
     #[schemars(range(min = 1, max = 3))]
     starter_floors: Option<u8>,
+    /// Figure only. 1-6 actions in reading order. Use a pose name or an object with pose, expression, mirror, color and skin.
+    #[serde(default, deserialize_with = "poses::read_poses", skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Vec<poses::Action>", length(min = 1, max = 6))]
+    starter_poses: Option<Vec<poses::Action>>,
     /// Position the portrait, van, sailboat or cabin horizontally.
     #[serde(default)]
     starter_anchor: Option<Anchor>,
@@ -251,6 +256,8 @@ struct FigureEdit {
 #[derive(Default, Serialize)]
 struct Slots {
     #[serde(skip_serializing_if = "Option::is_none")]
+    figure_layout: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     architecture_layout: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     landscape_layout: Option<Value>,
@@ -303,7 +310,8 @@ fn known<T, U>(what: &str, edits: &Fields<T>, defaults: &Fields<U>) -> Result<()
 
 impl Overrides {
     pub(super) fn is_empty(&self) -> bool {
-        self.starter_floors.is_none()
+        self.starter_poses.is_none()
+            && self.starter_floors.is_none()
             && self.starter_horizon.is_none()
             && self.starter_platform.is_none()
             && self.starter_anchor.is_none()
@@ -493,6 +501,7 @@ impl Overrides {
 impl Page {
     fn steps(&self, id: &str, edits: &Overrides) -> Result<(Vec<Step>, Slots)> {
         anyhow::ensure!(edits.starter_platform.is_none() || matches!(self.starter, Starter::Game), "starter_platform requires starter game");
+        anyhow::ensure!(edits.starter_poses.is_none() || matches!(self.starter, Starter::Figure), "starter_poses requires starter figure");
         anyhow::ensure!(edits.starter_floors.is_none() || matches!(self.starter, Starter::Architecture), "starter_floors requires starter architecture");
         anyhow::ensure!(edits.starter_horizon.is_none() || matches!(self.starter, Starter::Landscape), "starter_horizon requires starter landscape");
         anyhow::ensure!(edits.starter_anchor.is_none() || matches!(self.starter, Starter::Portrait | Starter::Transport | Starter::Landscape | Starter::Architecture), "starter_anchor requires starter portrait, transport, landscape or architecture");
@@ -514,6 +523,9 @@ impl Page {
         }
         if matches!(self.starter, Starter::Education) {
             return education::recipe(self, id, edits);
+        }
+        if matches!(self.starter, Starter::Figure) {
+            return poses::recipe(self, id, edits);
         }
         if matches!(self.starter, Starter::Architecture) {
             return architecture::recipe(self, id, edits);
@@ -633,7 +645,7 @@ mod tests {
 
     #[test]
     fn create_and_help_agree_on_responsive_sizes_and_rejections() {
-        for name in ["architecture", "landscape", "game", "interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
+        for name in ["figure", "architecture", "landscape", "game", "interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
             for (mut args, expected) in [
                 (json!({"resolution":"8k"}), Some((7680, 4320))),
                 (json!({"resolution":"4k","portrait":true}), Some((2160, 3840))),
