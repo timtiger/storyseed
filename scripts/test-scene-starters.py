@@ -176,7 +176,7 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
-RESPONSIVE = ("product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
+RESPONSIVE = ("education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
 
 
 def check_product_steps(commands, options, w, h):
@@ -565,6 +565,52 @@ def check_chart_cases(binary, output):
     print("Chart zero, single, negative, decimal, 12 long labels and rejected inputs OK")
 
 
+def check_education_cases(binary):
+    # Render the landscape alone so the arrows cannot hide a misplaced tip.
+    for w, h in [(960, 540), (720, 720), (540, 960), (320, 800), (800, 320)]:
+        with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+            s.call("create_project", parent_dir=tmp, project_name="plate")
+            args = dict(starter="education", width=w, height=h, **EDITS["education"])
+            recipe = s.call("help", **args)
+            for bad in ["  ", "one\ntwo\nthree", "long" * 100]:
+                result = s.rpc("tools/call", name="create_composition", arguments=dict(
+                    args, name="invalid", starter_text={"runoff": bad}))
+                assert result.get("isError"), bad
+            assert s.call("get_project_info")["composition_count"] == 0
+            full = s.call("create_composition", name="full", **args)["composition_id"]
+            base = s.call("create_composition", name="base", **recipe["canvas"])["composition_id"]
+            steps = recipe["steps"]
+            commands = steps[0]["arguments"]["commands"]
+            cards = [c for c in commands if c.get("fill") == "#FFFFFF"]
+            assert len(cards) == 4
+            # Keep the cards and their numbers, hide only the four explanations.
+            commands[:] = [c for c in commands if not (
+                c.get("align") == "left" and c["y"] > cards[0]["y"])]
+            marks = steps[-1]["arguments"]["commands"]
+            arrows = [c for c in marks if c["type"] == "arrow"]
+            del marks[marks.index(arrows[0]):]
+            replay(s, steps, base)
+            def pixels(cid):
+                return Image.open(io.BytesIO(s.call("get_canvas", composition_id=cid))).convert("RGB")
+            plain = pixels(base)
+            diff = ImageChops.difference(plain, pixels(full))
+            colors = args["starter_colors"]
+            for arrow, expected in zip(arrows, [args["background"], "#FFFFFF", "#79B8AC", colors["river"]], strict=True):
+                point = (int(arrow["x2"]), int(arrow["y2"]))
+                assert bytes(plain.getpixel(point)) == bytes.fromhex(expected[1:]), (w, h, point, plain.getpixel(point))
+            x, y, width, height = recipe["education"]["diagram"]
+            diff.paste(0, (int(x), int(y), math.ceil(x+width), math.ceil(y+height)))
+            badges = [c for c in commands if c["type"] == "ellipse"]
+            for card, badge in zip(cards, badges, strict=True):
+                assert card["x"] >= x + width or card["y"] >= y + height
+                box = (math.ceil(badge["cx"]+badge["rx"]), int(card["y"]+1),
+                       int(card["x"]+card["width"]-1), int(card["y"]+card["height"]-1))
+                assert diff.crop(box).getbbox(), (w, h, box)
+                diff.paste(0, box)
+            assert not diff.getbbox(), (w, h, diff.getbbox())
+    print("Education: arrow endpoints and legend containment on five canvases OK")
+
+
 def check_layout(binary, name, shape, size, output, large=False):
     """Exercise real grouped commands, including long titles, colors and custom paper."""
     w, h = size
@@ -584,7 +630,17 @@ def check_layout(binary, name, shape, size, output, large=False):
         assert (canvas["width"], canvas["height"]) == size
         commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
         assert all("block" not in c and "slot" not in c for c in commands)
-        if name == "product":
+        if name == "education":
+            assert compact["education"] == recipe["education"]
+            assert recipe["education"]["layout"] == (
+                "side" if w >= 1.25*h else "list" if h >= 1.5*w else "grid")
+            labels = {c["text"] for c in commands if c["type"] == "text"}
+            for key in compact["education"]["labels"]:
+                assert set(options["starter_text"][key].splitlines()) <= labels
+            commands = recipe["steps"][-1]["arguments"]["commands"]
+            arrows = [c for c in commands if c["type"] == "arrow"]
+            assert len(arrows) == 4 and all(c["color"] == options["starter_colors"]["ink"] for c in arrows)
+        elif name == "product":
             assert compact["two_line_fields"] == ["name", "caption"]
             check_product_steps(commands, options, w, h)
         elif name == "food":
@@ -637,7 +693,7 @@ def check_layout(binary, name, shape, size, output, large=False):
         actual = s.call("get_canvas", composition_id=cid)
         with Image.open(io.BytesIO(actual)) as image:
             assert image.size == size
-            if name == "diagram":
+            if name in ("diagram", "education"):
                 for arrow in (c for c in commands if c["type"] == "arrow"):
                     x, y = (int((arrow[k+"1"]+arrow[k+"2"])/2) for k in ("x", "y"))
                     # Even very small arrows must leave ink in the gutter.
@@ -756,6 +812,7 @@ if __name__ == "__main__":
             assert "starter_data" not in schemas[tool].get("required", [])
     check_product_pixels(binary)
     check_food_cases(binary)
+    check_education_cases(binary)
     check_route_cases(binary, args.output)
     check_diagram_cases(binary, args.output)
     check_chart_cases(binary, args.output)
@@ -764,6 +821,7 @@ if __name__ == "__main__":
             check_layout(binary, name, shape, size, args.output)
         # Either side of each layout switch and the two extreme aspect ratios.
         edges = {
+            "education": [(499, 400), (500, 400), (400, 599), (400, 600)],
             "product": [(499, 400), (500, 400), (400, 499), (400, 500)],
             "food": [(559, 400), (560, 400), (400, 559), (400, 560)],
             "map": [(849, 640), (850, 640)],

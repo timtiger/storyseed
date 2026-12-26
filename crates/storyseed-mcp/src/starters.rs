@@ -88,16 +88,16 @@ pub(super) struct Page {
 
 impl Starter {
     fn responsive(self) -> bool {
-        matches!(self, Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
+        matches!(self, Self::Education | Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
     }
 
     pub fn sized(self, size: &CanvasSize) -> Result<Page> {
         let mut page = self.page();
         if size.specified() {
-            anyhow::ensure!(self.responsive(), "only product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
+            anyhow::ensure!(self.responsive(), "only education, product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
             let (w, h) = size.dimensions()?;
             anyhow::ensure!(w.min(h) >= 320 && w.max(h) * 2 <= w.min(h) * 5,
-                "product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
+                "education, product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
             (page.width, page.height) = (w, h);
         }
         Ok(page)
@@ -158,6 +158,7 @@ impl Starter {
 mod chart;
 mod comic;
 mod diagram;
+mod education;
 mod food;
 mod layout;
 mod route;
@@ -186,7 +187,7 @@ pub(super) struct Overrides {
     #[serde(default, deserialize_with = "chart::read_data", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "chart::Series", length(min = 1, max = 12))]
     starter_data: Option<chart::Series>,
-    /// Words by slot. Comic dialogue, poster/UI title, product name and caption, and education caption fit two lines.
+    /// Words by slot. Call compact help for two_line_fields and the numbered education labels.
     #[serde(default)]
     starter_text: Labels,
     /// Named #RRGGBB colors. Use help with starter and compact:true to list slots.
@@ -218,6 +219,8 @@ struct FigureEdit {
 
 #[derive(Default, Serialize)]
 struct Slots {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    education: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     starter_toppings: Option<Vec<food::Topping>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -387,8 +390,11 @@ impl Overrides {
                 .is_none(),
             "duplicate text slot {key}"
         );
-        let Some(text) = self.starter_text.get(key) else {
-            return Ok(None);
+        let text = match self.starter_text.get(key) {
+            Some(text) => text.as_str(),
+            // The default legend also needs fitting when its column narrows.
+            None if matches!(page.starter, Starter::Education) => &slots.starter_text[key],
+            None => return Ok(None),
         };
         layout::fit(command, key, text, width, two_lines)
     }
@@ -452,6 +458,9 @@ impl Page {
         }
         if matches!(self.starter, Starter::Food) {
             return food::recipe(self, id, edits);
+        }
+        if matches!(self.starter, Starter::Education) {
+            return education::recipe(self, id, edits);
         }
         let mut steps: Vec<Step> = if let Some(tool) = self.study {
             let calls = match serde_json::from_str(self.source)? {
@@ -551,7 +560,7 @@ mod tests {
 
     #[test]
     fn create_and_help_agree_on_responsive_sizes_and_rejections() {
-        for name in ["product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
+        for name in ["education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
             for (mut args, expected) in [
                 (json!({"resolution":"8k"}), Some((7680, 4320))),
                 (json!({"resolution":"4k","portrait":true}), Some((2160, 3840))),

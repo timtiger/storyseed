@@ -1,4 +1,17 @@
 {
+  "education": {
+    "starter_text": {
+      "title":"一滴水的旅行",
+      "subject":"地球科学   /   02",
+      "evaporation":"蒸发\n海水受热变成水蒸气",
+      "condensation":"凝结\n水蒸气遇冷形成云滴",
+      "precipitation":"降水\n水滴增大，落成雨",
+      "runoff":"径流\n溪水沿山坡流向海洋",
+      "caption":"想一想，海水怎样到达山顶，又怎样回到海洋？"
+    },
+    "starter_colors":{"ink":"#123E52","sun":"#FFB632","river":"#34A6B0","water":"#227DAD"},
+    "background":"#DEF4EE"
+  },
   "food": {
     "starter_toppings": ["mushroom", "tomato", "corn", "tofu", "scallion", "egg"],
     "starter_colors": {"rim":"#344978","broth":"#D28336","noodles":"#FFE99F","chopsticks":"#84382E"},

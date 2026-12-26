@@ -24,7 +24,7 @@ impl Placement {
             let offset = match key.as_str() {
                 "x" | "cx" | "x1" | "x2" => self.x,
                 "y" | "cy" | "y1" | "y2" => self.y,
-                "width" | "height" | "rx" | "ry" | "radius" | "font_size" => 0.,
+                "width" | "height" | "rx" | "ry" | "radius" | "font_size" | "head_size" => 0.,
                 "vertices" | "points" => {
                     for point in val.as_array_mut().context("polygon vertices")? {
                         for (i, delta) in [self.x, self.y].into_iter().enumerate() {

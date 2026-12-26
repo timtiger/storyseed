@@ -33,13 +33,13 @@
 | `poster` | `series`、`title`、`date`、`event`、`venue`、`time` | [长标题音乐节海报](examples/starters/poster-custom.png) |
 | `ui` | `clock`、`title`、`subtitle`、`route`、`summary`、`section`、`time1`、`stop1`、`time2`、`stop2`、`button` | [亲子徒步活动](examples/starters/ui-custom.png) |
 | `map` | `title`、`subtitle`，站点和拐点另传 `starter_route` | [亲子观察路线](examples/starters/map-custom.png) |
-| `education` | `title`、`subject`、`caption` | [问题式标题](examples/starters/education-custom.png) |
+| `education` | `title`、`subject`、`caption` 和[四项过程说明](#水循环教学插图) | [问题式标题](examples/starters/education-custom.png) |
 | 标志 `logo` | `name`、`tagline` | [迁飞](examples/starters/logo-edit.png) |
 | 包装 `product` | `name`、`flavor`、`caption` | [橙光](examples/starters/product-edit.png) · [双行瓶贴](examples/starters/product-custom.png) |
 | 流程图 `diagram` | `title`、`subtitle`，节点另传 `starter_steps` | [候鸟记录](examples/starters/diagram-edit.png) |
 | 数据图 `chart` | `title`、`subtitle`，数值另传 `starter_data` | [候鸟数量变化](examples/starters/chart-wide.png) |
 
-漫画的 `left` 和 `right`、海报和手机界面的 `title`、教学图的 `caption`、商品包装的 `name` 和 `caption` 可排两行。过长时引擎尝试在标点附近断行，也可以在 JSON 字符串内写一次 `\n` 指定分行。流程图自动断行，其他字段保持单行。换画幅后字号会随内容区缩放。放不下时需要缩短文案或手动排版。创建失败不占用画布。
+漫画的 `left` 和 `right`、海报和手机界面的 `title`、教学图的 `title`、`caption` 和四项过程说明、商品包装的 `name` 和 `caption` 可排两行。过长时引擎尝试在标点附近断行，也可以在 JSON 字符串内写一次 `\n` 指定分行。流程图自动断行，其他字段保持单行。换画幅后字号会随内容区缩放。放不下时需要缩短文案或手动排版。创建失败不占用画布。
 
 ## 改配色和角色
 
@@ -118,7 +118,37 @@
 |---|---|---|
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
-[九份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+[十份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 水循环教学插图
+
+用 `education` 做一张水循环讲义。下面这份竖版示例把两个过程写成问题，其余两项沿用默认说明。
+
+```json
+{
+  "name": "一滴水的旅行",
+  "starter": "education",
+  "width": 540,
+  "height": 960,
+  "starter_text": {
+    "title": "一滴水的旅行",
+    "evaporation": "蒸发\n海水受热后去了哪里？",
+    "precipitation": "降水\n云里的水怎样回到地面？"
+  }
+}
+```
+
+图中 1 至 4 依次对应蒸发 `evaporation`、凝结 `condensation`、降水 `precipitation` 和径流 `runoff`。每项说明须非空，最多两行。`subject` 是右上角的单行学科名，`caption` 是页脚小结。用深色的 `starter_colors.ink` 保持白色编号清晰，另可改 `sun`、`water` 和 `river`。
+
+宽高比至少为 5∶4 时说明排在右侧。高宽比至少为 3∶2 时说明在下方排成一列，其余画幅在下方排成两列。尺寸范围与[海报](#海报和界面换画幅)相同。用 `help` 加 `compact:true` 可查看 `education.layout`、编号顺序 `labels` 和插图像素范围 `diagram`（左、上、宽、高）。起稿只展示水循环中的一条地表回流路径。更换教学主题或增减箭头时需编辑完整步骤。
+
+以下三幅图使用[同一份完整改稿](examples/starter-edits.json)中的 `education` 参数。
+
+![一滴水的旅行横版](examples/starters/education-wide.png)
+
+| 方形 | 竖版 |
+|---|---|
+| ![两列说明](examples/starters/education-square.png) | ![单列说明](examples/starters/education-tall.png) |
 
 ## 商品包装换画幅
 
@@ -347,7 +377,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。除 `product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|
