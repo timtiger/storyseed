@@ -1,4 +1,4 @@
-name: Release to PyPI
+name: Release to PyPI and npm
 
 on:
   push:
@@ -64,3 +64,57 @@ jobs:
               time.sleep(10)
           else:
               raise RuntimeError("PyPI files did not match this build")
+
+  npm:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+      - name: Package and test the npm launcher
+        run: |
+          python3 scripts/package-npm.py dist "$RUNNER_TEMP/storyseed"
+          npm pack "$RUNNER_TEMP/storyseed" --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          npm install --prefix "$RUNNER_TEMP/check" --offline --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/storyseed-*.tgz
+          python3 - <<'PY'
+          import os, runpy
+          from pathlib import Path
+          launcher = Path(os.environ["RUNNER_TEMP"]) / "check/node_modules/.bin/storyseed"
+          runpy.run_path("scripts/package-release.py")["smoke_test"](launcher)
+          PY
+      - name: Publish and verify the exact tarball
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${NODE_AUTH_TOKEN:?Configure NPM_TOKEN in Actions secrets}"
+          cd "$RUNNER_TEMP"
+          version=$(node -p "require('./storyseed/package.json').version")
+          archive="storyseed-$version.tgz"
+          expected="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+          spec="storyseed@$version"
+          if npm view "$spec" dist.integrity > integrity 2> lookup.log; then
+            test "$(cat integrity)" = "$expected"
+          else
+            grep -q E404 lookup.log || { cat lookup.log; exit 1; }
+            npm publish "$archive" --access public --ignore-scripts
+          fi
+          for attempt in {1..12}; do
+            if [[ "$(npm view "$spec" dist.integrity --prefer-online)" == "$expected" ]]; then
+              echo "Verified $spec"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

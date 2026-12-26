@@ -1,10 +1,14 @@
 # StorySeed 项目进度与交接
 
-## 2026-12-26 自动发版准备
+## 2026-12-26 npm 自动发布
 
-本地 release.yml 在每次 main push 后调用 ci.yml，为 Windows x64、Linux x64（glibc 2.39+）、macOS arm64 构建 wheel。补丁号为 pyproject.toml 的基础补丁号加发布工作流运行序号。PR 只做验证。三个平台全部通过后上传 PyPI 并回查 SHA256。不上传缺少原生引擎的 sdist。npm 暂缓。
+GitHub Actions release.yml 在 PyPI 验证成功后复用三个同版本 wheel，通过 scripts/package-npm.py 组装 storyseed 包，测试安装后的 MCP 接口，再发布和比对 npm SHA512。使用 0.1.4 的三个公开 wheel 验证了二进制一致性、混合版本拒绝、Windows 离线安装和 MCP 握手，actionlint 通过。发布步骤使用 GitHub Actions 的 NPM_TOKEN。首次发布后核对两个平台的版本和安装结果。
 
-基于 24d84f3 的隔离副本移除重复属性，用 Rust 1.94.0 通过 Clippy，216 项测试通过、1 项忽略。Windows 模拟序号 1、2 的 wheel 通过 Twine 严格检查、独立安装、引擎哈希和 MCP 验证。actionlint、模拟缺包和哈希校验通过。未纳入并行菜单开发。首次上线前核对 PYPI_API_TOKEN 或 PyPI 可信发布配置（timtiger/storyseed、release.yml、环境 pypi），上线后核对三平台运行结果并从 PyPI 安装验证。
+## 2026-12-26 PyPI 自动发版已上线
+
+GitHub Actions release.yml 在每次 main push 后调用 ci.yml，为 Windows x64、Linux x64（glibc 2.39+）、macOS arm64 构建 wheel。补丁号为 pyproject.toml 的基础补丁号加发布工作流运行序号。PR 只做验证。三个平台全部通过后上传 PyPI 并回查 SHA256。不上传缺少原生引擎的 sdist。
+
+基于 24d84f3 的隔离副本移除重复属性，用 Rust 1.94.0 通过 Clippy，216 项测试通过、1 项忽略。Windows 模拟序号 1、2 的 wheel 通过 Twine 严格检查、独立安装、引擎哈希和 MCP 验证。actionlint、模拟缺包和哈希校验通过。未纳入并行菜单开发。提交 54ad98b 的 GitHub Actions 运行 51884860595 已通过三平台测试并发布 storyseed 0.1.4，三个 wheel 的 SHA256 回查一致。Windows 新环境从 PyPI 安装后 MCP 握手与工具列表通过。
 
 更新于 2026-12-26。当前为首版静态图准备期。此页记录当前优先级和已验证范围，历史研发日志只用于追溯实验。
 
