@@ -34,12 +34,12 @@
 | `ui` | `clock`、`title`、`subtitle`、`route`、`summary`、`section`、`time1`、`stop1`、`time2`、`stop2`、`button` | [亲子徒步活动](examples/starters/ui-custom.png) |
 | `map` | `title`、`subtitle`，站点和拐点另传 `starter_route` | [亲子观察路线](examples/starters/map-custom.png) |
 | `education` | `title`、`subject`、`caption` 和[四项过程说明](#水循环教学插图) | [问题式标题](examples/starters/education-custom.png) |
-| 标志 `logo` | `name`、`tagline` | [迁飞](examples/starters/logo-edit.png) |
+| [标志](#品牌标志换画幅) `logo` | `name`、`tagline` | [迁飞](examples/starters/logo-edit.png) |
 | 包装 `product` | `name`、`flavor`、`caption` | [橙光](examples/starters/product-edit.png) · [双行瓶贴](examples/starters/product-custom.png) |
 | 流程图 `diagram` | `title`、`subtitle`，节点另传 `starter_steps` | [候鸟记录](examples/starters/diagram-edit.png) |
 | 数据图 `chart` | `title`、`subtitle`，数值另传 `starter_data` | [候鸟数量变化](examples/starters/chart-wide.png) |
 
-漫画的 `left` 和 `right`、海报和手机界面的 `title`、教学图的 `title`、`caption` 和四项过程说明、商品包装的 `name` 和 `caption` 可排两行。过长时引擎尝试在标点附近断行，也可以在 JSON 字符串内写一次 `\n` 指定分行。流程图自动断行，其他字段保持单行。换画幅后字号会随内容区缩放。放不下时需要缩短文案或手动排版。创建失败不占用画布。
+标志的 `name` 和 `tagline`、漫画的 `left` 和 `right`、海报和手机界面的 `title`、教学图的 `title`、`caption` 和四项过程说明、商品包装的 `name` 和 `caption` 可排两行。过长时引擎尝试在标点附近断行，也可以在 JSON 字符串内写一次 `\n` 指定分行。流程图自动断行，其他字段保持单行。换画幅后字号会随内容区缩放。放不下时需要缩短文案或手动排版。创建失败不占用画布。
 
 ## 改配色和角色
 
@@ -119,6 +119,43 @@
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
 [十份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 品牌标志换画幅
+
+在已有项目里调用 `create_composition`。最外层的 `name` 用来命名画布，印在图上的品牌名放在 `starter_text.name`。
+
+```json
+{
+  "name": "观察社横版标志",
+  "starter": "logo",
+  "width": 960,
+  "height": 540,
+  "starter_text": {
+    "name": "南湾候鸟观察社",
+    "tagline": "SOUTH BAY   /   BIRD SOCIETY"
+  }
+}
+```
+
+宽高比达到 7∶5 时，飞鸟在左、文字在右。其他画幅把文字放在图标下方。默认画布为 640 × 640，支持与[海报](#海报和界面换画幅)相同的分辨率预设和自定义尺寸。下图使用[观察社配色](examples/logo-layout.json)，可分别改 `ink`、`wing`、`tip` 和 `sun`。
+
+![南湾候鸟观察社横版标志](examples/starters/logo-wide.png)
+
+| 方形 | 竖版 |
+|---|---|
+| ![观察社方形](examples/starters/logo-square.png) | ![观察社竖版](examples/starters/logo-tall.png) |
+
+品牌名和标语各可排两行。引擎会调整字号，在需要时尝试换行。想指定断点可写一次 `\n`。连续英文单词不会从中间切开，放不下时需缩短或手动分行。省略字段会保留原文，传空字符串则隐藏该字段。只要图标时可用下面的参数。
+
+```json
+{"name":"飞鸟图标","starter":"logo","starter_text":{"name":"","tagline":""}}
+```
+
+| 长英文品牌名 | 仅图标 |
+|---|---|
+| ![英文自动换行](examples/starters/logo-long.png) | ![飞鸟图标](examples/starters/logo-icon.png) |
+
+用相同参数调用 `help` 并加上 `"compact":true`，可查看 `logo.layout`（`horizontal`、`stacked` 或 `icon`）和 `logo.icon`（图标的左、上、宽、高，单位为像素）。当前图形固定为飞鸟和太阳。需要不同图形时，用完整 `help` 的绘制步骤修改。
 
 ## 水循环教学插图
 
@@ -377,7 +414,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。除 `education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|

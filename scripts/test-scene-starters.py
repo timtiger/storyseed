@@ -176,7 +176,7 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
-RESPONSIVE = ("education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
+RESPONSIVE = ("logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
 
 
 def check_product_steps(commands, options, w, h):
@@ -565,6 +565,57 @@ def check_chart_cases(binary, output):
     print("Chart zero, single, negative, decimal, 12 long labels and rejected inputs OK")
 
 
+def check_logo_cases(binary, output):
+    """Replay the mark, then each line separately to measure actual ink bounds."""
+    cases = [
+        (960, 540, "南湾", "SOUTH BAY"),
+        (540, 960, "南湾海岸湿地候鸟自然观察社", "与飞鸟一起\n看见四季"),
+        (640, 640, "Coastal Migratory Bird Observatory", "沿海候鸟研究中心"),
+        (560, 400, "海风\n自然学校", "Coastal\nField School"),
+        (559, 400, "风", ""),
+        (800, 320, "", "MIGRATION"),
+        (320, 800, "山海之间\n自然教育", "与飞鸟一起\n看见四季"),
+        (640, 640, "", ""),
+    ]
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        for i, (w, h, brand, tagline) in enumerate(cases):
+            s.call("create_project", parent_dir=tmp, project_name=f"logo{i}")
+            args = dict(starter="logo", width=w, height=h, starter_text=dict(name=brand, tagline=tagline))
+            for bad in ("A\nB\nC", "W"*140):
+                error = s.rpc("tools/call", name="create_composition", arguments=dict(
+                    args, name="invalid", starter_text={"name": bad}))
+                assert error.get("isError"), bad
+            recipe = s.call("help", **args)
+            cid = s.call("create_composition", name="full", **args)["composition_id"]
+            actual = s.call("get_canvas", composition_id=cid)
+            copy = s.call("create_composition", name="replay", **recipe["canvas"])["composition_id"]
+            commands = recipe["steps"][0]["arguments"]["commands"]
+            mark = [c for c in commands if c["type"] != "text"]
+            words = [c for c in commands if c["type"] == "text"]
+            assert "".join((brand+tagline).split()) == "".join("".join(c["text"] for c in words).split())
+            before = Image.open(io.BytesIO(s.call("get_canvas", composition_id=copy))).convert("RGB")
+            boxes = []
+            for group in [mark, *([c] for c in words)]:
+                s.call("draw", composition_id=copy, commands=group)
+                data = s.call("get_canvas", composition_id=copy)
+                after = Image.open(io.BytesIO(data)).convert("RGB")
+                box = ImageChops.difference(before, after).getbbox()
+                assert box and 0 < box[0] < box[2] < w and 0 < box[1] < box[3] < h, (i, box)
+                boxes.append(box)
+                before = after
+            assert data == actual
+            horizontal = recipe["logo"]["layout"] == "horizontal"
+            axis = 0 if horizontal else 1
+            assert all(boxes[0][axis+2] < box[axis] for box in boxes[1:]), boxes
+            assert all(a[3] < b[1] for a, b in zip(boxes[1:], boxes[2:])), boxes
+            if not words:
+                assert recipe["logo"]["layout"] == "icon"
+            if output and (not words or brand.startswith("Coastal")):
+                output.mkdir(exist_ok=True, parents=True)
+                (output / ("logo-long.png" if words else "logo-icon.png")).write_bytes(actual)
+    print("Logo: eight layouts with distinct mark and text bounds OK")
+
+
 def check_education_cases(binary):
     # Render the landscape alone so the arrows cannot hide a misplaced tip.
     for w, h in [(960, 540), (720, 720), (540, 960), (320, 800), (800, 320)]:
@@ -615,8 +666,8 @@ def check_layout(binary, name, shape, size, output, large=False):
     """Exercise real grouped commands, including long titles, colors and custom paper."""
     w, h = size
     options = dict(starter=name, **EDITS[name])
-    if name == "product":
-        fixture = Path(__file__).resolve().parents[1] / "docs/examples/product-layout.json"
+    if name in ("logo", "product"):
+        fixture = Path(__file__).resolve().parents[1] / f"docs/examples/{name}-layout.json"
         options = json.loads(fixture.read_text(encoding="utf-8"))
     if large:
         options.update(resolution=shape, portrait=w < h)
@@ -630,7 +681,19 @@ def check_layout(binary, name, shape, size, output, large=False):
         assert (canvas["width"], canvas["height"]) == size
         commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
         assert all("block" not in c and "slot" not in c for c in commands)
-        if name == "education":
+        if name == "logo":
+            assert compact["logo"] == recipe["logo"]
+            assert compact["two_line_fields"] == ["name", "tagline"]
+            wide = w * 5 >= h * 7
+            assert compact["logo"]["layout"] == ("horizontal" if wide else "stacked")
+            x, y, width, height = compact["logo"]["icon"]
+            assert math.isclose(width / height, 460 / 293)
+            sun = next(c for c in commands if c["type"] == "ellipse")
+            assert sun["rx"] == sun["ry"] and sun["fill"] == options["starter_colors"]["sun"]
+            words = [c for c in commands if c["type"] == "text"]
+            assert [c["text"] for c in words] == list(options["starter_text"].values())
+            assert all(c["x"] > x + width if wide else c["y"] > y + height for c in words)
+        elif name == "education":
             assert compact["education"] == recipe["education"]
             assert recipe["education"]["layout"] == (
                 "side" if w >= 1.25*h else "list" if h >= 1.5*w else "grid")
@@ -812,6 +875,7 @@ if __name__ == "__main__":
             assert "starter_data" not in schemas[tool].get("required", [])
     check_product_pixels(binary)
     check_food_cases(binary)
+    check_logo_cases(binary, args.output)
     check_education_cases(binary)
     check_route_cases(binary, args.output)
     check_diagram_cases(binary, args.output)
@@ -821,6 +885,7 @@ if __name__ == "__main__":
             check_layout(binary, name, shape, size, args.output)
         # Either side of each layout switch and the two extreme aspect ratios.
         edges = {
+            "logo": [(559, 400), (560, 400)],
             "education": [(499, 400), (500, 400), (400, 599), (400, 600)],
             "product": [(499, 400), (500, 400), (400, 499), (400, 500)],
             "food": [(559, 400), (560, 400), (400, 559), (400, 560)],

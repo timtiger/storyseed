@@ -1,0 +1,14 @@
+{
+  "starter": "logo",
+  "starter_text": {
+    "name": "南湾候鸟观察社",
+    "tagline": "SOUTH BAY   /   BIRD SOCIETY"
+  },
+  "starter_colors": {
+    "ink": "#102F46",
+    "wing": "#006F72",
+    "tip": "#49B29F",
+    "sun": "#F57A46"
+  },
+  "background": "#FAF6ED"
+}
