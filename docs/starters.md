@@ -105,7 +105,7 @@
 
 - 人物用 `left_person`、`right_person`，动作 `pose` 可选 `stand`、`wave`、`stride`、`jump`。宠物用 `left_pet`、`right_pet`，可选 `subject` 为 `cat` 或 `fox`，目前只有坐姿。换宠物不会自动换毛色，想保持同一只宠物就同时改两格。
 - 表情 `expression` 可选 `smile`、`closed`、`surprised`。用 `mirror` 水平翻转。`starter_figures` 的 `bounds` 始终按 **960 × 540 原稿**的整页百分比指定左、上、右、下边界。第一格限制在 `[3,32,48,94]`，第二格限制在 `[51,32,97,94]`。换画幅后每个角色的定位框宽高至少各 32 像素。
-- `starter_colors` 的值用 `#RRGGBB`。共 18 类可直接改色，包括上述 9 类文字起稿，以及 `landscape`、`game`、`ink_wash`、`oil`、`solids`、`interior`、`transport`、`portrait` 和 `food`。先查各自字段，例如 `transport` 的 `body` 控制车身，`food` 的 `rim` 控制碗边。
+- `starter_colors` 的值用 `#RRGGBB`。共 19 类可直接改色，包括上述 9 类文字起稿，以及 `architecture`、`landscape`、`game`、`ink_wash`、`oil`、`solids`、`interior`、`transport`、`portrait` 和 `food`。先查各自字段，例如 `transport` 的 `body` 控制车身，`food` 的 `rim` 控制碗边。
 - 这些选项在新建画布时生效。对已有作品，先保留原稿，在另一张画布试改。把同样的 `starter`、尺寸、`background` 和修改字段交给完整 `help` 可取得对应的 `canvas` 和 `steps`。需要更多自由度时使用下面的分步方法。
 
 ### 一套候鸟观察活动物料
@@ -118,7 +118,37 @@
 |---|---|---|
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
-[十五份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+[十六份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 雪山木屋换画幅
+
+在项目中调用 `create_composition`。例如，把三层木屋放在右侧，给左边的雪山留出空间。
+
+```json
+{
+  "name": "雪线上的旅舍",
+  "starter": "architecture",
+  "width": 960,
+  "height": 640,
+  "starter_floors": 3,
+  "starter_anchor": "right",
+  "starter_colors": {"timber": "#327E78", "shade": "#255D62", "door": "#C43F32"}
+}
+```
+
+![三层木屋靠右](examples/starters/architecture-three.png)
+
+- `starter_floors` 选 1、2 或 3 层，默认为 1 层。带圆窗的三角屋顶独立于楼层。底层中间是入口，每加一层就增加一排三扇窗。
+- `starter_anchor` 可选 `left`、`center`（默认）或 `right`。小路跟随门槛，窄画幅会缩短横移距离，确保屋檐完整入画。
+- 用 `background` 改天空，用 `starter_colors` 改 17 项配色。把上面的参数去掉 `name`，加上 `"compact": true` 传给 `help` 可查颜色字段和 `architecture_layout`。其中 `cabin` 是含屋顶的左上角坐标、宽和高，`doorstep` 是门槛底边中心坐标，`floor_height` 是单层高度，单位均为像素。
+
+下面是[改稿参数](examples/starter-edits.json)中 `architecture` 的二层木屋夜景。当前支持正面木屋，原来的[山间小屋线稿](examples/cabin.json)可单独用 `draw_scene` 回放。
+
+![横版雪山木屋](examples/starters/architecture-wide.png)
+
+| 方形 | 竖版 |
+|---|---|
+| ![方形木屋](examples/starters/architecture-square.png) | ![竖版木屋](examples/starters/architecture-tall.png) |
 
 ## 山湖风景换画幅
 
@@ -249,7 +279,7 @@
 }
 ```
 
-`starter_anchor` 适用于人物近景、交通工具和风景画，取值为 `left`、`center`（默认）或 `right`。肩部左右没有余量时三种取景一致。五官和耳饰等比缩放，窄长画幅会裁去部分肩部边缘、延伸衣身和门襟。当前起稿使用同一张人像，人物朝向和表情固定。
+`starter_anchor` 适用于人物近景、交通工具、风景画和建筑场景，取值为 `left`、`center`（默认）或 `right`。肩部左右没有余量时三种取景一致。五官和耳饰等比缩放，窄长画幅会裁去部分肩部边缘、延伸衣身和门襟。当前起稿使用同一张人像，人物朝向和表情固定。
 
 `"starter":"portrait"` 选择人像题材，布尔值 `"portrait":true` 用于切换预设分辨率的方向。例如下面的 4K 竖版可直接创建。自定义宽高与预设二选一，尺寸范围与[海报](#海报和界面换画幅)相同。
 
@@ -566,7 +596,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。除 `landscape`、`game`、`interior`、`transport`、`portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `architecture`、`landscape`、`game`、`interior`、`transport`、`portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|
@@ -588,7 +618,7 @@
 |---|---|---|
 | ![银杏](examples/starters/graphite.png) | ![水果](examples/starters/still_life.png) | ![日落](examples/starters/landscape.png) |
 
-| 建筑线稿 `architecture` | 几何体 `solids` | 双格漫画 `comic` |
+| 雪山木屋 `architecture` | 几何体 `solids` | 双格漫画 `comic` |
 |---|---|---|
 | ![山间小屋](examples/starters/architecture.png) | ![几何体](examples/starters/solids.png) | ![等你](examples/starters/comic.png) |
 

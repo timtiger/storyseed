@@ -1,4 +1,15 @@
 {
+  "architecture": {
+    "background":"#193458",
+    "starter_floors":2,
+    "starter_anchor":"left",
+    "starter_colors":{
+      "sun":"#FFEDC1", "cloud":"#486185", "peaks":"#557AA2", "rock":"#344E78",
+      "hills":"#253D61", "snow":"#D3E8F2", "forest":"#184761", "pine":"#102940",
+      "path":"#94BCD6", "shadow":"#7191B4", "timber":"#C5633F", "shade":"#A54830",
+      "beam":"#382C39", "brick":"#7D3938", "glass":"#FFDF78", "roof":"#E96239", "door":"#23616C"
+    }
+  },
   "landscape": {
     "background":"#A7CDE0",
     "starter_anchor":"left",

@@ -24,7 +24,7 @@ StorySeed uses the Smart Life organization on [Codeup](https://codeup.aliyun.com
 
 2026-12-26 已确认 GitHub main 包含场景整合提交 69dd562 和交接提交 9d4684a。本工作区通过仓库专用 SSH 配置快进到 c907ea5，合并后与远端一致。各工作区的远端名称可能不同，交接前用 git remote -v 和 git status -sb 核对目标与差异。
 
-1. 当前目标是让普通模型先能完成多类静态作品，再逐项提高质量。已完成 [24 个场景起稿与原图](starters.md#场景索引)。9 类可[直接换字](starters.md#直接换字)，18 类可[改配色](starters.md#改配色和角色)。[风景画](starters.md#山湖风景换画幅)、[游戏场景](starters.md#浮岛游戏场景)、[室内场景](starters.md#窗边客厅换画幅)、[交通工具](starters.md#山湖公路取景)、[人物近景](starters.md#人物近景取景)、[品牌标志](starters.md#品牌标志换画幅)、[教学插图](starters.md#水循环教学插图)、[商品包装](starters.md#商品包装换画幅)、[美食插画](starters.md#给汤面换配料)、[路线示意图](starters.md#按站点绘制路线示意图)、[流程图](starters.md#按步骤绘制流程图)、[数据图表](starters.md#按数据绘制图表)、[双格漫画](starters.md#双格漫画换画幅)、[海报和界面](starters.md#海报和界面换画幅)支持多画幅。下一步优先补建筑场景的多画幅取景、屋顶比例和地面衔接。
+1. 当前目标是让普通模型先能完成多类静态作品，再逐项提高质量。已完成 [24 个场景起稿与原图](starters.md#场景索引)。9 类可[直接换字](starters.md#直接换字)，19 类可[改配色](starters.md#改配色和角色)。[建筑场景](starters.md#雪山木屋换画幅)、[风景画](starters.md#山湖风景换画幅)、[游戏场景](starters.md#浮岛游戏场景)、[室内场景](starters.md#窗边客厅换画幅)、[交通工具](starters.md#山湖公路取景)、[人物近景](starters.md#人物近景取景)、[品牌标志](starters.md#品牌标志换画幅)、[教学插图](starters.md#水循环教学插图)、[商品包装](starters.md#商品包装换画幅)、[美食插画](starters.md#给汤面换配料)、[路线示意图](starters.md#按站点绘制路线示意图)、[流程图](starters.md#按步骤绘制流程图)、[数据图表](starters.md#按数据绘制图表)、[双格漫画](starters.md#双格漫画换画幅)、[海报和界面](starters.md#海报和界面换画幅)支持多画幅。下一步优先补人物动作的多画幅排布、姿势选择与脚底落点。
 2. 先看 `git status --short`、[场景教程](starters.md)、本页测试结果，核对当前分支、代码、二进制是否一致。切换机器或工作树前，需确认所需提交已同步。
 3. 研发会话负责引擎、画稿、示例和本地回归。验证通过后将本轮改动合入本地 `main`，每天集中推送至多一次，合入后不立即推送。推送前核对远端和待推送提交，协调当天是否已推送。另一个会话负责发版流程和打包验证。并行时仅提交本轮文件和共享文档中本轮修改的部分。
 4. 每轮收尾更新此页的日期、可复现结果、已知问题和下一项。保留历史研究链接。当前无存量用户，调整指令和渲染算法无需背负旧版兼容要求。保证当前版本的回放、工程恢复和性能。
@@ -45,21 +45,21 @@ StorySeed uses the Smart Life organization on [Codeup](https://codeup.aliyun.com
 | 环境与空间 | landscape、architecture、solids、interior、transport | 换观察角度，检查近远、遮挡和摆放 |
 | 传统媒介与静物 | graphite、ink_wash、oil、watercolor、still_life、food | 对照实物检查笔触、材质、虚实和光向 |
 
-`create_composition` 带 `starter` 可在已有项目中直接起稿，`help` 带同名参数可取对应步骤。风景画、游戏场景、室内场景、交通工具、人物近景、品牌标志、教学插图、商品包装、美食插画、路线图、流程图、图表、漫画、海报和 UI 可用自定义尺寸和分辨率预设，其他 9 类起稿仍用设计尺寸。路线图仅示意，流程图支持顺序节点，图表可传单系列数据，UI 为静态稿，水墨和油画是风格试画。当前没有验证任意自然语言题目自主出图、照片级人像、复杂空间透视或大师水平。动画和视频留到静态首版之后。
+`create_composition` 带 `starter` 可在已有项目中直接起稿，`help` 带同名参数可取对应步骤。建筑场景、风景画、游戏场景、室内场景、交通工具、人物近景、品牌标志、教学插图、商品包装、美食插画、路线图、流程图、图表、漫画、海报和 UI 可用自定义尺寸和分辨率预设，其他 8 类起稿仍用设计尺寸。路线图仅示意，流程图支持顺序节点，图表可传单系列数据，UI 为静态稿，水墨和油画是风格试画。当前没有验证任意自然语言题目自主出图、照片级人像、复杂空间透视或大师水平。动画和视频留到静态首版之后。
 
 ## 优先队列
 
 | 优先级 | 任务 | 完成依据 |
 |---|---|---|
 | 首版交接 | 用实际候选发行包在干净目录跑下方测试，检查 24 个起稿枚举、文字、颜色、角色、数据、步骤、路线、compact 帮助、中文字体、保存和导出 | 记录包版本、平台、二进制路径、成功数和失败项。源码构建的结果不能替代安装实测 |
-| 研发下一项 | 建筑场景多画幅取景 | 检查屋顶和门窗比例、地面衔接、留白、回放和工程恢复 |
+| 研发下一项 | 人物动作多画幅排布 | 检查姿势选择、人物比例、间距、脚底落点、回放和工程恢复 |
 | 继续补广度 | 补更多可独立替换的主体和场景元素 | 实测后再纳入已覆盖清单。优先补通用构图、尺寸适配与编辑能力 |
 | 质量深化 | 根据换题中最常见的失败逐项修复，并恢复石墨专项 | 记录缩图与原尺寸观感、录入量、速度、内存、人工介入和独立评画 |
 
 ## 首版交接清单
 
 - 当前 Rust 工作区版本为 0.1.0。[静态首版范围](release-0.1.0-static.md)、[安装方案](installable-mcp-plan.md)、[Python 打包](python-package-release.md)和[商业边界](plans.md)分别记录各自领域。历史工具清单可能滞后，以候选二进制的 `tools/list` 为准。
-- 入口在 [main.rs](../crates/storyseed-mcp/src/main.rs) 和 [starters.rs](../crates/storyseed-mcp/src/starters.rs)。18 个内置画稿在 [starters 目录](../crates/storyseed-mcp/src/starters/)。另 6 个画稿从 `docs/examples` 编译嵌入，分别为 `cabin.json`、`figure-poses.json`、`fox.json`、`poppies.json`、`still.json`、`graphite-spacing-ginkgo.json`。构建源必须包含这些文件。运行时无需文档目录。编辑后重新编译。
+- 入口在 [main.rs](../crates/storyseed-mcp/src/main.rs) 和 [starters.rs](../crates/storyseed-mcp/src/starters.rs)。19 个内置画稿在 [starters 目录](../crates/storyseed-mcp/src/starters/)。另 5 个画稿从 `docs/examples` 编译嵌入，分别为 `figure-poses.json`、`fox.json`、`poppies.json`、`still.json`、`graphite-spacing-ginkgo.json`。构建源必须包含这些文件。运行时无需文档目录。编辑后重新编译。
 - 发布前检查版本控制清单、打包脚本实际使用的二进制及干净环境的构建结果。不要把本地凭据、调试输出、私人笔记混入发行包。旧支付测试脚本的凭据风险待发行会话核实。
 - 本轮未变更线上配置、未发布、未替换已安装 MCP。Free 每项目两张画布，原生导出、工程保存重开可用。Pro 增加多画布、项目素材导入和超采样。详见商业边界。
 
@@ -75,6 +75,12 @@ python scripts/test-scene-starters.py zzbuild/release/storyseed.exe --large
 python scripts/test-plan-boundaries.py zzbuild/release/storyseed.exe --large
 cargo test --release -p storyseed-core --test graphite graphite_large_png_supersampling -- --ignored --exact
 ```
+
+### 2026-12-26 雪山木屋
+
+- [建筑起稿](starters.md#雪山木屋换画幅)支持 1～3 层、左中右取景和 17 项配色。屋顶和各层等比缩放，门槛连接雪地小路。`help` 返回建筑边界、单层高度和门槛位置。保留独立线稿 `cabin.json`。24 类起稿已有 16 类支持多画幅。当前只支持正面木屋，不能切换视角。
+- Windows 本地按 CI 参数通过 Clippy、237 项常规测试、独立高内存超采样及 Free、Pro、降级、8K 工程验证。LLVM 运行 43 项起稿测试，`starters/architecture.rs` 行覆盖率 100%。Release 版通过 24 类起稿、188 组尺寸，另补三层旅舍教程参数并复测全部 15 组建筑构图，合计 189 组。更新建筑原图并新增五张改稿，其余 91 张参考图逐像素一致。
+- 6 种画幅 × 3 种层数 × 3 个站位检查屋顶、楼层和门槛衔接。15 组小路落点与门板局部换色实测通过，层数越界和误用到风景起稿均被拒绝。未推送、未发版。
 
 ### 2026-12-26 山湖风景
 
