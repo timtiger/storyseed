@@ -88,16 +88,16 @@ pub(super) struct Page {
 
 impl Starter {
     fn responsive(self) -> bool {
-        matches!(self, Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
+        matches!(self, Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
     }
 
     pub fn sized(self, size: &CanvasSize) -> Result<Page> {
         let mut page = self.page();
         if size.specified() {
-            anyhow::ensure!(self.responsive(), "only food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
+            anyhow::ensure!(self.responsive(), "only product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
             let (w, h) = size.dimensions()?;
             anyhow::ensure!(w.min(h) >= 320 && w.max(h) * 2 <= w.min(h) * 5,
-                "food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
+                "product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
             (page.width, page.height) = (w, h);
         }
         Ok(page)
@@ -186,7 +186,7 @@ pub(super) struct Overrides {
     #[serde(default, deserialize_with = "chart::read_data", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "chart::Series", length(min = 1, max = 12))]
     starter_data: Option<chart::Series>,
-    /// Words by slot. Comic dialogue, poster/UI title and education caption fit two lines.
+    /// Words by slot. Comic dialogue, poster/UI title, product name and caption, and education caption fit two lines.
     #[serde(default)]
     starter_text: Labels,
     /// Named #RRGGBB colors. Use help with starter and compact:true to list slots.
@@ -551,7 +551,7 @@ mod tests {
 
     #[test]
     fn create_and_help_agree_on_responsive_sizes_and_rejections() {
-        for name in ["food", "map", "diagram", "chart", "comic", "poster", "ui"] {
+        for name in ["product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
             for (mut args, expected) in [
                 (json!({"resolution":"8k"}), Some((7680, 4320))),
                 (json!({"resolution":"4k","portrait":true}), Some((2160, 3840))),
@@ -581,6 +581,57 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn product_wraps_brand_and_caption_without_losing_text() -> Result<()> {
+        let page = Starter::Product.page();
+        let slots = page.instructions(true, &Overrides::default())?;
+        assert_eq!(slots["two_line_fields"], json!(["name", "caption"]));
+        for brand in ["山野果园鲜榨柑橘", "South Coast Citrus", "橙光\n果园"] {
+            let edits = serde_json::from_value(json!({"starter_text":{
+                "name":brand, "caption":"First harvest\n250 mL"
+            }}))?;
+            let recipe = page.instructions(false, &edits)?;
+            let lines: Vec<_> = recipe["steps"][0]["arguments"]["commands"]
+                .as_array().unwrap().iter().filter_map(|cmd| cmd["text"].as_str()).collect();
+            assert_eq!(lines.len(), 5);
+            assert_eq!(lines[..2].concat().replace(' ', ""), brand.replace([' ', '\n'], ""));
+            assert_eq!(&lines[3..], ["First harvest", "250 mL"]);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn product_scales_short_copy_and_bounds_long_copy() -> Result<()> {
+        for (w, h) in [(960, 540), (540, 960), (320, 800), (800, 320)] {
+            for caption in ["FIRST HARVEST", "山野果园的夏日鲜榨果汁与风味饮品限定礼盒"] {
+                let args: HelpArgs = serde_json::from_value(json!({
+                    "starter":"product", "width":w, "height":h, "starter_text":{"caption":caption}
+                }))?;
+                let recipe = args.recipe(Starter::Product)?;
+                let line = recipe["steps"][0]["arguments"]["commands"].as_array().unwrap()
+                    .iter().find(|c| c["text"] == caption).unwrap();
+                let size = line["font_size"].as_f64().unwrap() as f32;
+                let width = Canvas::measure_text_width_str(caption, size, true);
+                assert!(width < w as f32 * if w > h { 0.40 } else { 0.83 });
+                if caption.is_ascii() {
+                    assert!(size >= w.min(h) as f32 * 0.037);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn product_rejects_overflow_before_painting() {
+        for fields in [
+            json!({"name":"超长".repeat(40)}), json!({"name":"a\nb\nc"}),
+            json!({"flavor":"a\nb"}), json!({"caption":"x".repeat(180)}),
+        ] {
+            let edits = serde_json::from_value(json!({"starter_text":fields})).unwrap();
+            assert!(Starter::Product.page().instructions(true, &edits).is_err());
         }
     }
 

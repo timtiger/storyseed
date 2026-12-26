@@ -7,7 +7,7 @@
 {"type":"rect","x":273,"y":245,"width":174,"height":270,"fill":"#FFF4D9","radius":4,"color_slot":"label"},
 {"type":"ellipse","cx":361,"cy":321,"rx":43,"ry":43,"fill":"#F75A35","color_slot":"seal"},
 {"type":"smooth_fill","vertices":[[359,281],[384,258],[408,263],[391,277]],"color":"#126E6A","opacity":1,"color_slot":"leaf"},
-{"type":"text","x":360,"y":415,"text":"山 柑","color":"#122D39","font_size":36,"align":"center","font_weight":"bold","color_slot":"ink","slot":"name","slot_width":152},
+{"type":"text","x":360,"y":415,"text":"山 柑","color":"#122D39","font_size":36,"align":"center","font_weight":"bold","color_slot":"ink","slot":"name","slot_width":152,"block":"brand","two_lines":[408,28]},
 {"type":"text","x":360,"y":469,"text":"Y U Z U","color":"#126E6A","font_size":15,"align":"center","font_weight":"bold","color_slot":"leaf","slot":"flavor","slot_width":150},
 {"type":"rect","x":282,"y":160,"width":11,"height":64,"fill":"#478572","radius":6},
 {"type":"ellipse","cx":210,"cy":546,"rx":71,"ry":71,"fill":"#F17924"},
@@ -18,4 +18,4 @@
 {"type":"ellipse","cx":514,"cy":545,"rx":38.28,"ry":38.28,"fill":"#FF9429"},
 {"type":"smooth_fill","vertices":[[530,515],[503,473],[451,476],[480,504]],"color":"#126E6A","opacity":1,"color_slot":"leaf"},
 {"type":"line","x1":530,"y1":513,"x2":535,"y2":492,"color":"#122D39","width":5,"color_slot":"ink"},
-{"type":"text","x":360,"y":675,"text":"山 野 鲜 榨     /     3 0 0  m L","color":"#122D39","font_size":20,"align":"center","font_weight":"bold","color_slot":"ink","slot":"caption","slot_width":580}]}}]
+{"type":"text","x":360,"y":675,"text":"山 野 鲜 榨     /     3 0 0  m L","color":"#122D39","font_size":20,"align":"center","font_weight":"bold","color_slot":"ink","slot":"caption","slot_width":580,"block":"caption","two_lines":[668,20]}]}}]

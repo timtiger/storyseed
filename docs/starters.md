@@ -35,11 +35,11 @@
 | `map` | `title`、`subtitle`，站点和拐点另传 `starter_route` | [亲子观察路线](examples/starters/map-custom.png) |
 | `education` | `title`、`subject`、`caption` | [问题式标题](examples/starters/education-custom.png) |
 | 标志 `logo` | `name`、`tagline` | [迁飞](examples/starters/logo-edit.png) |
-| 包装 `product` | `name`、`flavor`、`caption` | [橙光](examples/starters/product-edit.png) |
+| 包装 `product` | `name`、`flavor`、`caption` | [橙光](examples/starters/product-edit.png) · [双行瓶贴](examples/starters/product-custom.png) |
 | 流程图 `diagram` | `title`、`subtitle`，节点另传 `starter_steps` | [候鸟记录](examples/starters/diagram-edit.png) |
 | 数据图 `chart` | `title`、`subtitle`，数值另传 `starter_data` | [候鸟数量变化](examples/starters/chart-wide.png) |
 
-漫画的 `left` 和 `right`、海报和手机界面的 `title`、教学图的 `caption` 可排两行。过长时引擎尝试在标点附近断行，也可以在 JSON 字符串内写一次 `\n` 指定分行。流程图自动断行，其他字段保持单行。换画幅后字号会随内容区缩放。放不下时需要缩短文案或手动排版。创建失败不占用画布。
+漫画的 `left` 和 `right`、海报和手机界面的 `title`、教学图的 `caption`、商品包装的 `name` 和 `caption` 可排两行。过长时引擎尝试在标点附近断行，也可以在 JSON 字符串内写一次 `\n` 指定分行。流程图自动断行，其他字段保持单行。换画幅后字号会随内容区缩放。放不下时需要缩短文案或手动排版。创建失败不占用画布。
 
 ## 改配色和角色
 
@@ -119,6 +119,36 @@
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
 [九份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 商品包装换画幅
+
+在已有项目中调用 `create_composition`。外层 `name` 是画布名，`starter_text.name` 是印在瓶贴上的品牌名。
+
+```json
+{
+  "name": "金桔饮品横幅",
+  "starter": "product",
+  "width": 960,
+  "height": 540,
+  "starter_text": {
+    "name": "青岚果园日晒金桔",
+    "flavor": "K U M Q U A T",
+    "caption": "海风与阳光的味道\n鲜榨金桔汁   /   250 mL"
+  }
+}
+```
+
+以下三张图还使用了[同一套瓶身和背景配色](examples/product-layout.json)。把上面的宽高替换成 `"resolution":"4k","portrait":true` 即可做竖版，省略尺寸则使用 720 × 720 的方形画布。
+
+![青岚果园横版](examples/starters/product-wide.png)
+
+| 方形 | 竖版 |
+|---|---|
+| ![青岚果园方形](examples/starters/product-square.png) | ![青岚果园竖版](examples/starters/product-tall.png) |
+
+- 长边达到短边的 1.25 倍时，瓶贴上的品牌名还会出现在横版左侧或竖版上方。两处使用相同的分行。较接近方形的画幅以瓶身为中心，说明文字放在下方。
+- `name` 和 `caption` 最多两行，可输入一次 `\n` 指定断行。口味 `flavor` 保持单行。英文品牌建议在词间留空格。若瓶贴放不下，请缩短文字。增大输出分辨率不会增加瓶贴的相对宽度。
+- 通过 `starter_colors` 修改瓶身 `bottle`、瓶贴 `label`、文字和瓶盖 `ink`、图标 `seal`、叶片和口味字色 `leaf`。画面为瓶装柑橘饮品的正面展示稿。
 
 ## 给汤面换配料
 
@@ -317,7 +347,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。除 `food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|

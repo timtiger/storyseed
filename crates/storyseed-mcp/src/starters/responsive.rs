@@ -156,14 +156,106 @@ fn ui(block: &str, cmd: &mut Value, w: f64, h: f64) -> Result<Placement> {
     })
 }
 
+// The bottle, label and fruit share one transform. Reuse the fitted label
+// lines for the larger wordmark so both copies always have the same breaks.
+fn product(commands: &mut Vec<Value>, w: f64, h: f64) -> Result<()> {
+    let pin = Placement::pin;
+    let art = (360., 337.);
+    let name = (360., 408.);
+    let footer = (360., 668.);
+    let wide = w >= h * 1.25;
+    let tall = h >= w * 1.25;
+    // Both lines use the same scale, limited by the longer line and the gap
+    // available below the headline or bottle.
+    let mut caption_width = 1.0_f64;
+    for cmd in commands.iter().filter(|c| c["block"] == "caption") {
+        let text = cmd["text"].as_str().context("product caption")?;
+        let size = cmd["font_size"].as_f64().context("caption size")? as f32;
+        let width = storyseed_core::Canvas::measure_text_width_str(
+            text,
+            size,
+            cmd["font_weight"] == "bold",
+        );
+        caption_width = caption_width.max(width as f64);
+    }
+    let (bottle, headline, caption) = if wide {
+        (
+            pin(art, (w * 0.72, h * 0.48), (w * 0.49 / 545.).min(h / 650.)),
+            Some(pin(
+                name,
+                (w * 0.235, h * 0.415),
+                (w * 0.36 / 152.).min(h / 265.),
+            )),
+            pin(
+                footer,
+                (w * 0.235, h * 0.675),
+                (w * 0.37 / caption_width).min(h / 480.),
+            ),
+        )
+    } else if tall {
+        (
+            pin(art, (w * 0.5, h * 0.54), (w / 635.).min(h / 880.)),
+            Some(pin(
+                name,
+                (w * 0.5, h * 0.125),
+                (w * 0.8 / 152.).min(h / 450.),
+            )),
+            pin(
+                footer,
+                (w * 0.5, h * 0.916),
+                (w * 0.8 / caption_width).min(w / 470.).min(h / 660.),
+            ),
+        )
+    } else {
+        let scale = (w / 650.).min(h / 720.);
+        (
+            pin(art, (w * 0.5, h * 337. / 720.), scale),
+            None,
+            pin(footer, (w * 0.5, h * 668. / 720.), scale),
+        )
+    };
+    let mut title = Vec::new();
+    for cmd in commands.iter_mut() {
+        let block = cmd
+            .as_object_mut()
+            .context("product command")?
+            .remove("block");
+        match block.as_ref().and_then(Value::as_str) {
+            Some("caption") => caption.apply(cmd)?,
+            Some("brand") => {
+                if let Some(transform) = &headline {
+                    let mut line = cmd.clone();
+                    transform.apply(&mut line)?;
+                    title.push(line);
+                }
+                bottle.apply(cmd)?;
+            }
+            None => bottle.apply(cmd)?,
+            Some(other) => bail!("unexpected product block {other}"),
+        }
+    }
+    if wide {
+        commands.push(json!({
+            "type":"line", "x1":w*0.195, "x2":w*0.275, "y1":h*0.57, "y2":h*0.57,
+            "width":h/180., "color":title.first().context("missing brand")?["color"]
+        }));
+    }
+    commands.extend(title);
+    Ok(())
+}
+
 pub(super) fn arrange(page: &Page, steps: &mut [Step]) -> Result<()> {
     let (w, h) = (page.width as f64, page.height as f64);
     let design = page.starter.page();
     for step in steps {
-        for cmd in step.arguments["commands"]
+        let commands = step.arguments["commands"]
             .as_array_mut()
-            .context("starter commands")?
-        {
+            .context("starter commands")?;
+        if matches!(page.starter, Starter::Product) {
+            product(commands, w, h)?;
+            continue;
+        }
+        for cmd in commands {
             let tag = cmd
                 .as_object_mut()
                 .context("draw command")?

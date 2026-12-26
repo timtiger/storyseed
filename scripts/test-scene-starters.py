@@ -11,6 +11,8 @@ from PIL import Image, ImageChops
 
 # Only these rectangles may change after an override. Check each one independently.
 COPY_CASES = {
+    "product": ({"name": "青岚果园日晒金桔", "caption": "夏季限定\n零添加  /  250 mL"},
+                [(278, 367, 442, 448), (60, 632, 660, 703)]),
     "poster": ({"title": "夏夜海岸独立音乐人与城市露天演出计划", "date": "08.16",
                 "event": "首届海边原创音乐节", "series": "S E A S I D E   /   0 8"},
                [(58, 46, 662, 83), (58, 86, 662, 232), (56, 800, 288, 874), (300, 805, 662, 860)]),
@@ -174,7 +176,67 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
-RESPONSIVE = ("food", "map", "diagram", "chart", "comic", "poster", "ui")
+RESPONSIVE = ("product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
+
+
+def check_product_steps(commands, options, w, h):
+    colors = options["starter_colors"]
+    label = next(c for c in commands if c.get("fill") == colors["label"])
+    body = next(c for c in commands if c.get("fill") == colors["bottle"])
+    assert math.isclose(body["width"]/body["height"], 190/480)
+    assert math.isclose(label["width"]/label["height"], 174/270)
+    seal = next(c for c in commands if c.get("fill") == colors["seal"])
+    assert seal["rx"] == seal["ry"]
+    words = [c for c in commands if c["type"] == "text"]
+    name = options["starter_text"]["name"]
+    assert "".join(c["text"] for c in words[:2]) == name
+    assert words[2]["text"] == options["starter_text"]["flavor"]
+    assert [c["text"] for c in words[3:5]] == options["starter_text"]["caption"].splitlines()
+    for c in words[:3]:
+        assert math.isclose(c["x"], label["x"] + label["width"]/2)
+        assert label["y"] < c["y"] < label["y"] + label["height"]
+    for c in words:
+        assert 0 < c["x"] < w and c["font_size"] < c["y"] < h
+    if max(w, h) >= 1.25 * min(w, h):
+        assert [c["text"] for c in words[5:]] == [c["text"] for c in words[:2]]
+        if w > h:
+            assert all(c["x"] < w/2 < body["x"] for c in words[3:])
+        else:
+            assert words[-1]["y"] < body["y"]
+    else:
+        assert len(words) == 5
+    if w < h * 1.25:
+        assert words[3]["y"] > body["y"] + body["height"]
+
+
+def check_product_pixels(binary):
+    """Subtract a replay without the bottle name to catch glyph overhangs."""
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        cases = [(720, 720, "青岚果园日晒金桔"), (960, 540, "South Coast Citrus"),
+                 (540, 960, "山野\n鲜榨"), (320, 800, "橙光果园限定金桔原汁"),
+                 (800, 320, "青岚夏日果园鲜榨限定金桔饮品")]
+        for i, (w, h, name) in enumerate(cases):
+            s.call("create_project", parent_dir=tmp, project_name=f"brand{i}")
+            args = dict(starter="product", width=w, height=h, starter_text={"name": name})
+            recipe = s.call("help", **args)
+            cid = s.call("create_composition", name="original", **args)["composition_id"]
+            copy = s.call("create_composition", name="copy", **recipe["canvas"])["composition_id"]
+            commands = recipe["steps"][0]["arguments"]["commands"]
+            colors = recipe["starter_colors"]
+            label = next(c for c in commands if c.get("fill") == colors["label"])
+            seal = next(c for c in commands if c.get("fill") == colors["seal"])
+            flavor = next(c for c in commands if c.get("text") == recipe["starter_text"]["flavor"])
+            commands[:] = [c for c in commands if not (c["type"] == "text" and c is not flavor
+                           and math.isclose(c["x"], flavor["x"]) and label["y"] < c["y"] < flavor["y"])]
+            replay(s, recipe["steps"], copy)
+            before, after = [Image.open(io.BytesIO(s.call("get_canvas", composition_id=k))).convert("RGB")
+                             for k in (cid, copy)]
+            bounds = ImageChops.difference(before, after).getbbox()
+            assert bounds, (name, "missing brand")
+            left, top, right, bottom = bounds
+            assert label["x"] < left < right < label["x"] + label["width"], (name, bounds)
+            assert seal["cy"] + seal["ry"] < top < bottom < flavor["y"] - flavor["font_size"], (name, bounds)
+    print("Product: five rendered brand names inside label, clear of seal and flavor")
 
 
 def check_food_steps(recipe, items):
@@ -507,6 +569,9 @@ def check_layout(binary, name, shape, size, output, large=False):
     """Exercise real grouped commands, including long titles, colors and custom paper."""
     w, h = size
     options = dict(starter=name, **EDITS[name])
+    if name == "product":
+        fixture = Path(__file__).resolve().parents[1] / "docs/examples/product-layout.json"
+        options = json.loads(fixture.read_text(encoding="utf-8"))
     if large:
         options.update(resolution=shape, portrait=w < h)
     else:
@@ -519,7 +584,10 @@ def check_layout(binary, name, shape, size, output, large=False):
         assert (canvas["width"], canvas["height"]) == size
         commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
         assert all("block" not in c and "slot" not in c for c in commands)
-        if name == "food":
+        if name == "product":
+            assert compact["two_line_fields"] == ["name", "caption"]
+            check_product_steps(commands, options, w, h)
+        elif name == "food":
             assert compact["food"] == recipe["food"]
             check_food_steps(recipe, options["starter_toppings"])
             assert {c.get("fill") or c.get("color") for c in commands} >= {
@@ -686,6 +754,7 @@ if __name__ == "__main__":
             series = schemas[tool]["properties"]["starter_data"]
             assert series["type"] == "array" and (series["minItems"], series["maxItems"]) == (1, 12)
             assert "starter_data" not in schemas[tool].get("required", [])
+    check_product_pixels(binary)
     check_food_cases(binary)
     check_route_cases(binary, args.output)
     check_diagram_cases(binary, args.output)
@@ -695,6 +764,7 @@ if __name__ == "__main__":
             check_layout(binary, name, shape, size, args.output)
         # Either side of each layout switch and the two extreme aspect ratios.
         edges = {
+            "product": [(499, 400), (500, 400), (400, 499), (400, 500)],
             "food": [(559, 400), (560, 400), (400, 559), (400, 560)],
             "map": [(849, 640), (850, 640)],
             "diagram": [(400, 400), (400, 401)],

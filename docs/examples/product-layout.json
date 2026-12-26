@@ -1,0 +1,16 @@
+{
+  "starter": "product",
+  "starter_text": {
+    "name": "青岚果园日晒金桔",
+    "flavor": "K U M Q U A T",
+    "caption": "海风与阳光的味道\n鲜榨金桔汁   /   250 mL"
+  },
+  "starter_colors": {
+    "bottle": "#205A58",
+    "ink": "#0D3342",
+    "leaf": "#317460",
+    "seal": "#F6781B",
+    "label": "#FFF9DF"
+  },
+  "background": "#F6CC86"
+}
