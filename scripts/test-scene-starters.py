@@ -176,7 +176,7 @@ def vary(name, steps):
             commands[0]["fill"] = "#B84E45"
 
 
-RESPONSIVE = ("transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
+RESPONSIVE = ("interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui")
 
 
 def check_product_steps(commands, options, w, h):
@@ -565,6 +565,39 @@ def check_chart_cases(binary, output):
     print("Chart zero, single, negative, decimal, 12 long labels and rejected inputs OK")
 
 
+def check_interior_cases(binary):
+    """Use an outdoor-only repaint to detect leaks through the frame or the furniture."""
+    with tempfile.TemporaryDirectory() as tmp, session(binary) as s:
+        for w, h in [(320, 800), (800, 320), (720, 720), (799, 640), (800, 640),
+                     (400, 550), (400, 551)]:
+            s.call("create_project", parent_dir=tmp, project_name=f"room-{w}-{h}")
+            args = dict(starter="interior", width=w, height=h)
+            recipe = s.call("help", **args)
+            frame = recipe["interior_layout"]
+            colors = EDITS["interior"]["starter_colors"]
+            outdoors = {k: colors[k] for k in ("sky", "sun", "peaks", "lake", "hills", "pines")}
+            def render(name, overrides):
+                cid = s.call("create_composition", name=name, **args, starter_colors=overrides)["composition_id"]
+                return Image.open(io.BytesIO(s.call("get_canvas", composition_id=cid))).convert("RGB")
+            original = render("day", {})
+            changed = render("dusk", outdoors)
+            diff = ImageChops.difference(original, changed)
+            left, top, right, bottom = diff.getbbox()
+            x, y, ww, wh = frame["window"]
+            assert x-1 <= left < x+2 and y-1 <= top < y+2
+            assert x+ww-2 < right <= x+ww+1 and bottom <= y+wh+1
+            sx, sy, sw, sh = frame["sofa"]
+            # The backrest covers the lower right corner of the view.
+            px, py = int(sx + sw*0.33), int(sy + sh*0.08)
+            assert x < px < x+ww and y < py < y+wh
+            assert diff.getpixel((px, py)) == (0, 0, 0)
+            assert original.getpixel((px, py)) == (55, 135, 130)
+            for c in recipe["steps"][3]["arguments"]["commands"][:3]:
+                assert frame["floor_y"] < c["cy"] < frame["coffee_y"]
+                assert 0 < c["cx"]-c["rx"] < c["cx"]+c["rx"] < w
+    print("Interior: seven outdoor repaints, backrest occlusion and ground checks OK")
+
+
 def check_transport_cases(binary):
     """Measure the van against a replay of just its landscape, including road contact."""
     road = tuple(bytes.fromhex(EDITS["transport"]["starter_colors"]["road"][1:]))
@@ -776,7 +809,21 @@ def check_layout(binary, name, shape, size, output, large=False):
         assert (canvas["width"], canvas["height"]) == size
         commands = recipe["steps"][-1 if name == "map" else 0]["arguments"]["commands"]
         assert all("block" not in c and "slot" not in c for c in commands)
-        if name == "transport":
+        if name == "interior":
+            frame = compact["interior_layout"]
+            assert frame == recipe["interior_layout"] and frame["stacked"] == (w < 1.25*h)
+            x, y, width, height = frame["sofa"]
+            assert math.isclose(2*x+width, w) and math.isclose(width/height, 489/225)
+            assert y < frame["floor_y"] < y+height < frame["coffee_y"] < h
+            sky = next(c for c in commands if c.get("fill") == options["starter_colors"]["sky"])
+            assert [sky[k] for k in ("x", "y", "width", "height")] == frame["window"]
+            for step in recipe["steps"]:
+                group = step["arguments"]
+                for c in group.get("commands", group.get("strokes")):
+                    assert "color_slot" not in c
+                    for px, py in c.get("points", c.get("vertices", [])):
+                        assert 0 <= px <= w and 0 <= py <= h
+        elif name == "transport":
             frame = compact["transport_layout"]
             assert frame == recipe["transport_layout"] and frame["anchor"] == "left"
             assert commands[0]["rx"] == commands[0]["ry"]
@@ -993,6 +1040,7 @@ if __name__ == "__main__":
             assert "starter_data" not in schemas[tool].get("required", [])
     check_product_pixels(binary)
     check_food_cases(binary)
+    check_interior_cases(binary)
     check_transport_cases(binary)
     check_portrait_cases(binary, args.output)
     check_logo_cases(binary, args.output)
@@ -1005,6 +1053,8 @@ if __name__ == "__main__":
             check_layout(binary, name, shape, size, args.output)
         # Either side of each layout switch and the two extreme aspect ratios.
         edges = {
+            "interior": [(799, 640), (800, 640), (801, 640), (953, 640), (954, 640), (955, 640),
+                         (400, 550), (400, 551)],
             "transport": [(879, 600), (880, 600), (881, 600), (400, 626), (400, 630)],
             "portrait": [(639, 760), (640, 760), (560, 760), (560, 761), (560, 762)],
             "logo": [(559, 400), (560, 400)],

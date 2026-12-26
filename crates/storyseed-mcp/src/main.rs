@@ -69,7 +69,7 @@ enum Resolution {
 struct CreateCompositionArgs {
     /// Human-readable composition name.
     name: String,
-    /// Editable example. Only transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui can also take a size or preset.
+    /// Editable example. Only interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui can also take a size or preset.
     /// Omit size for the original design. Ask help with the same options for steps.
     starter: Option<Starter>,
     #[serde(flatten)]
@@ -1083,7 +1083,7 @@ impl StorySeedServer {
 
     #[tool(
         name = "create_composition",
-        description = "Create an editable canvas from a starter (transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui also accept sizing), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id. Free tier limited to 2 compositions."
+        description = "Create an editable canvas from a starter (interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui also accept sizing), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id. Free tier limited to 2 compositions."
     )]
     fn create_composition(
         &self,
@@ -1392,7 +1392,7 @@ impl StorySeedServer {
 
 ## Editable starters
 After create_project try create_composition with {"name":"Sketch","starter":"comic"}.
-Use get_canvas to inspect it. Only transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept a custom size or preset (short edge >=320px, aspect ratio 2:5 to 5:2).
+Use get_canvas to inspect it. Only interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept a custom size or preset (short edge >=320px, aspect ratio 2:5 to 5:2).
 Try {"name":"Festival","starter":"poster","resolution":"4k","portrait":true} or {"name":"Tour","starter":"ui","width":960,"height":960}.
 For comic, left and right become top and bottom on square or portrait pages. Keep starter_figures bounds in the original 960x540 design percentages.
 For starter "portrait" or "transport", use starter_anchor "left", "center" (default) or "right" to position the subject. The separate portrait flag rotates resolution presets.

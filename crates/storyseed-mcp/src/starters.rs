@@ -88,16 +88,16 @@ pub(super) struct Page {
 
 impl Starter {
     fn responsive(self) -> bool {
-        matches!(self, Self::Transport | Self::Portrait | Self::Logo | Self::Education | Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
+        matches!(self, Self::Interior | Self::Transport | Self::Portrait | Self::Logo | Self::Education | Self::Product | Self::Food | Self::Map | Self::Diagram | Self::Chart | Self::Comic | Self::Poster | Self::Ui)
     }
 
     pub fn sized(self, size: &CanvasSize) -> Result<Page> {
         let mut page = self.page();
         if size.specified() {
-            anyhow::ensure!(self.responsive(), "only transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
+            anyhow::ensure!(self.responsive(), "only interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui accept sizing, omit width, height, resolution and portrait for this starter");
             let (w, h) = size.dimensions()?;
             anyhow::ensure!(w.min(h) >= 320 && w.max(h) * 2 <= w.min(h) * 5,
-                "transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
+                "interior, transport, portrait, logo, education, product, food, map, diagram, chart, comic, poster and ui need at least 320px per side and an aspect ratio between 2:5 and 5:2");
             (page.width, page.height) = (w, h);
         }
         Ok(page)
@@ -166,6 +166,7 @@ mod portrait;
 mod route;
 mod responsive;
 mod transport;
+mod interior;
 
 #[derive(Debug, Default, Clone, Copy, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -234,6 +235,8 @@ struct FigureEdit {
 
 #[derive(Default, Serialize)]
 struct Slots {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    interior_layout: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     transport_layout: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -485,6 +488,9 @@ impl Page {
         if matches!(self.starter, Starter::Education) {
             return education::recipe(self, id, edits);
         }
+        if matches!(self.starter, Starter::Interior) {
+            return interior::recipe(self, id, edits);
+        }
         if matches!(self.starter, Starter::Logo) {
             return logo::recipe(self, id, edits);
         }
@@ -582,7 +588,7 @@ mod tests {
             json!({"portrait":true}),
         ] {
             args["name"] = json!("example");
-            args["starter"] = json!("interior");
+            args["starter"] = json!("graphite");
             let parsed: CreateCompositionArgs = serde_json::from_value(args).unwrap();
             assert!(parsed.dimensions().is_err());
         }
@@ -591,7 +597,7 @@ mod tests {
 
     #[test]
     fn create_and_help_agree_on_responsive_sizes_and_rejections() {
-        for name in ["transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
+        for name in ["interior", "transport", "portrait", "logo", "education", "product", "food", "map", "diagram", "chart", "comic", "poster", "ui"] {
             for (mut args, expected) in [
                 (json!({"resolution":"8k"}), Some((7680, 4320))),
                 (json!({"resolution":"4k","portrait":true}), Some((2160, 3840))),

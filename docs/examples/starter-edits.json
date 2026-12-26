@@ -1,4 +1,17 @@
 {
+  "interior": {
+    "background":"#ECA47F",
+    "starter_colors": {
+      "sky":"#534F91", "sun":"#FFE2A3", "peaks":"#AD6C91", "hills":"#674976",
+      "pines":"#302D57", "lake":"#D37D87", "sash":"#F9BC88", "wood":"#583249",
+      "sill":"#84445A", "light":"#FBB478", "floor":"#AA5B55", "boards":"#824450",
+      "sunbeam":"#E98258", "lamp":"#AE373E", "flowers":"#F44930",
+      "sofa":"#294058", "cushions":"#306475", "arms":"#3F8590", "seat":"#4D8994",
+      "pillow":"#E77937", "rug":"#F8AA76", "border":"#75374C", "weave":"#C86A65",
+      "table":"#AC5253", "cat":"#241936", "tail":"#5B3558", "leaves":"#174C58",
+      "shoots":"#2C7873", "pot":"#B63F3D", "rim":"#EE683D", "shadow":"#74354A"
+    }
+  },
   "transport": {
     "starter_anchor": "left",
     "starter_colors": {

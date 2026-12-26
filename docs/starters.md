@@ -118,7 +118,37 @@
 |---|---|---|
 | ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
 
-[十二份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+[十三份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
+
+## 窗边客厅换画幅
+
+在已有项目中调用 `create_composition`。以下示例只改窗外的六种颜色，保留屋里的日间配色。
+
+```json
+{
+  "name": "窗边午睡",
+  "starter": "interior",
+  "width": 960,
+  "height": 540,
+  "starter_colors": {
+    "sky": "#534F91", "sun": "#FFE2A3", "peaks": "#AD6C91",
+    "hills": "#674976", "pines": "#302D57", "lake": "#D37D87"
+  }
+}
+```
+
+要让屋内也带上晚霞的色调，用[完整改稿参数](examples/starter-edits.json)里的 `interior` 一组替换上面的配色，同时带上 `background`。下图用同一组配色绘制。
+
+![傍晚的客厅](examples/starters/interior-wide.png)
+
+| 方形 720 × 720 | 竖版 540 × 960 |
+|---|---|
+| ![方形客厅](examples/starters/interior-square.png) | ![竖版客厅](examples/starters/interior-tall.png) |
+
+- 默认尺寸为 900 × 640。宽高比达到 1.25 时挂画和吊灯并排，低于 1.25 时挂画移到灯下。窗景随窗框延展，盆栽和边几按沙发两侧的可用空间缩放。生成 4K 竖版时，用 `"resolution":"4k","portrait":true` 替代宽高。
+- `background` 控制墙面，`floor`、`boards` 和 `shadow` 控制地板、板缝和家具投影。沙发可分别调整底座 `sofa`、靠背 `cushions`、扶手 `arms` 和坐垫 `seat`。猫身和尾巴分别用 `cat`、`tail`。
+- 去掉 `name` 后把相同参数传给 `help`，加上 `"compact":true` 查看 `interior_layout`。其中 `window` 和 `sofa` 依次给出左、上、宽、高，`floor_y` 为地板上沿，`coffee_y` 为茶几脚落点，单位均为像素。`stacked` 表示挂画是否移到灯下。
+- 完整帮助会返回六步可编辑指令。当前起稿固定为正面客厅，家具种类和视角固定。
 
 ## 山湖公路取景
 
@@ -479,7 +509,7 @@
 
 ## 场景索引
 
-表中每幅图都由本地 MCP 原生绘制。除 `transport`、`portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
+表中每幅图都由本地 MCP 原生绘制。除 `interior`、`transport`、`portrait`、`logo`、`education`、`product`、`food`、`map`、`diagram`、`chart`、`comic`、`poster` 和 `ui` 外，起稿使用设计尺寸，省略 `width`、`height`、`resolution` 和 `portrait`。可以指定 `background`，但前景可能覆盖底色。
 
 | 品牌标志 `logo` | 移动界面 `ui` | 活动海报 `poster` |
 |---|---|---|
