@@ -552,7 +552,7 @@ pub(super) fn recipe(page: &Page, id: &str, edits: &Overrides) -> Result<(Vec<St
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::starters::{HelpArgs, Starter};
+    use crate::starters::HelpArgs;
 
     #[test]
     fn malformed_routes_never_select_the_sample() {

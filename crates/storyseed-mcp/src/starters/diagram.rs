@@ -366,8 +366,7 @@ mod tests {
         assert_eq!(
             commands
                 .iter()
-                .filter(|c| c["type"] == "rect")
-                .last()
+                .rfind(|c| c["type"] == "rect")
                 .unwrap()["fill"],
             "#AA3344"
         );
