@@ -12,7 +12,7 @@ StorySeed uses the Smart Life organization on [Codeup](https://codeup.aliyun.com
 
 **主线为 [StorySeed GitHub main](https://github.com/timtiger/storyseed/tree/main)。** 本机 `main` 跟踪 `github/main`，默认推送目标也是 `github/main`。`origin` 仍指向旧仓库。旧历史仅在本地备份分支 `backup/omnidraw-main-977f934` 保留，请勿合并或推送该分支。
 
-2026-12-26 核对时，本地 `main` 已包含六类场景的整合提交 `69dd562`，GitHub 远端仍为 `ca224f2`，两台电脑均使用 main，临时工作树及重复分支已移除。进度文档另作提交，尚未推送。交接前用 `git fetch github main` 和 `git status -sb` 复核差异。
+2026-12-26 已确认 GitHub main 包含场景整合提交 69dd562 和交接提交 9d4684a。本工作区通过仓库专用 SSH 配置快进到 c907ea5，合并后与远端一致。各工作区的远端名称可能不同，交接前用 git remote -v 和 git status -sb 核对目标与差异。
 
 1. 当前目标是让普通模型先能完成多类静态作品，再逐项提高质量。已完成 [24 个场景起稿与原图](starters.md#场景索引)。9 类可[直接换字](starters.md#直接换字)，17 类可[改配色](starters.md#改配色和角色)。[路线示意图](starters.md#按站点绘制路线示意图)、[流程图](starters.md#按步骤绘制流程图)、[数据图表](starters.md#按数据绘制图表)、[双格漫画](starters.md#双格漫画换画幅)、[海报和界面](starters.md#海报和界面换画幅)支持多画幅。下一步优先补美食插画的配料替换和画幅适配。
 2. 先看 `git status --short`、[场景教程](starters.md)、本页测试结果，核对当前分支、代码、二进制是否一致。切换机器或工作树前，需确认所需提交已同步。
@@ -155,4 +155,4 @@ cargo test --release -p storyseed-core --test graphite graphite_large_png_supers
 
 ## 2026-12-26 场景集成
 
-本机临时分支与另一台 Windows 的 main 已整合为 69dd562，保留 GitHub 发版记录。Rust 工作区测试、调试构建和 24 类场景回归通过。推送受账户权限限制，需在另一台电脑原 GitHub 授权账户下推送并回查远端状态。
+本机临时分支与另一台 Windows 的 main 已整合为 69dd562，保留 GitHub 发版记录。Rust 工作区测试、调试构建和 24 类场景回归通过。该提交已在 GitHub main 上核实。
