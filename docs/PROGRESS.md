@@ -2,18 +2,20 @@
 
 更新于 2026-12-26。当前为首版静态图准备期。此页记录当前优先级和已验证范围，历史研发日志只用于追溯实验。
 
-## Codeup
+## Codeup（迁移历史）
 
-2026-12-25 已推送并回查，Codeup 的 main、master 与本地 codeup-main 均为 `51fa9df`，共 389 个文件。后续从 Codeup main 开发，本地 codeup-main 已跟踪 codeup/main。远端默认分支仍是 master，原工作区 main 仍关联 GitHub。旧测试凭据待轮换。
+2026-12-25 推送并回查时，Codeup 的 main、master 与本地 codeup-main 均为 `51fa9df`，共 389 个文件。此记录仅供追溯，当前主线见下节。
 
 StorySeed uses the Smart Life organization on [Codeup](https://codeup.aliyun.com/69abc2417a1ed8d3da019e9a/story-seed). The default branch is `master`. The migration preserves the Codeup initialization commit and the sanitized project history. In the original checkout use `codeup-main` for Codeup. Never push the original GitHub history containing old Creem test credentials. Rotate those credentials and use `CREEM_TEST_API_KEY` and `CREEM_TEST_LICENSE_KEY` for tests.
 
 ## 下个会话从这里开始
 
-**先确认工作树。** 2026-12-25 本地复核时，当前工作区在跟踪 GitHub 的 `main`（`977f934`），未提交的更名已经落盘。只读核对 Codeup 的 `main` 和 `master` 均为 `51fa9df`，该提交仍使用旧目录名。交接前再核对分支和文件清单，保留本地新增目录。后续面向 Codeup 的集成以清理过的历史为准，当前工作区不直接切换或推送。
+**主线为 [StorySeed GitHub main](https://github.com/timtiger/storyseed/tree/main)。** 本机 `main` 跟踪 `github/main`，默认推送目标也是 `github/main`。`origin` 仍指向旧仓库。旧历史仅在本地备份分支 `backup/omnidraw-main-977f934` 保留，请勿合并或推送该分支。
+
+2026-12-26 核对时，本地 `main` 已包含六类场景的整合提交 `69dd562`，GitHub 远端仍为 `ca224f2`，两台电脑均使用 main，临时工作树及重复分支已移除。进度文档另作提交，尚未推送。交接前用 `git fetch github main` 和 `git status -sb` 复核差异。
 
 1. 当前目标是让普通模型先能完成多类静态作品，再逐项提高质量。已完成 [24 个场景起稿与原图](starters.md#场景索引)。9 类可[直接换字](starters.md#直接换字)，17 类可[改配色](starters.md#改配色和角色)。[路线示意图](starters.md#按站点绘制路线示意图)、[流程图](starters.md#按步骤绘制流程图)、[数据图表](starters.md#按数据绘制图表)、[双格漫画](starters.md#双格漫画换画幅)、[海报和界面](starters.md#海报和界面换画幅)支持多画幅。下一步优先补美食插画的配料替换和画幅适配。
-2. 先看 `git status --short`、[场景教程](starters.md)、本页测试结果，核对当前分支、代码、二进制是否一致。本地工作区有较多未跟踪的功能文件。切换机器、工作树或只拉远端分支前，需确认所需文件已经随代码交接。
+2. 先看 `git status --short`、[场景教程](starters.md)、本页测试结果，核对当前分支、代码、二进制是否一致。切换机器或工作树前，需确认所需提交已同步。
 3. 研发会话负责引擎、画稿、示例和本地回归。另一个会话可能负责首版打包、安装验证和上线。当前没有确认发行包或线上版本包含本轮功能。并行改动时先核对差异，尤其是 MCP 的 main.rs、README 和网站说明。此记录不授予发布权限。
 4. 每轮收尾更新此页的日期、可复现结果、已知问题和下一项。保留历史研究链接。当前无存量用户，调整指令和渲染算法无需背负旧版兼容要求。保证当前版本的回放、工程恢复和性能。
 
@@ -48,7 +50,7 @@ StorySeed uses the Smart Life organization on [Codeup](https://codeup.aliyun.com
 
 - 当前 Rust 工作区版本为 0.1.0。[静态首版范围](release-0.1.0-static.md)、[安装方案](installable-mcp-plan.md)、[Python 打包](python-package-release.md)和[商业边界](plans.md)分别记录各自领域。历史工具清单可能滞后，以候选二进制的 `tools/list` 为准。
 - 入口在 [main.rs](../crates/storyseed-mcp/src/main.rs) 和 [starters.rs](../crates/storyseed-mcp/src/starters.rs)。17 个内置画稿在 [starters 目录](../crates/storyseed-mcp/src/starters/)。另 7 个画稿从 `docs/examples` 编译嵌入，分别为 `sunset.json`、`cabin.json`、`figure-poses.json`、`fox.json`、`poppies.json`、`still.json`、`graphite-spacing-ginkgo.json`。构建源必须包含这些文件。运行时无需文档目录。编辑后重新编译。
-- 当前目录有未跟踪源码和示例。发布前检查版本控制清单、打包脚本实际使用的二进制及干净环境的构建结果。不要把本地凭据、调试输出、私人笔记混入发行包。旧支付测试脚本的凭据风险待发行会话核实。
+- 发布前检查版本控制清单、打包脚本实际使用的二进制及干净环境的构建结果。不要把本地凭据、调试输出、私人笔记混入发行包。旧支付测试脚本的凭据风险待发行会话核实。
 - 本轮未变更线上配置、未发布、未替换已安装 MCP。Free 每项目两张画布，原生导出、工程保存重开可用。Pro 增加多画布、项目素材导入和超采样。详见商业边界。
 
 ## 本地验证
@@ -145,3 +147,11 @@ cargo test --release -p storyseed-core --test graphite graphite_large_png_supers
 - GitHub 侧已在**仓库级**添加 `PYPI_API_TOKEN`（Settings → Secrets and variables → Actions），release.yml 的 publish job 无需 environment 绑定即可读取。打 `v*` 标签才触发 release.yml；CI 推送 main 即自动运行。
 - **2026-12-26 本机编译佐证**：`cargo check --workspace` 通过（EXIT=0，仅 license.rs 两个未读字段的 dead-code 警告）。依赖无 OpenSSL/native-tls/SQLite 等原生系统库，HTTP 用 ureq(rustls)，跨 runner 兼容性风险低。
 - **当前环境网络限制（未完成项）**：本机到 github.com / api.github.com 的 HTTPS(443) 不通（SSH 22 可推、PyPI 可达），内置浏览器和 API 均超时，因此无法读取 main 推送后 ci.yml（Windows/macOS/Linux）的真实运行结果，也无法观察/触发 release.yml 的真实 PyPI 上传。待网络可达 GitHub 后：先看 Actions 三平台 CI 全绿，确认版本号后再打 v* 标签发布。PyPI 上 `storyseed` 名称当前空闲。
+
+## 2026-12-26 本机 GitHub 配置
+
+本机通过 HTTPS 添加 github 远端 https://github.com/timtiger/storyseed，当时以临时分支跟踪 github/main，已核对 ca224f2 和 Python 包仓库链接。保留原工作区 main 与 Codeup，避免推送旧历史。当前 gh 账号仅可读。Actions 51815961277 的 Ubuntu Clippy 失败，Windows 和 macOS 取消，Python 通过。下一步检查 Clippy 和写入权限。
+
+## 2026-12-26 场景集成
+
+本机临时分支与另一台 Windows 的 main 已整合为 69dd562，保留 GitHub 发版记录。Rust 工作区测试、调试构建和 24 类场景回归通过。推送受账户权限限制，需在另一台电脑原 GitHub 授权账户下推送并回查远端状态。
