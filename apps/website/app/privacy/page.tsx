@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       />
 
       <article className="prose prose-zinc mx-auto max-w-3xl px-6 py-20 lg:px-10">
-        <p className="text-sm text-zinc-500">Last updated: March 10, 2026</p>
+        <p className="text-sm text-zinc-500">Last updated: December 27, 2026</p>
 
         <h2>1. Introduction</h2>
         <p>
@@ -26,31 +26,15 @@ export default function PrivacyPage() {
           StorySeed runs entirely on your local machine. Your drawings, compositions, project
           files, and image assets are stored locally and are never uploaded to our servers.
         </p>
-        <h3>2.2 License Validation</h3>
-        <p>
-          If you use the Pro tier, StorySeed sends a minimal license key validation request to
-          our licensing service. This request contains only your license key and a
-          machine-generated identifier. No drawing data, project content, or personal files
-          are transmitted.
-        </p>
-        <h3>2.3 Website Analytics</h3>
+        <h3>2.2 Website Analytics</h3>
         <p>
           Our website may use standard analytics tools to understand traffic patterns. These
           tools may collect anonymized data such as page views, referral sources, browser type,
           and approximate location. No personally identifiable information is collected through
           analytics.
         </p>
-        <h3>2.4 Purchase Information</h3>
-        <p>
-          When you purchase a Pro license, payment is processed by our third-party payment
-          provider (Creem). We receive your email address and license key but do not store
-          credit card numbers or other payment details.
-        </p>
-
         <h2>3. How We Use Your Data</h2>
         <ul>
-          <li>License validation to enable Pro features</li>
-          <li>Sending license keys and purchase confirmations via email</li>
           <li>Improving our website and documentation based on aggregate analytics</li>
           <li>Responding to support requests you initiate</li>
         </ul>
@@ -60,7 +44,6 @@ export default function PrivacyPage() {
           We do not sell, rent, or share your personal information with third parties except:
         </p>
         <ul>
-          <li>Payment processing through our payment provider (Creem)</li>
           <li>When required by applicable law or legal process</li>
         </ul>
 

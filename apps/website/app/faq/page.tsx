@@ -20,11 +20,11 @@ const faqs = [
   },
   {
     q: "Does StorySeed require an internet connection?",
-    a: "StorySeed runs entirely on your local machine. No data is sent to the cloud. The only time an internet connection is needed is for license validation (Pro tier) and initial installation.",
+    a: "After installation, the drawing engine works offline. Your AI client may require a connection.",
   },
   {
-    q: "Is the preview free?",
-    a: "Yes. Create up to two compositions per project, save and reopen your work, and export up to 8K without a license key.",
+    q: "Is StorySeed free?",
+    a: "Yes. Create as many canvases as your device supports, reuse assets and export up to 8K with optional supersampling.",
   },
   {
     q: "What image formats does StorySeed export?",

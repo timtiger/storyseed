@@ -58,14 +58,14 @@ StorySeed uses the Smart Life organization on [Codeup](https://codeup.aliyun.com
 
 ## 首版交接清单
 
-- 当前 Rust 工作区版本为 0.1.0。[静态首版范围](release-0.1.0-static.md)、[安装方案](installable-mcp-plan.md)、[Python 打包](python-package-release.md)和[商业边界](plans.md)分别记录各自领域。历史工具清单可能滞后，以候选二进制的 `tools/list` 为准。
+- 当前 Rust 工作区版本为 0.1.0。[静态首版范围](release-0.1.0-static.md)、[安装方案](installable-mcp-plan.md)、[Python 打包](python-package-release.md)分别记录各自领域。历史工具清单可能滞后，以候选二进制的 `tools/list` 为准。
 - 入口在 [main.rs](../crates/storyseed-mcp/src/main.rs) 和 [starters.rs](../crates/storyseed-mcp/src/starters.rs)。17 个内置画稿在 [starters 目录](../crates/storyseed-mcp/src/starters/)。另 7 个画稿从 `docs/examples` 编译嵌入，分别为 `sunset.json`、`cabin.json`、`figure-poses.json`、`fox.json`、`poppies.json`、`still.json`、`graphite-spacing-ginkgo.json`。构建源必须包含这些文件。运行时无需文档目录。编辑后重新编译。
 - 发布前检查版本控制清单、打包脚本实际使用的二进制及干净环境的构建结果。不要把本地凭据、调试输出、私人笔记混入发行包。旧支付测试脚本的凭据风险待发行会话核实。
-- 本轮未变更线上配置、未发布、未替换已安装 MCP。Free 每项目两张画布，原生导出、工程保存重开可用。Pro 增加多画布、项目素材导入和超采样。详见商业边界。
+- 本轮未变更线上配置、未发布、未替换已安装 MCP。所有用户均可使用多画布、项目素材导入和超采样。
 
 ## 本地验证
 
-从仓库根目录运行，Python 需要 Pillow。场景脚本复用同目录的 `test-plan-boundaries.py`、`test-figure-mcp.py`，仅使用隔离的离线测试授权。验证发行包时把二进制路径换成待测版本，避免误测开发构建。
+从仓库根目录运行，Python 需要 Pillow。场景脚本复用同目录的 `test-plan-boundaries.py`、`test-figure-mcp.py`，可直接运行，无需授权配置。验证发行包时把二进制路径换成待测版本，避免误测开发构建。
 
 ```powershell
 $env:CARGO_TARGET_DIR = "zzbuild"

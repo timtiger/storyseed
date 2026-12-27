@@ -1,4 +1,3 @@
-mod license;
 mod starters;
 use starters::{HelpArgs, Starter};
 mod scene;
@@ -18,7 +17,6 @@ use std::{
 
 use anyhow::Context;
 use base64::{engine::general_purpose::STANDARD, Engine};
-use license::{LicenseManager, LicenseTier, ProFeature};
 use storyseed_core::{Canvas, CanvasInspect, CanvasStore, DrawCommand, ExportFormat};
 use rmcp::{
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
@@ -29,7 +27,6 @@ use rmcp::{
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-const FREE_TIER_MAX_COMPOSITIONS: usize = 2;
 
 // ---------------------------------------------------------------------------
 // Tool argument types
@@ -190,7 +187,7 @@ struct ExportArgs {
     format: String,
     /// JPEG quality 1-100 (default: 90).
     quality: Option<u8>,
-    /// Free uses 1x. Pro also accepts 2x and 4x and defaults to 2x for PNG.
+    /// Sampling factor: 1 (default), 2 or 4.
     supersampling: Option<u8>,
 }
 
@@ -203,7 +200,7 @@ struct ExportCompositionArgs {
     filename: String,
     /// JPEG quality 1-100 (default: 90).
     quality: Option<u8>,
-    /// Free uses 1x. Pro also accepts 2x and 4x and defaults to 2x for PNG.
+    /// Sampling factor: 1 (default), 2 or 4.
     supersampling: Option<u8>,
 }
 
@@ -681,14 +678,13 @@ impl ServerState {
 
     fn export_bytes(
         &self,
-        tier: LicenseTier,
         composition_id: &str,
         format_name: &str,
         quality: Option<u8>,
         supersampling: Option<u8>,
     ) -> anyhow::Result<(Vec<u8>, ExportFormat, u8)> {
         let format = parse_format(format_name)?;
-        let factor = export_factor(tier, format, supersampling)?;
+        let factor = export_factor(supersampling)?;
         let canvas = self.store.get(composition_id)?;
         let bytes = canvas.encode_with_supersampling(format, quality, Some(factor))?;
         Ok((bytes, format, factor))
@@ -696,7 +692,6 @@ impl ServerState {
 
     fn export_to_file(
         &self,
-        tier: LicenseTier,
         composition_id: &str,
         filename: &str,
         quality: Option<u8>,
@@ -704,7 +699,7 @@ impl ServerState {
     ) -> anyhow::Result<Value> {
         validate_export_filename(filename)?;
         let format = format_from_path(filename)?;
-        let factor = export_factor(tier, format, supersampling)?;
+        let factor = export_factor(supersampling)?;
         let canvas = self.store.get(composition_id)?;
         let bytes = canvas.encode_with_supersampling(format, quality, Some(factor))?;
         let project = self.project()?;
@@ -817,13 +812,9 @@ fn validate_canvas_size(width: u32, height: u32) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn export_factor(tier: LicenseTier, format: ExportFormat, requested: Option<u8>) -> anyhow::Result<u8> {
-    let pro = tier.allows(ProFeature::Supersampling);
-    let default = if pro && matches!(format, ExportFormat::Png) { 2 } else { 1 };
-    match requested.unwrap_or(default) {
-        1 => Ok(1),
-        factor @ (2 | 4) if pro => Ok(factor),
-        2 | 4 => anyhow::bail!(LicenseTier::upgrade_message(ProFeature::Supersampling)),
+fn export_factor(requested: Option<u8>) -> anyhow::Result<u8> {
+    match requested.unwrap_or(1) {
+        factor @ (1 | 2 | 4) => Ok(factor),
         _ => anyhow::bail!("supersampling must be one of: 1, 2, 4"),
     }
 }
@@ -947,18 +938,7 @@ fn sanitize_stem(input: &str) -> String {
 #[derive(Clone)]
 struct StorySeedServer {
     state: std::sync::Arc<Mutex<ServerState>>,
-    license: std::sync::Arc<LicenseManager>,
     tool_router: ToolRouter<Self>,
-}
-
-impl StorySeedServer {
-    fn require_pro(&self, feature: ProFeature) -> Option<ToolResult> {
-        if self.license.current_tier().allows(feature) {
-            None
-        } else {
-            Some(err_result(LicenseTier::upgrade_message(feature)))
-        }
-    }
 }
 
 #[tool_router]
@@ -1012,15 +992,8 @@ impl StorySeedServer {
     }
 
     fn new() -> Self {
-        let license = std::sync::Arc::new(LicenseManager::from_env());
-        eprintln!(
-            "[storyseed] license provider={} tier={:?}",
-            license.provider_name(),
-            license.current_tier()
-        );
         Self {
             state: std::sync::Arc::new(Mutex::new(ServerState::default())),
-            license,
             tool_router: Self::tool_router(),
         }
     }
@@ -1039,7 +1012,7 @@ impl StorySeedServer {
 
     #[tool(
         name = "open_project",
-        description = "Open an existing local project. Both plans restore all existing compositions, including projects created on Pro."
+        description = "Open an existing local project."
     )]
     fn open_project(&self, Parameters(args): Parameters<OpenProjectArgs>) -> ToolResult {
         let mut state = self.state.lock().unwrap();
@@ -1051,20 +1024,12 @@ impl StorySeedServer {
 
     #[tool(
         name = "get_project_info",
-        description = "Return the current project root, project file, assets/ and exports/ directories, plus the current compositions, assets, and license tier."
+        description = "Return the current project root, project file, assets/ and exports/ directories, plus the current compositions and assets."
     )]
     fn get_project_info(&self) -> ToolResult {
         let state = self.state.lock().unwrap();
         match state.project_info_json() {
-            Ok(mut value) => {
-                if let Some(obj) = value.as_object_mut() {
-                    obj.insert(
-                        "license_tier".to_string(),
-                        json!(format!("{:?}", self.license.current_tier()).to_lowercase()),
-                    );
-                }
-                ok_json(value)
-            }
+            Ok(value) => ok_json(value),
             Err(e) => err_result(e),
         }
     }
@@ -1083,26 +1048,13 @@ impl StorySeedServer {
 
     #[tool(
         name = "create_composition",
-        description = "Create an editable canvas from a starter (education, product, food, map, diagram, chart, comic, poster and ui also accept sizing), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id. Free tier limited to 2 compositions."
+        description = "Create an editable canvas from a starter (education, product, food, map, diagram, chart, comic, poster and ui also accept sizing), width and height, or resolution (1080p, 2k, 4k, 8k, dci2k, dci4k, dci8k) and optional portrait. Returns composition_id."
     )]
     fn create_composition(
         &self,
         Parameters(args): Parameters<CreateCompositionArgs>,
     ) -> ToolResult {
-        let tier = self.license.current_tier();
-        // Check and insert under the same lock. Never truncate a reopened project.
         let mut state = self.state.lock().unwrap();
-        if !tier.allows(ProFeature::UnlimitedCompositions) {
-            if let Ok(project) = state.project() {
-                if project.composition_order.len() >= FREE_TIER_MAX_COMPOSITIONS {
-                    return err_result(format!(
-                        "Free tier allows at most {} compositions. {}",
-                        FREE_TIER_MAX_COMPOSITIONS,
-                        LicenseTier::upgrade_message(ProFeature::UnlimitedCompositions)
-                    ));
-                }
-            }
-        }
         match state.create_composition(&args) {
             Ok(value) => ok_json(value),
             Err(e) => err_result(format!("create_composition failed: {e}")),
@@ -1162,12 +1114,9 @@ impl StorySeedServer {
 
     #[tool(
         name = "import_asset",
-        description = "Import an external asset into the current project's assets/ directory. Provide either path or data_base64. Returns an asset_id that image commands can reference via asset_id. [Pro]"
+        description = "Import an external asset into the current project's assets/ directory. Provide either path or data_base64. Returns an asset_id that image commands can reference via asset_id."
     )]
     fn import_asset(&self, Parameters(args): Parameters<ImportAssetArgs>) -> ToolResult {
-        if let Some(r) = self.require_pro(ProFeature::ImportAsset) {
-            return r;
-        }
         let mut state = self.state.lock().unwrap();
         match state.import_asset(&args) {
             Ok(value) => ok_json(value),
@@ -1320,13 +1269,11 @@ impl StorySeedServer {
 
     #[tool(
         name = "export",
-        description = "Export a composition as a base64 image in the specified format (png, jpeg, webp). Prefer export_composition for large outputs that should be saved directly under exports/. Supersampling > 1 requires Pro."
+        description = "Export a composition as a base64 image in the specified format (png, jpeg, webp). Prefer export_composition for large outputs that should be saved directly under exports/."
     )]
     fn export(&self, Parameters(args): Parameters<ExportArgs>) -> ToolResult {
-        let tier = self.license.current_tier();
         let state = self.state.lock().unwrap();
         match state.export_bytes(
-            tier,
             &args.composition_id,
             &args.format,
             args.quality,
@@ -1354,16 +1301,14 @@ impl StorySeedServer {
 
     #[tool(
         name = "export_composition",
-        description = "Save one PNG, JPEG or WebP file under exports/ at native size. Supersampling > 1 requires Pro."
+        description = "Save one PNG, JPEG or WebP file under exports/ at native size."
     )]
     fn export_composition(
         &self,
         Parameters(args): Parameters<ExportCompositionArgs>,
     ) -> ToolResult {
-        let tier = self.license.current_tier();
         let state = self.state.lock().unwrap();
         match state.export_to_file(
-            tier,
             &args.composition_id,
             &args.filename,
             args.quality,
@@ -1432,7 +1377,7 @@ See the starter enum for choices. Product details are examples.
 | `get_composition_info` | Get composition metadata |
 | `rename_composition` | Rename a composition |
 | `delete_composition` | Delete a composition |
-| `import_asset` | Import an image asset [Pro] |
+| `import_asset` | Import an image asset |
 | `list_assets` | List imported assets |
 | `get_asset_info` | Get asset metadata |
 | `draw_curves` | Smooth brush strokes through [x,y] points on a 0..100 page. |
@@ -1444,7 +1389,7 @@ See the starter enum for choices. Product details are examples.
 | `inspect_canvas` | Get structural state (layers, bounds) |
 | `undo` / `redo` | Undo/redo operations |
 | `export` | Export as base64 image |
-| `export_composition` | Save to exports/ directory. Both exports support native 8K. Supersampling requires Pro. |
+| `export_composition` | Save to exports/ directory. Both exports support native 8K. Sampling factors: 1 (default), 2 or 4. |
 | `help` | This help guide |
 
 ## Inspect and correct freehand strokes
@@ -1566,7 +1511,7 @@ impl ServerHandler for StorySeedServer {
              Recommended workflow:\n\
              1. create_project or open_project\n\
              2. create_composition (optional starter for a ready-made editable example)\n\
-             3. (optional) import_asset to get an asset_id [Pro]\n\
+             3. (optional) import_asset to get an asset_id\n\
              4. Use draw_scene for relative layout without coordinates, draw_curves for freehand painting, or draw for exact strokes.\n\
              5. save_project to persist source state\n\
              6. export_composition to write outputs under exports/\n\n\
@@ -1576,10 +1521,7 @@ impl ServerHandler for StorySeedServer {
              - Use draw with return_image=false for speed.\n\
              - Use inspect_canvas for structural self-checking.\n\
              - The `text` command supports `align: \"center\"` for horizontal centering.\n\n\
-             License:\n\
-             - Tools marked [Pro] require STORYSEED_LICENSE_KEY in env.\n\
-             - Free tier: create up to 2 compositions per project, save, reopen and export native images up to 8K.\n\
-             - Pro tier: unlimited compositions, import_asset, supersampling (PNG defaults to 2x)."
+             Export at native quality by default or request 2x or 4x supersampling."
                 .into(),
         );
         info
@@ -1600,21 +1542,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn native_export_is_free_and_only_pro_png_defaults_to_supersampling() {
-        for format in [ExportFormat::Png, ExportFormat::Jpeg, ExportFormat::Webp] {
-            let expected = if matches!(format, ExportFormat::Png) { 2 } else { 1 };
-            assert_eq!(export_factor(LicenseTier::Pro, format, None).unwrap(), expected);
-            assert_eq!(export_factor(LicenseTier::Free, format, None).unwrap(), 1);
-            for tier in [LicenseTier::Free, LicenseTier::Pro] {
-                assert_eq!(export_factor(tier, format, Some(1)).unwrap(), 1);
-                assert!(export_factor(tier, format, Some(3)).is_err());
-            }
-            for factor in [2, 4] {
-                assert_eq!(export_factor(LicenseTier::Pro, format, Some(factor)).unwrap(), factor);
-                let error = export_factor(LicenseTier::Free, format, Some(factor)).unwrap_err();
-                assert!(error.to_string().contains("StorySeed Pro"));
-            }
+    fn export_sampling_accepts_all_supported_factors() {
+        assert_eq!(export_factor(None).unwrap(), 1);
+        for factor in [1, 2, 4] {
+            assert_eq!(export_factor(Some(factor)).unwrap(), factor);
         }
+        assert!(export_factor(Some(3)).is_err());
     }
 
     #[test]

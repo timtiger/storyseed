@@ -9,7 +9,6 @@ import base64
 import io
 import json
 import math
-import os
 from pathlib import Path
 import random
 import subprocess
@@ -24,7 +23,6 @@ class Server:
     def __init__(self, binary):
         self.proc = subprocess.Popen(
             [binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            env={k: v for k, v in os.environ.items() if k != 'STORYSEED_LICENSE_KEY'},
             stderr=subprocess.DEVNULL,
         )
         self.seq = 0

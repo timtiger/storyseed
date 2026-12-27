@@ -6,8 +6,8 @@ export default function PricingPage() {
     <main>
       <PageHero
         eyebrow="StorySeed"
-        title="Free preview"
-        description="Create up to two compositions per project, save your work locally and export images up to 8K. No payment or license key is required for the preview."
+        title="Free & open source"
+        description="Create as many canvases as your device supports, reuse assets and export up to 8K with optional supersampling."
       >
         <Link className="underline" href="/docs/install">Get started</Link>
       </PageHero>

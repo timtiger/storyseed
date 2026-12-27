@@ -745,12 +745,12 @@ def check(binary, name, output):
             assert s.call("get_canvas", composition_id=copy) != original
             replay(s, recipe["steps"], copy)
             assert s.call("get_canvas", composition_id=copy) == original, (name, "source mismatch")
-            s.denied("create_composition", name="extra", starter=name)
+            s.call("create_composition", name="extra", starter=name)
             s.call("save_project")
             s.check_manifest(Path(tmp) / name)
         with session(binary) as s:
             opened = s.call("open_project", project_root=str(Path(tmp) / name))
-            assert opened["composition_count"] == 2
+            assert opened["composition_count"] == 3
             assert s.call("get_canvas", **target) == original
             saved = s.call("export_composition", **target, filename=name+".png")
             assert Path(saved["path"]).read_bytes() == original
