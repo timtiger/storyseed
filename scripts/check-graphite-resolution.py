@@ -1,4 +1,4 @@
-"""Render the same graphite composition through local Free MCP. Requires Pillow."""
+"""Render the same graphite composition through local MCP. Requires Pillow."""
 import argparse
 import base64
 import io
@@ -28,7 +28,6 @@ def recipe(w, h):
 def check(server, directory, options, size):
     w, h = SIZES[size]
     server.call("create_project", project_name=size, parent_dir=directory)
-    assert server.call("get_project_info")["license_tier"] == "free"
     dims = dict(width=w, height=h) if options.baseline else dict(resolution=size)
     comp = server.call("create_composition", name="orchid", background="#ffffff", **dims)
     assert (comp["width"], comp["height"]) == (w, h)

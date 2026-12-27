@@ -44,10 +44,10 @@ StorySeed is an MCP (Model Context Protocol) server that gives AI assistants a f
 - **Effects** — gradients, shadows, blur, clipping masks, ink diffusion, paper grain
 - **Layers** — create, select, set opacity, toggle visibility
 - **Projects** — save/load `.storyseed` project files with full undo history
-- **Assets** — import images once, reuse across compositions (Pro)
-- **Export** — PNG, JPEG, WebP with optional supersampling (Pro)
+- **Assets** — import images once, reuse across compositions
+- **Export** — PNG, JPEG, WebP with optional supersampling
 
-The free edition supports two compositions per project, local save and reopen, and export up to 8K.
+StorySeed is free and open source. Create multiple canvases without a fixed count limit, reuse imported assets and export up to 8K. PNG, JPEG and WebP support 1x (default), 2x and 4x sampling within memory and pixel limits.
 
 ## How it works
 
@@ -65,7 +65,6 @@ storyseed --launcher-diagnostics
 | Variable | Description |
 |----------|-------------|
 | `STORYSEED_BIN` | Override the bundled binary path at runtime |
-| `STORYSEED_LICENSE_KEY` | Optional license key |
 
 ## License
 

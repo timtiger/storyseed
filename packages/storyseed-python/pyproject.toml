@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "storyseed"
 version = "0.1.1"
-description = "StorySeed MCP-native AI drawing engine — lets your AI assistant create, edit, and export images"
+description = "Free and open-source StorySeed MCP-native AI drawing engine — lets your AI assistant create, edit, and export images"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

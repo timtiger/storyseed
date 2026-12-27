@@ -47,10 +47,6 @@ Current repo helper:
 ### Runtime
 
 - `STORYSEED_BIN`: explicit runtime binary path override
-- `STORYSEED_LICENSE_KEY`
-- `STORYSEED_LICENSE_PROVIDER`
-- `STORYSEED_PRODUCT_SLUG`
-- `STORYSEED_OFFLINE_KEY`
 
 ### Diagnostics
 

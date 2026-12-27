@@ -62,7 +62,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-zinc-50 text-zinc-950">
       <PageHero
-        eyebrow="Free preview"
+        eyebrow="Free & open source"
         title="The drawing engine built for AI"
         description="StorySeed lets your AI assistant create, edit, and export images — right from the chat. Install it once, and start drawing with natural language."
       >

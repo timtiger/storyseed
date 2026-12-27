@@ -10,7 +10,7 @@ Drawing studies · [铅笔素描研发计划与验收标准](docs/graphite-plan.
 
 [Native 2K, 4K and 8K canvases and small previews](docs/draw-curves.md#多分辨率绘制)
 
-Free includes local project save and reopen, up to two compositions per project, and native PNG, JPEG and WebP exports up to 8K. Pro adds unlimited compositions, reusable asset imports and supersampling. Existing work stays editable after a downgrade. [Plan details](docs/plans.md)
+StorySeed is free and open source. Create multiple canvases without a fixed count limit, reuse imported assets and export up to 8K. PNG, JPEG and WebP support 1x (default), 2x and 4x sampling within memory and pixel limits.
 
 ## Architecture
 
@@ -330,10 +330,6 @@ Once installed, the MCP command becomes simply:
 
 - `STORYSEED_BIN`: override the packaged runtime binary path
 - `STORYSEED_PACKAGE_BINARY`: override which binary gets bundled during `pip install`
-- `STORYSEED_LICENSE_KEY`: Pro license key
-- `STORYSEED_LICENSE_PROVIDER`: `creem`, `mcp_marketplace`, or `offline`
-- `STORYSEED_PRODUCT_SLUG`: product slug for hosted license providers
-- `STORYSEED_OFFLINE_KEY`: accepted key when `STORYSEED_LICENSE_PROVIDER=offline`
 
 ### Launcher diagnostics
 

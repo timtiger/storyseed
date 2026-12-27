@@ -32,7 +32,7 @@ const examples = [
     image: "/images/examples/example-placeholders.png",
   },
   {
-    title: "Use reusable assets (Pro)",
+    title: "Use reusable assets",
     description:
       "Import a logo or photo once as an asset. Then reference it across multiple compositions — no re-uploading needed.",
     prompt: "Import our company logo, then create two compositions: a business card layout and a letterhead, both using the logo asset.",
