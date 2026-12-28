@@ -2,7 +2,9 @@
 
 The Python package and command are both `storyseed`. Projects are saved as `project.storyseed`.
 
-AI-only drawing engine for MCP workflows. StorySeed gives an LLM a deterministic canvas, scene model, and export pipeline so it can generate static visual output without a GUI.
+StorySeed is a local MCP engine for drawing, animation and video editing. Your assistant can render images and MP4s directly or open an optional Studio page for review and editing.
+
+[动画、剪辑与本地配音指南](docs/video.md) · [六镜头示例](docs/examples/summit.json)
 
 Current focus · [首版场景覆盖、进度与会话交接](docs/PROGRESS.md) · [24 个可编辑起稿与调用方法](docs/starters.md)
 
@@ -26,7 +28,7 @@ scene/document replay → layer compositing → PNG/JPEG/WebP export
 
 - `storyseed-core`: scene/document model, layer system, brush engine, vector/path rendering, image import, mask/clip, text rendering, pixel export
 - `storyseed-mcp`: MCP server binary exposing project/composition/asset tools via stdio
-- Repository is MCP-only; legacy HTTP server flow has been removed
+- Animation and editing use the same projects. Silent MP4 export uses built-in OpenH264. The Python and npm launchers install FFmpeg for mixing and conversion. Speech models are optional.
 
 ## Repository Layout
 

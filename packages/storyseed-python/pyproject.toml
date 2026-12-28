@@ -8,6 +8,7 @@ version = "0.1.1"
 description = "Free and open-source StorySeed MCP-native AI drawing engine — lets your AI assistant create, edit, and export images"
 readme = "README.md"
 requires-python = ">=3.10"
+dependencies = ["imageio-ffmpeg==0.8.2"]
 license = { text = "MIT" }
 authors = [
   { name = "Priceless Youth" }

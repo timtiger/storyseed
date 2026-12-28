@@ -1,8 +1,11 @@
 # StorySeed
 
 The Python package and command are both `storyseed`. Projects are saved as `project.storyseed`.
+Silent MP4 export runs offline with the built-in H.264 encoder. No FFmpeg installation or first-run codec download is required. Video component notices are included in `storyseed_launcher/VIDEO-LICENSES.txt`.
 
-**The drawing engine built for AI.** StorySeed lets your AI assistant create, edit, and export images — right from the chat.
+For sound, editing and conversion, pip installs the FFmpeg executable through the `imageio-ffmpeg` dependency. Use a normal install with dependencies enabled. Processing runs locally. Check `get_media` for `processor_available`. If needed, set `STORYSEED_FFMPEG` to the absolute path of a compatible FFmpeg executable. Call `open_studio` for an optional local editing page. Keep its URL private and use `close_studio` to turn it off.
+
+[Animation and voice guide](https://github.com/timtiger/storyseed/blob/main/docs/video.md) · Generating new dialogue locally requires Python 3.12, pip and a separate voice model. Run `storyseed voices status` to check installed models. Existing recordings can be reused without installing a model.
 
 
 ## Install

@@ -1,0 +1,31 @@
+{
+  "fps": 24,
+  "frames": 240,
+  "actors": [
+    {
+      "id": "violet", "x": 25, "height": 74, "ground": 92, "color": "#514B91",
+      "actions": [
+        {"kind": "blink", "start": 9, "end": 12},
+        {"kind": "wave", "start": 16, "end": 84, "cycles": 3},
+        {"kind": "blink", "start": 55, "end": 58},
+        {"kind": "surprise", "start": 90, "end": 108},
+        {"kind": "jump", "start": 139, "end": 171},
+        {"kind": "blink", "start": 146, "end": 149},
+        {"kind": "wave", "start": 180, "end": 232, "cycles": 2}
+      ]
+    },
+    {
+      "id": "jade", "x": 77, "height": 64, "ground": 91, "color": "#147467", "mirror": true,
+      "actions": [
+        {"kind": "surprise", "start": 25, "end": 43},
+        {"kind": "blink", "start": 47, "end": 50},
+        {"kind": "wave", "start": 58, "end": 114, "cycles": 2},
+        {"kind": "jump", "start": 117, "end": 143},
+        {"kind": "blink", "start": 124, "end": 127},
+        {"kind": "jump", "start": 144, "end": 176},
+        {"kind": "wave", "start": 180, "end": 232, "cycles": 2},
+        {"kind": "blink", "start": 213, "end": 216}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "最小的脚步",
+  "voices": {"bean":"vivian","pine":"serena"},
+  "shots": [
+    {"name":"抢跑","lines":[
+      {"character":"pine","text":"豆豆，快来！山顶的太阳就要出来啦！","style":"年轻的姐姐回头喊妹妹，兴奋轻快，像清晨出门远足。"},
+      {"character":"bean","text":"姐姐，等等我！你一步，我得走三步。","seed":43,"style":"小女孩有点喘，急着叫住姐姐，后半句略带委屈。"}
+    ]},
+    {"name":"生根","lines":[
+      {"character":"pine","text":"怎么不走了？","seed":44,"style":"姐姐停下脚步，轻声关心妹妹，语气亲近。"},
+      {"character":"bean","text":"我的靴子，好像在雪里生根了。","style":"小女孩很认真地说一件好笑的事，慢一点，像有点泄气。"}
+    ]},
+    {"name":"一场比赛","lines":[
+      {"character":"pine","text":"那咱们来比赛。看谁的步子，迈得最小。","style":"姐姐忽然想到一个好主意，忍着笑，最后两个字悄悄强调。"},
+      {"character":"bean","text":"最小？那我肯定赢！","style":"小女孩先是好奇，接着开心又自信地回答。"}
+    ]},
+    {"name":"并肩","lines":[
+      {"character":"bean","text":"一步，两步，三步。","style":"小女孩认认真真数自己的小步子，每个数之间稍微停顿一下。"},
+      {"character":"pine","text":"哎呀，差一点儿就跟不上你了。","seed":44,"style":"姐姐故意装作追不上的样子，轻松，带着笑意。"}
+    ]},
+    {"name":"日出","lines":[
+      {"character":"bean","text":"姐姐，你看！太阳出来了！","seed":43,"style":"小女孩看见了日出，先轻声惊呼，再兴奋地喊姐姐。"},
+      {"character":"pine","text":"咱们到山顶了。来，击个掌！","style":"姐姐欣慰地笑着，最后一句干脆有力，邀请妹妹击掌。"}
+    ]},
+    {"name":"下山的约定","lines":[
+      {"character":"bean","text":"下山的时候，换我等你，好不好？","seed":43,"style":"小女孩轻声向姐姐许诺，语气认真又有一点得意。"},
+      {"character":"pine","text":"好呀。那你可得慢点儿。","seed":43,"style":"姐姐笑着答应，声音柔和，很自然地收尾。"}
+    ]}
+  ]
+}

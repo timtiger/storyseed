@@ -95,5 +95,5 @@ if _bdist_wheel is not None:
 
 setup(
     cmdclass=cmdclass,
-    package_data={PACKAGE_NAME: ["bin/*"]},
+    package_data={PACKAGE_NAME: ["bin/*", "VIDEO-LICENSES.txt"]},
 )

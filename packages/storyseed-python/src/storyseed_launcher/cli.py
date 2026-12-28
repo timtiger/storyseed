@@ -56,7 +56,20 @@ def main() -> int:
         return 0
 
     binary = resolve_binary()
-    completed = subprocess.run([str(binary), *sys.argv[1:]], check=False)
+    env = os.environ.copy()
+    if sys.argv[1:3] == ["voices", "install"] and sys.version_info >= (3, 12):
+        env.setdefault("STORYSEED_SETUP_PYTHON", sys.executable)
+    if not env.get("STORYSEED_FFMPEG"):
+        # Only use the installed distribution, never download or probe PATH here.
+        from importlib.util import find_spec
+        package = find_spec("imageio_ffmpeg")
+        if package and package.origin:
+            folder = Path(package.origin).parent / "binaries"
+            for program in folder.glob("ffmpeg-*"):
+                if program.is_file() and os.access(program, os.X_OK):
+                    env["STORYSEED_FFMPEG"] = str(program)
+                    break
+    completed = subprocess.run([str(binary), *sys.argv[1:]], check=False, env=env)
     return int(completed.returncode)
 
 

@@ -22,21 +22,28 @@ def assemble(source: Path, dest: Path) -> None:
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("Invalid version")
     engines = {}
+    notices = set()
     for tag, filename in TARGETS.items():
         wheel = source / f"storyseed-{version}-py3-none-{tag}.whl"
         if wheel not in wheels:
             raise ValueError(f"Missing {wheel.name}")
         name = "storyseed.exe" if filename.endswith(".exe") else "storyseed"
         with ZipFile(wheel) as archive:
+            notices.add(archive.read(
+                f"storyseed-{version}.data/purelib/storyseed_launcher/VIDEO-LICENSES.txt"
+            ).replace(b"\r\n", b"\n"))
             engines[filename] = archive.read(
                 f"storyseed-{version}.data/purelib/storyseed_launcher/bin/{name}"
             )
+    if len(notices) != 1 or not next(iter(notices)).strip():
+        raise ValueError("Video component notices must match across platforms")
     template = Path(__file__).resolve().parents[1] / "packages/storyseed-npm"
     manifest = json.loads((template / "package.json").read_text(encoding="utf-8"))
     manifest.pop("private")
     manifest["version"] = version
     dest.mkdir(parents=True, exist_ok=False)
     (dest / "bin").mkdir()
+    (dest / "VIDEO-LICENSES.txt").write_bytes(notices.pop())
     for filename, data in engines.items():
         engine = dest / "bin" / filename
         engine.write_bytes(data)

@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StorySeed · 剪辑工作台</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--accent:#ffb780;--line:#38393e;--muted:#b0b1b9}
+*{box-sizing:border-box}body{margin:0;background:#151619;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,section h2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{height:auto;min-height:64px;padding:12px 24px;border-bottom:1px solid var(--line);background:#1e1f23}
+b{font-size:18px;letter-spacing:-.5px}b i{display:inline-block;width:16px;height:20px;border-radius:16px 2px;background:var(--accent);margin-right:8px;vertical-align:middle}
+small,label,output,#project{color:var(--muted);font-size:13px}#project{overflow-wrap:anywhere}#status{margin-left:auto;color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;max-width:1740px;margin:auto}
+article,aside{padding:24px;min-width:0}aside{background:#1e1f23;border-left:1px solid var(--line);min-height:calc(100vh - 65px)}
+section+section{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+h2{font-size:15px;margin:0 0 16px}h2 small,.push{margin-left:auto}
+input,select,button{font:inherit;color:inherit;min-width:0;max-width:100%;padding:8px 12px;background:#2b2c31;border:1px solid #424349;border-radius:6px;accent-color:var(--accent)}
+button{cursor:pointer;white-space:nowrap}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}button.primary{color:#271a11;border-color:transparent;background:var(--accent);font-weight:650}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:grid;gap:6px;margin:12px 0;flex:1}input[type=range]{padding:0;margin:4px 0;width:100%}select, input:not([type=range]){width:100%;color:#fafafa}
+#source{flex:1;min-width:160px}.screen{aspect-ratio:16/9;display:grid;place-items:center;background:#0c0d0f;border-radius:8px;margin:16px 0;overflow:hidden}
+video,img{width:100%;height:100%;min-height:0;object-fit:contain}#empty{color:var(--muted);padding:16px}
+#clips{margin-top:16px;display:flex;gap:8px;overflow:auto;padding-bottom:8px}
+#clips button{flex:1;min-width:150px;text-align:left;padding:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-top:3px solid #65676e}
+#clips button[aria-pressed=true]{background:#392d26;border-color:var(--accent)}
+#clips span{display:block;color:var(--accent);margin-bottom:4px;font-size:12px}
+#rail{overflow:auto;margin-top:12px;padding-bottom:6px}
+#lanes{position:relative;background:#1e2025;border-radius:6px;padding:6px 0}
+.lane{position:relative;height:34px;margin:3px 0}
+.lane>*{position:absolute;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 7px;text-align:left;height:100%;border-radius:4px}
+.lane:first-child{height:25px}
+.lane small{border-left:1px solid #58595d;padding:2px 6px}
+.lane button{background:#254b51;color:#d5faf0;font-size:13px;border-color:#497375}
+.lane button[draggable]{background:#393654;color:#ebe8ff;border-color:#585780;cursor:grab}
+.lane button:is([aria-pressed=true],:hover,.target){border-color:var(--accent);color:#ffcea9}
+[hidden]{display:none!important}.row>*{min-width:0}.row label{margin:0}.hint{color:var(--muted);margin:8px 0}#save,#render{flex:1}
+textarea{font:inherit;color:inherit;background:#2b2c31;border:1px solid #424349;border-radius:6px;padding:9px;resize:vertical;width:100%}
+.tracklist{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tracklist button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#392d26}
+.subtitles{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.cue{margin-top:10px;padding:10px 12px;background:#202125;border-radius:8px;display:grid;align-items:center;grid-template-columns:90px 90px minmax(120px,1fr) auto;gap:10px}
+.cue label{margin:0}.cue button{align-self:end}.cue textarea{min-height:40px}
+@media(max-width:1080px){.cue{grid-template-columns:1fr 1fr auto}.cue label:nth-child(3){grid-row:2;grid-column:1/-1}}
+@media(max-width:860px){main{display:block}article,aside,header{padding:16px}aside{min-height:0;border:none}#status{margin:0}header{gap:8px}#source{flex-basis:100%}}
+</style>
+<style>
+#dubbing{margin:0 0 22px;padding:16px;background:#202125;border:1px solid var(--line);border-radius:10px}
+#dubbing h2{margin-bottom:10px}#dubbing h2:before{content:'';width:4px;height:15px;background:var(--accent);border-radius:4px}
+#shot{width:auto;max-width:64%;margin-left:auto}#lineChoice{color:#ffd2ad}
+#stage{width:min(96vw,1000px);border:1px solid #55565e;border-radius:12px;background:#1e1f23;color:inherit;padding:22px}
+#stage::backdrop{background:#070809ce}
+#stageGrid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:24px}
+#stage label{min-width:0}#stage .screen{margin:0}#stage output{color:var(--accent);overflow-wrap:anywhere}
+#stage details{margin:14px 0}#stage summary{cursor:pointer}
+#stageFooter{border-top:1px solid var(--line);padding-top:16px;margin-top:12px}
+@media(max-width:780px){#stageGrid{display:block}#stage{padding:14px}}
+.castFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.castFields label{min-width:0}#dubText{min-height:58px}
+#dubbing audio{height:36px;width:100%}.takes label{flex:1 1 220px}.takes{margin-bottom:14px}
+#dubInfo{display:block;margin-top:10px}#dubbing .check{display:flex;align-items:center;flex:auto}#polish{width:auto}
+#tuning{margin-bottom:12px}#tuning summary{cursor:pointer;color:var(--accent)}#tuning label{min-width:120px}
+#models summary{cursor:pointer;color:var(--accent)}#models code{display:block;user-select:all;overflow-wrap:anywhere;padding:8px;background:#151619;border-radius:4px}
+@media(max-width:560px){.castFields{grid-template-columns:1fr 1fr}.castFields label:last-child{grid-column:1/-1;margin-top:0}#dubbing{padding:12px}}
+</style>
+<header><b><i></i>StorySeed</b><span id="project"></span><output id="status" role="status">正在连接工程…</output><button id="reload">重新载入</button></header>
+<main>
+<article>
+<div class="row"><select id="source" aria-label="预览素材"></select><input hidden type="file" id="upload" accept=".png,.jpg,.jpeg,.webp,.mp4,.webm,.mov,.mkv,.m4v,.wav,.mp3,.m4a,.flac,.ogg,.opus"><button id="choose">导入素材</button><button id="add">＋ 加入片段</button></div>
+<label style="display:flex;align-items:center"><input id="follow" type="checkbox" style="width:auto">跟随 AI 查看画布和动画帧</label>
+<div class="screen"><video id="player" controls playsinline hidden></video><img id="image" alt="当前画布" hidden><div id="empty">等待 AI 创建画布、导出视频或导入素材</div></div>
+<div id="scrub" class="row" hidden><output id="frameNo"></output><input aria-label="动画帧" type="range" id="frame" min="0" value="0" style="flex:1"></div>
+<section id="dubbing" hidden>
+<h2>角色配音<select id="shot" aria-label="动画镜头"></select></h2>
+<select id="lineChoice" aria-label="选择对白"></select>
+<div class="castFields">
+<label>说话角色<select id="speaker"></select></label>
+<label>本地模型<select id="engine"><option value="kokoro">Kokoro</option><option value="qwen">千问 0.6B</option><option value="qwen17">千问 1.7B</option></select></label>
+<label>音色<select id="voice"></select></label>
+</div>
+<label>台词<textarea rows="2" id="dubText" maxlength="56"></textarea></label>
+<label id="direction" hidden>表演提示<input id="style" maxlength="100" placeholder="轻声问朋友，带一点好奇，句尾微微上扬"></label>
+<details id="tuning"><summary>调整语气和停顿</summary>
+<div class="row">
+<label id="rateField">语速倍数<input id="rate" type="number" min="0.8" max="1.2" step="any"></label>
+<label id="tempField">采样温度<input id="temperature" type="number" min="0.5" max="1" step="any"></label>
+<label id="seedField">随机种子<input id="seed" type="number" min="0" max="4294967295" step="1"></label>
+<label class="check"><input id="polish" type="checkbox">缩短首尾空白，平衡音量</label>
+</div>
+<small id="tuningTip"></small></details>
+<div class="row takes"><label>原录音<audio controls id="originalAudio"></audio></label><label>新试听<audio controls id="takeAudio"></audio></label></div>
+<label id="takesField" hidden>同一句的录音 · 选择后可试听和应用<select id="takes"></select></label>
+<div class="row"><button id="listen">生成试听</button><button id="another">换一遍读法</button><button id="three" title="保留音色和语气，用当前及后两个随机种子生成三版">一次试三版</button><button id="applyLine" class="primary push" disabled>应用并重绘</button></div>
+<output id="dubInfo" role="status"></output>
+<output id="onset" role="status" hidden style="color:var(--accent)"></output>
+</section>
+<div class="row"><strong>剪辑顺序</strong><small id="count"></small><button id="assemble" hidden>组合动画镜头</button><button class="push" id="rough">试看与试听</button></div>
+<div id="rail" hidden><div id="lanes" role="group" aria-label="成片时间轴"></div></div>
+<div id="clips"></div><p class="hint" id="tip"></p>
+<div class="row"><label>每次叠化 · 秒<input id="crossfade" type="number" min="0" max="2" step=".1"></label>
+<small id="duration"></small></div>
+<p class="hint">填 0 直接切换。叠化时画面和原声一起过渡，片段重叠会缩短成片。</p>
+<section class="subtitles">
+<div class="row"><strong>字幕</strong><small id="cueCount"></small><button class="push" id="addCue">＋ 添加字幕</button></div>
+<p class="hint">按成片时间填写，最多两行。字幕会直接显示在视频中。</p>
+<div id="cues"></div>
+</section>
+</article>
+<aside>
+<section><h2>片段 <small id="position"></small></h2>
+<div id="trim"><div class="row"><label>开始 · 秒<input type="number" id="start" min="0" step="0.01"></label><label>结束 · 秒<input type="number" id="end" min="0" step="0.01" placeholder="片尾"></label></div>
+<div class="row" style="margin-top:12px"><button id="earlier">前移</button><button id="later">后移</button><button id="directShot" hidden>调整动作</button><button id="remove" class="push">移除</button></div></div>
+<p id="noClip" class="hint">先把图片或视频加入剪辑。</p>
+</section>
+<section><h2>声音</h2>
+<details id="models"><summary>本地配音模型</summary>
+<p class="hint">安装 Python 3.12 和 pip 后，在终端执行所需命令。首次安装需要联网，已有录音可直接播放。</p>
+<p id="kokoroStatus"></p><code>storyseed voices install kokoro</code>
+<p id="qwenStatus"></p><code>storyseed voices install qwen</code>
+<p id="qwen17Status"></p><code>storyseed voices install qwen17</code>
+<p class="hint">安装完成后状态会自动刷新。可用 storyseed voices status 检查目录。</p></details>
+<label>原声 <output id="gainLabel"></output><input type="range" id="gain" min="0" max="2" step=".01"></label>
+<div class="row"><strong>附加音轨</strong><button class="push" id="addTrack">＋ 添加音轨</button></div>
+<div class="tracklist" id="tracks"></div>
+<div id="audioPanel" hidden>
+<label>音轨素材<select id="audio"></select></label>
+<div class="row"><label>跳过开头 · 秒<input id="skip" type="number" min="0" step=".01"></label><label>延迟播放 · 秒<input id="delay" type="number" min="0" step=".01"></label></div>
+<label>音轨音量 <output id="volumeLabel"></output><input type="range" id="volume" min="0" max="2" step=".01"></label>
+<button id="removeTrack">移除这条音轨</button>
+</div></section>
+<section><h2>成片 <small id="version"></small></h2>
+<div class="row"><label>宽度<input type="number" id="width" min="64" max="1920" step="2"></label><label>高度<input type="number" id="height" min="64" max="1920" step="2"></label></div>
+<label>新文件名<input id="filename" placeholder="剪辑.mp4"></label>
+<small>MP4 · WebM · MOV · MKV · WAV · MP3 · M4A · FLAC</small>
+<div class="row" style="margin-top:16px"><button id="save">保存剪辑</button><button id="render" class="primary">保存并导出</button></div>
+<details style="margin-top:16px"><summary>只转换当前素材</summary>
+<p class="hint">使用上方新文件名指定格式，保留原剪辑。请选择音频或视频。</p>
+<button id="convert">转换素材</button></details>
+</section>
+</aside></main>
+<dialog id="stage" aria-labelledby="poseTitle">
+<h2 class="row">调整动作 <small id="poseTitle"></small></h2>
+<div id="stageGrid">
+ <div>
+  <div class="screen"><img id="poseImage" alt="镜头动作预览"></div>
+  <label>预览帧 <output id="poseTime"></output><input type="range" id="poseFrame" min="0" step="1"></label>
+  <div class="row"><button id="samplePose">预览这一帧</button><output id="poseInfo" aria-live="polite"></output></div>
+ </div>
+ <div id="poseFields">
+  <label>角色<select id="poseActor"></select></label>
+  <div class="row"><label>动作列表<select id="poseAction"></select></label><button id="addPose">＋ 新增</button></div>
+  <div id="poseDetail">
+   <div class="row"><label id="kindField">动作类型<select id="poseKind"></select></label><button id="deletePose">移除</button></div>
+   <div class="row" id="pairFields"><label>击掌人<select id="palmA"></select></label><label>搭档<select id="palmB"></select></label></div>
+   <div class="row"><label>开始帧<input id="poseStart" type="number" min="0" required></label><label>结束帧（不含）<input id="poseEnd" type="number" min="1" required></label></div>
+   <div id="walkFields" class="row"><label>终点 · 画宽 %<input id="poseTo" type="number" step="any" min="0" max="100" required></label><label>步数<input id="poseSteps" type="number" min="2" max="64" placeholder="自动"></label></div>
+   <label id="turnField">面向<select id="poseFacing"><option value="left">画面左侧</option><option value="front">正面</option><option value="right">画面右侧</option></select></label>
+   <label id="waveField">挥手次数<input id="poseCycles" type="number" min="1" max="8" required></label>
+  </div>
+  <details><summary>镜头音效 · 0 为静音</summary>
+   <div class="row"><label>脚步<input id="step" type="number" min="0" max="1" step="any" required></label>
+   <label>落地<input id="landing" type="number" min="0" max="1" step="any" required></label>
+   <label>击掌<input id="clap" type="number" min="0" max="1" step="any" required></label></div>
+  </details>
+ </div>
+</div>
+<div class="row" id="stageFooter"><small>只重绘当前镜头，保留原对白、字幕和剪辑时长。</small><button class="push" id="cancelPose">取消</button><button class="primary" id="savePose" disabled>保存并重绘</button></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id)
+const statusText=text=>$('status').textContent=text
+let data, draft, revision, active=0, dirty=false, busy=false, polling=false, signature='', viewed='', roughURL=''
+function releasePreview(){
+ if(roughURL)URL.revokeObjectURL(roughURL)
+ roughURL=''
+ $('rough').textContent='试看与试听'
+}
+async function api(route,body){
+ const r=await fetch(route,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'请求失败，请检查输入')
+ return r.json()
+}
+function options(id,list){
+ const el=$(id), before=el.value
+ el.replaceChildren(...list.map(([key,title])=>new Option(title,key)))
+ if(list.some(([key])=>key===before))el.value=before
+}
+function show(id,at){
+ releasePreview()
+ $('source').value=id
+ const page=data.canvases.find(c=>'canvas/'+c.id===id)
+ const file=data.sources.find(c=>c.source===id)
+ $('add').disabled=linked()||!file||file.kind==='audio'||draft.clips.length>=12
+ $('convert').disabled=!data.processor_available||!file||file.kind==='image'
+ $('scrub').hidden=!page?.frames
+ $('image').hidden=!page&&file?.kind!=='image'
+ $('player').hidden=!file||file.kind==='image'
+ $('empty').hidden=!!(file||page)
+ const ref=JSON.stringify(page||file)
+ if(viewed===ref&&!page?.frames&&at===undefined)return
+ if(viewed!==ref){
+  $('player').pause()
+  $('frame').value=0
+  viewed=ref
+ }
+ if(page){
+  $('frame').max=(page.frames||1)-1
+  if(at!=null)$('frame').value=at
+  $('frameNo').value=at===null?'静态背景':'第 '+$('frame').value+' 帧'
+  $('image').src='preview?id='+encodeURIComponent(page.id)+(page.frames&&at!==null?'&frame='+$('frame').value:'')+'&v='+Date.now()
+ }else if(file)$(file.kind==='image'?'image':'player').src='media?source='+encodeURIComponent(id)
+}
+function sourceName(file){
+ const v=file.speech
+ return v ? ({qwen:'千问 0.6B',qwen17:'千问 1.7B',kokoro:'Kokoro'}[v.engine]+' · '+v.voice+' · '+v.text+' · '+file.source) : file.name
+}
+function populate(){
+ const current=$('source').value
+ options('source',[...data.canvases.map(c=>['canvas/'+c.id,'画布 · '+c.name]),...data.sources.map(f=>[f.source,({video:'视频',audio:'音频',image:'图片'})[f.kind]+' · '+sourceName(f)])])
+ options('audio',[['','不添加'],...data.sources.filter(f=>f.kind!=='image').map(f=>[f.source,sourceName(f)])])
+ if(!current)$('source').value=data.sources.filter(f=>f.kind==='video').at(-1)?.source||$('source').value
+}
+function mark(){$('follow').checked=false;if(roughURL)show($('source').value);dirty=true;statusText('有未保存的修改');$('applyLine').disabled=true}
+let shot, selectedLine=0, take, dubDirty=false, dubRevision
+const say=text=>$('dubInfo').textContent=text
+const recording=id=>data.sources.find(f=>f.source===id)?.speech
+function modelStatus(){
+ for(const [key,title] of [['kokoro','Kokoro · 147 MB'],['qwen','千问 0.6B · 2.49 GB'],['qwen17','千问 1.7B · 4.52 GB']]){
+  $(key+'Status').textContent=title+' · '+(data.speech?.[key]?.configured?'已配置':'待安装')
+ }
+}
+const nativeVoice={vivian:'普通话 · 明亮女声',serena:'普通话 · 温柔女声',uncle_fu:'普通话 · 低沉男声',dylan:'北京话 · 男声',eric:'四川话 · 男声',ryan:'英语 · 男声',aiden:'英语 · 男声',ono_anna:'日语 · 女声',sohee:'韩语 · 女声'}
+function voices(preferred){
+ const engine=$('engine').value
+ const entries=engine==='kokoro'?Array.from({length:100},(_,i)=>[String(i+3),(i<55?'女声 ':'男声 ')+(i+3)]):
+  data.speech[engine].voices.map(v=>[v,nativeVoice[v]+' · '+v])
+ options('voice',entries)
+ $('voice').value=preferred||data.cast?.[engine]?.[$('speaker').value]||entries[0][0]
+}
+function tuning(rec){
+ const engine=$('engine').value,k=engine==='kokoro'
+ $('direction').hidden=engine!=='qwen17'
+ $('rateField').hidden=!k
+ $('tempField').hidden=$('seedField').hidden=$('another').hidden=$('three').hidden=k
+ $('rate').value=rec?.speed??1
+ $('seed').value=rec?.seed??42
+ $('temperature').value=rec?.temperature??0.9
+ $('style').value=rec?.style||''
+ $('polish').checked=rec?.polish??!rec
+ $('tuningTip').textContent=k?'语速范围 0.8 到 1.2，1 为原速。':'温度范围 0.5 到 1。换一遍读法会改变种子并生成新录音，保留已有素材。'
+}
+const gaps=new Map()
+function resetTake(){
+ $('onset').hidden=true
+ take=null
+ $('applyLine').disabled=true
+ $('takeAudio').pause();$('takeAudio').removeAttribute('src');$('takeAudio').load()
+}
+function choices(source){
+ const text=$('dubText').value.trim()
+ const matches=data.sources.filter(f=>f.speech?.text===text)
+ const labels=matches.map(({source,speech:v})=>{
+  const model={kokoro:'Kokoro',qwen:'千问 0.6B',qwen17:'千问 1.7B'}[v.engine]
+  const params=v.engine==='kokoro'?'语速 '+(v.speed??1):'种子 '+(v.seed??42)+' · 温度 '+(v.temperature??0.9)
+  const original=source===shot.dialogue[selectedLine].source?'当前原声 · ':''
+  return [source,(gaps.has(source)?'复听开头 · ':'')+original+model+' · '+v.voice+' · '+params+(v.polish?' · 平衡':'')+' · '+source+(v.style?' · '+v.style:'')]
+ })
+ options('takes',[['','选择已有录音'],...labels])
+ $('takes').value=source||''
+ $('takesField').hidden=!matches.length||(matches.length===1&&matches[0].source===shot.dialogue[selectedLine].source)
+}
+function listenTo(source){
+ const rec=recording(source)
+ if(!rec||rec.text!==$('dubText').value.trim())return
+ $('engine').value=rec.engine;voices(rec.voice);tuning(rec)
+ const character=$('speaker').value
+ take={composition_id:shot.id,animation:shot.animation,line:selectedLine,character,source,revision:dubRevision}
+ dubDirty=source!==shot.dialogue[selectedLine].source||character!==shot.dialogue[selectedLine].character
+ $('takeAudio').src='media?source='+encodeURIComponent(source)
+ $('onset').hidden=!gaps.has(source)
+ if(gaps.has(source))$('onset').textContent='建议复听开头。短音后停顿了 '+(gaps.get(source)/1000).toFixed(2)+' 秒，请确认首句完整。'
+ $('applyLine').disabled=dirty||!dubDirty||data.revision!==dubRevision||!data.canvases.some(c=>c.id===shot.id&&c.animation===shot.animation)
+ $('takeAudio').play().catch(()=>{})
+}
+$('takes').onchange=()=>{
+ if(!$('takes').value){changeLine();return}
+ listenTo($('takes').value)
+ say($('applyLine').disabled?'仅试听 · 请检查剪辑版本和当前录音。':'试听已有录音 · 应用后只重绘这个镜头。')
+}
+function loadLine(){
+ resetTake();dubDirty=false;dubRevision=revision
+ selectedLine=Number($('lineChoice').value)
+ const line=shot.dialogue[selectedLine], rec=recording(line.source)
+ options('speaker',shot.actors.map(a=>[a,a]))
+ $('speaker').value=line.character
+ $('engine').value=rec?.engine||'kokoro'
+ voices(rec?.voice)
+ $('dubText').value=rec?.text||''
+ choices(line.source)
+ tuning(rec)
+ $('originalAudio').src='media?source='+encodeURIComponent(line.source)
+ say(rec?'原录音 · 修改后先试听。应用会保存并重绘整个镜头，更新字幕和音轨。':'这段录音缺少配音信息，仅支持试听。')
+}
+function loadShot(){
+ shot=data.canvases.find(c=>c.id===$('shot').value)
+ options('lineChoice',shot.dialogue.map((l,i)=>[String(i),(i+1)+' · '+l.delay.toFixed(2)+' 秒 · '+l.character+'　'+(recording(l.source)?.text||l.source)]))
+ loadLine()
+}
+function dubPanel(force){
+ const shots=data.canvases.filter(c=>c.dialogue?.length)
+ if(!force&&dubDirty){
+  if(dubRevision!==data.revision||!shots.some(c=>c.id===shot.id&&c.animation===shot.animation)){
+   $('applyLine').disabled=true;say('工程已更新，保留了你的输入。请复制台词后重新载入。')
+  }
+  return
+ }
+ if(!force&&shot&&shots.some(c=>c.id===shot.id&&c.animation===shot.animation)&&shots.length===$('shot').options.length&&dubRevision===revision)return
+ $('dubbing').hidden=!shots.length
+ if(!shots.length){shot=null;dubDirty=false;resetTake();$('originalAudio').pause();$('originalAudio').removeAttribute('src');return}
+ options('shot',shots.map(c=>[c.id,c.name]))
+ loadShot()
+}
+const discardLine=()=>!dubDirty||confirm('放弃这句未应用的修改？已生成的音频素材会保留。')
+$('shot').onchange=()=>{if(discardLine())loadShot();else $('shot').value=shot.id}
+$('lineChoice').onchange=()=>{if(discardLine())loadLine();else $('lineChoice').value=selectedLine}
+function changeLine(){
+ resetTake();dubDirty=true;choices()
+ say(data.speech[$('engine').value].configured?'点击生成试听，确认后再应用。':'模型尚未配置。可复用工程已有录音，生成新台词请展开「本地配音模型」。')
+}
+$('speaker').onchange=()=>{voices();changeLine()}
+$('engine').onchange=()=>{voices();tuning();changeLine()}
+$('voice').onchange=changeLine
+for(const id of ['dubText','style','seed','rate','temperature','polish'])$(id).oninput=changeLine
+const playback=['takeAudio','originalAudio','player']
+for(const id of playback)$(id).onplay=()=>playback.forEach(other=>{if(id!==other)$(other).pause()})
+$('another').onclick=()=>{
+ if(busy||$('engine').value==='kokoro')return
+ $('seed').value=(Number($('seed').value)+1)>>>0
+ changeLine()
+ return $('listen').onclick()
+}
+$('listen').onclick=()=>audition(1)
+$('three').onclick=()=>audition(3)
+async function audition(count){
+ if(busy)return
+ const character=$('speaker').value,text=$('dubText').value.trim(),engine=$('engine').value
+ if(!text||/[\r\n]/.test(text)){say('请输入一行台词，最多 56 字');return}
+ const line={character,text,polish:$('polish').checked}
+ for(const id of engine==='kokoro'?['rate']:['temperature','seed']){
+  if(!$(id).value||!$(id).reportValidity()){ $('tuning').open=true;say('请检查语音参数范围');return }
+  line[id==='rate'?'speed':id]=Number($(id).value)
+ }
+ if(engine==='qwen17')line.style=$('style').value.trim()
+ resetTake();lock(true);$('player').pause();$('originalAudio').pause();say('正在本机生成试听，千问可能需要几分钟…')
+ try{
+  const lines=count===1?[line]:[0,1,2].map(i=>({...line,seed:(line.seed+i)>>>0}))
+  const result=await api('audition',{engine,voices:{[character]:$('voice').value},lines,alternatives:true})
+  data=await api('state');populate()
+  const cue=result.takes[0]
+  for(const t of result.takes)if(t.opening_gap_ms)gaps.set(t.source,t.opening_gap_ms)
+  choices(cue.source);listenTo(cue.source)
+  say((result.created?'已生成':'已复用')+' · '+result.takes.map(t=>t.seconds.toFixed(2)+' 秒').join(' / ')+(dirty?' · 请先保存剪辑，再重新载入并改稿。':count===3?' · 在同一句的录音中切换版本。':' · 可播放试听'))
+ }catch(e){say(data.speech[engine].configured?e.message:'生成失败，请检查台词和「本地配音模型」安装状态。')}
+ finally{lock(false)}
+}
+$('applyLine').onclick=async()=>{
+ if(!take||dirty||busy)return
+ lock(true);$('player').pause();$('takeAudio').pause();$('originalAudio').pause();say('正在同步对白并重绘镜头…')
+ try{
+  const saved=await api('replace-line',take)
+  dubDirty=false;releasePreview();viewed='';$('follow').checked=false
+  data=await api('state')
+  adoptEdit()
+  say('已更新至版本 '+saved.revision+'。点击「试看与试听」检查有声画面。')
+  statusText('已保存配音与剪辑')
+ }catch(e){say(e.message)}
+ finally{lock(false);controls()}
+}
+let lastFocus=0, track=0
+function follow(){
+ const f=data?.focus
+ if(!$('follow').checked||!f||lastFocus===f.serial||roughURL||!$('player').paused)return
+ const page=data.canvases.find(c=>c.id===f.id)
+ if(!page||(f.frame!==null&&f.frame>=page.frames))return
+ lastFocus=f.serial
+ show('canvas/'+f.id,f.frame)
+}
+$('follow').onchange=()=>{lastFocus=0;follow()}
+const linked=()=>!!draft.clips[0]?.shot
+const spoken=()=>linked()?draft.captions.length:0
+const shotName=c=>data.canvases.find(p=>p.id===c.shot)?.name||data.sources.find(f=>f.source===c.source)?.name||c.source
+function assemblyButton(){
+ $('assemble').hidden=!!(revision||draft.clips.length||!data.canvases.some(c=>c.dialogue?.length))
+}
+$('assemble').onclick=async()=>{
+ if(busy||revision||dirty||dubDirty){statusText('请先处理未保存的修改');return}
+ const shots=data.canvases.filter(c=>c.animation).map(c=>({composition_id:c.id,animation:c.animation}))
+ lock(true);statusText('正在按画布顺序绘制 '+shots.length+' 个镜头…')
+ try{
+  await api('assemble',{revision,shots})
+  data=await api('state');adoptEdit();statusText('镜头已组合并保存')
+ }catch(e){statusText(e.message)}
+ finally{lock(false);controls()}
+}
+async function arrange(from,to,crossfade){
+ if(busy)return
+ const order=draft.clips.map(c=>c.shot)
+ order.splice(to,0,order.splice(from,1)[0])
+ lock(true)
+ try{
+  const result=await api('arrange',{revision,edit:draft,order,crossfade})
+  draft=result.edit;draft.captions??=[];draft.tracks??=[]
+  active=to;track=0;mark()
+  if(from!==to)show(draft.clips[to].source)
+ }catch(e){statusText(e.message)}
+ finally{lock(false);controls()}
+}
+function selectClip(i){
+ $('follow').checked=false;active=i;controls()
+ const c=draft.clips[i]
+ show(c.source)
+ if(!$('player').hidden)$('player').currentTime=c.start
+}
+function timeline(frames){
+ const rail=$('rail'), lanes=$('lanes'), clips=draft.clips
+ rail.hidden=!(frames>0)||clips.some(c=>c.end==null||c.end<=c.start)
+ lanes.replaceChildren()
+ if(rail.hidden)return
+ const total=frames/30
+ lanes.style.minWidth=Math.ceil(total*48)+'px'
+ function lane(title){
+  const row=document.createElement('div')
+  row.className='lane';row.setAttribute('aria-label',title);lanes.append(row)
+  return (start,end,text,action)=>{
+   const el=document.createElement(action?'button':'small')
+   el.style.left=start/total*100+'%';el.style.width=(end-start)/total*100+'%'
+   el.textContent=text;el.title=text+' · '+start.toFixed(2)+' 秒'
+   if(action)el.onclick=action
+   row.append(el);return el
+  }
+ }
+ const tick=lane('秒'), items=lane('镜头'), lines=lane('字幕')
+ for(let t=0;t<total;t+=2)tick(t,Math.min(total,t+2),t+'s')
+ const overlap=Math.round((draft.crossfade||0)*30)
+ let seconds=0,dragging=null
+ clips.forEach((c,i)=>{
+  const start=(Math.round(seconds*30)-i*overlap)/30
+  seconds+=c.end-c.start
+  const end=(Math.round(seconds*30)-i*overlap)/30
+  const b=items(start,end,(i+1)+' · '+shotName(c),()=>selectClip(i))
+  b.setAttribute('aria-pressed',i===active)
+  b.draggable=true
+  b.ondragstart=e=>{dragging=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'}
+  b.ondragover=e=>{if(dragging!==null){e.preventDefault();b.classList.add('target')}}
+  b.ondragleave=()=>b.classList.remove('target')
+  b.ondragend=()=>{dragging=null;itemsCleanup()}
+  b.ondrop=e=>{
+   e.preventDefault();itemsCleanup()
+   if(dragging===null||i===dragging)return
+   if(linked())return arrange(dragging,i,draft.crossfade)
+   active=dragging;move(i-active)
+  }
+ })
+ function itemsCleanup(){lanes.querySelectorAll('.target').forEach(el=>el.classList.remove('target'))}
+ draft.captions.forEach((cue,i)=>{
+  if(cue.start<0||cue.end<=cue.start||cue.end>total+.02)return
+  const b=lines(cue.start,Math.min(cue.end,total),cue.text,()=>{
+   if(linked()){
+    track=i;soundControls()
+    if(!dubDirty){
+     let j=i
+     for(const c of clips){
+      const count=data.canvases.find(page=>page.id===c.shot)?.dialogue?.length||0
+      if(j<count){$('shot').value=c.shot;loadShot();$('lineChoice').value=j;loadLine();break}
+      j-=count
+     }
+    }
+   }
+   $('cues').children[i]?.querySelector('textarea').focus()
+  })
+  b.setAttribute('aria-label','字幕 '+(i+1)+' '+cue.text)
+ })
+}
+function timing(){
+ const clips=draft.clips
+ const seconds=clips.reduce((sum,c)=>sum+c.end-c.start,0)
+ const frames=Math.round(seconds*30)-Math.max(0,clips.length-1)*Math.round((draft.crossfade||0)*30)
+ $('duration').textContent=clips.some(c=>c.end==null)?'含未指定片尾的素材':frames<0?'请缩短叠化时间':'成片 '+(frames/30).toFixed(2)+' 秒'
+ timeline(frames)
+}
+function list(){
+ const clips=draft.clips
+ assemblyButton()
+ timing()
+ $('count').textContent=clips.length+' / 12'
+ $('clips').replaceChildren(...clips.map((c,i)=>{
+  const b=document.createElement('button'),tag=document.createElement('span')
+  tag.textContent=String(i+1).padStart(2,'0')+'　'+c.start+' → '+(c.end?.toFixed(2)??'片尾')
+  b.append(tag,shotName(c))
+  b.setAttribute('aria-pressed',i===active)
+  b.onclick=()=>selectClip(i)
+  return b
+ }))
+ $('tip').textContent=clips.length?'选中片段修改时间。试看会合成前 30 秒，不影响已保存的版本。':'导入图片或视频，按播放顺序加入片段。'
+ if(linked())$('tip').textContent='拖动镜头或点前移、后移，对白和字幕会一起移动。点字幕选择对应录音。附加音轨按成片时间播放。'
+}
+function soundControls(){
+ const a=draft.tracks[track]
+ $('tracks').replaceChildren(...draft.tracks.map((item,i)=>{
+  const b=document.createElement('button')
+  b.textContent=i<spoken()?'对白 '+(i+1):'轨 '+(i+1-spoken());b.title=draft.captions[i]?.text&&i<spoken()?draft.captions[i].text:data.sources.find(f=>f.source===item.source)?.name||item.source
+  b.setAttribute('aria-pressed',track===i)
+  b.onclick=()=>{track=i;soundControls()}
+  return b
+ }))
+ for(const id of ['audio','skip','delay','removeTrack'])$(id).disabled=track<spoken()
+ $('addTrack').disabled=draft.tracks.length>=spoken()+4||!data.sources.some(f=>f.kind!=='image')
+ $('audio').value=a?.source||'';$('audioPanel').hidden=!a
+ $('skip').value=a?.start??0;$('delay').value=a?.delay??0;$('volume').value=a?.volume??1
+ gains()
+}
+function cues(){
+ $('addCue').disabled=linked()||draft.captions.length>=24
+ $('cueCount').textContent=draft.captions.length+' / 24'
+ $('cues').replaceChildren(...draft.captions.map((cue,i)=>{
+  const row=document.createElement('div')
+  row.className='cue'
+  for(const [key,title] of [['start','开始 · 秒'],['end','结束 · 秒'],['text','字幕 '+(i+1)]]){
+   const label=document.createElement('label'), text=key==='text'
+   const input=document.createElement(text?'textarea':'input')
+   if(text){input.rows=1;input.maxLength=56;input.placeholder='输入字幕内容'}
+   else{input.type='number';input.min=0;input.max=300;input.step=0.01}
+   input.value=cue[key]
+   input.disabled=linked()&&!text
+   input.oninput=()=>{cue[key]=text?input.value:Number(input.value);mark();timing()}
+   label.append(title,input);row.append(label)
+  }
+  const remove=document.createElement('button')
+  remove.disabled=linked()
+  remove.textContent='移除';remove.setAttribute('aria-label','移除字幕 '+(i+1))
+  remove.onclick=()=>{draft.captions.splice(i,1);mark();cues()}
+  row.append(remove);return row
+ }))
+}
+function controls(){
+ list()
+ const c=draft.clips[active]
+ $('trim').hidden=!c;$('noClip').hidden=!!c
+ $('directShot').hidden=!c?.shot
+ $('earlier').disabled=!active;$('later').disabled=active>=draft.clips.length-1
+ $('position').textContent=c?'第 '+(active+1)+' 段':''
+ const still=data.sources.some(f=>f.source===c?.source&&f.kind==='image')
+ $('start').disabled=linked()||still
+ $('end').disabled=$('remove').disabled=linked()
+ $('end').placeholder=still?'默认 3 秒':'片尾'
+ $('start').value=c?.start??0;$('end').value=c?.end??''
+ $('gain').value=draft.original_volume
+ $('crossfade').value=draft.crossfade||0
+ $('crossfade').disabled=draft.clips.length<2
+ soundControls();cues()
+ ;[$('width').value,$('height').value]=draft.size||[1280,720]
+ $('version').textContent='版本 '+revision
+ $('save').disabled=!c||busy
+ $('rough').disabled=$('render').disabled=!c||busy||!data.processor_available
+ $('add').disabled=linked()||!data.sources.some(f=>f.source===$('source').value&&f.kind!=='audio')||draft.clips.length>=12
+ gains()
+}
+function gains(){
+ for(const id of ['gain','volume'])$(id+'Label').value=Math.round($(id).value*100)+'%'
+}
+function adoptEdit(){
+ revision=data.revision;active=0;dirty=false
+ draft=structuredClone(data.edit)||{clips:[],original_volume:1,size:[1280,720]}
+ draft.tracks??=draft.audio?[draft.audio]:[]
+ delete draft.audio
+ draft.captions??=[]
+ track=0;populate();controls();dubPanel(true)
+ if(draft.clips.length)$('source').value=draft.clips[0].source
+ show($('source').value)
+}
+async function sync(force=false){
+ if(polling||busy)return
+ polling=true
+ try{
+  const next=await api('state')
+  if(busy)return
+  data=next
+  modelStatus()
+  $('project').textContent=data.project
+  const sig=JSON.stringify([data.sources,data.canvases])
+  const changed=signature!==sig
+  if(changed){populate();signature=sig;if(draft)soundControls()}
+  if(force||revision!==data.revision){
+   if((dirty||dubDirty)&&!force){statusText('剪辑已被更新，本地修改已保留。重新载入将丢弃本地修改。');$('applyLine').disabled=true;return}
+   adoptEdit()
+   statusText(data.processor_available?'已同步':'缺少媒体组件，请检查安装包依赖')
+  }else if(changed){assemblyButton();dubPanel(false);if(shot&&!dubDirty)choices(take?.source||shot.dialogue[selectedLine].source);if(!roughURL)show($('source').value)}
+  follow()
+ }catch(e){statusText('连接中断，请检查 MCP 和工程')}
+ finally{polling=false}
+}
+$('source').onchange=e=>{$('follow').checked=false;show(e.target.value)}
+$('frame').oninput=()=>{$('follow').checked=false;show($('source').value)}
+$('add').onclick=()=>{
+ const file=data.sources.find(f=>f.source===$('source').value)
+ if(!file||file.kind==='audio'||draft.clips.length>=12)return
+ active=draft.clips.push({source:file.source,start:0,end:file.kind==='image'?3:null})-1;mark();controls()
+}
+function move(delta){
+ if(linked())return delta&&arrange(active,active+delta,draft.crossfade)
+ const clips=draft.clips, [item]=clips.splice(active,1)
+ if(delta){active+=delta;clips.splice(active,0,item)}
+ else active=Math.max(0,Math.min(active,clips.length-1))
+ if(clips.length<2)draft.crossfade=0
+ mark();controls()
+ if(clips.length)show(clips[active].source)
+}
+$('earlier').onclick=()=>move(-1);$('later').onclick=()=>move(1);$('remove').onclick=()=>move(0)
+for(const key of ['start','end'])$(key).oninput=e=>{
+ const c=draft.clips[active]
+ c[key]=key==='end'&&!e.target.value?null:Number(e.target.value)
+ mark();list()
+ if(c.source===$('source').value&&c[key]!=null&&!$('player').hidden)$('player').currentTime=c[key]
+}
+$('crossfade').oninput=e=>{if(!linked()){draft.crossfade=Number(e.target.value);timing();mark()}}
+$('crossfade').onchange=e=>{if(linked())return arrange(active,active,Number(e.target.value))}
+$('addCue').onclick=()=>{
+ const start=draft.captions.at(-1)?.end??0
+ draft.captions.push({start,end:Number((start+2).toFixed(3)),text:''})
+ mark();cues();$('cues').lastChild.querySelector('textarea').focus()
+}
+$('addTrack').onclick=()=>{
+ const files=data.sources.filter(f=>f.kind!=='image')
+ const file=files.find(f=>f.source===$('source').value&&f.kind==='audio')||files.find(f=>f.kind==='audio')||files[0]
+ if(!file||draft.tracks.length>=spoken()+4)return
+ track=draft.tracks.push({source:file.source,start:0,delay:0,volume:1})-1
+ mark();soundControls()
+}
+$('removeTrack').onclick=()=>{draft.tracks.splice(track,1);track=Math.max(0,track-1);mark();soundControls()}
+$('audio').onchange=e=>{if(e.target.value){draft.tracks[track].source=e.target.value;mark();soundControls()}else $('removeTrack').click()}
+for(const key of ['skip','delay','volume','gain','width','height'])$(key).oninput=e=>{
+ const n=Number(e.target.value)
+ if(key==='gain')draft.original_volume=n
+ else if(['width','height'].includes(key))draft.size=[+$('width').value,+$('height').value]
+ else draft.tracks[track][key==='skip'?'start':key]=n
+ gains();mark()
+}
+$('reload').onclick=()=>{if(!(dirty||dubDirty)||confirm('丢弃本地未保存的修改？'))sync(true)}
+function lock(value){
+ busy=value
+ $('reload').disabled=value
+ document.querySelector('main').inert=value
+}
+$('choose').onclick=()=>$('upload').click()
+$('upload').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file||busy)return
+ e.target.value=''
+ if(file.size>64*1024*1024){statusText('超过 64 MB，请通过 MCP 导入本地文件');return}
+ lock(true);statusText('正在导入…')
+ try{
+  const r=await fetch('import?name='+encodeURIComponent(file.name),{method:'POST',body:file})
+  const result=await r.json()
+  if(!r.ok)throw Error(result.error)
+  data=await api('state')
+  populate();show(result.asset_id);statusText('已导入 · '+file.name)
+ }catch(e){statusText(e.message)}
+ finally{lock(false)}
+}
+$('rough').onclick=async()=>{
+ if(roughURL){show($('source').value);statusText('已返回素材');return}
+ if(!draft.clips.length||busy)return
+ lock(true);$('player').pause();statusText('正在合成预览…')
+ try{
+  const r=await fetch('rough-cut',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,edit:draft})})
+  if(!r.ok)throw Error((await r.json()).error)
+  roughURL=URL.createObjectURL(await r.blob())
+  viewed=''
+  $('image').hidden=$('scrub').hidden=$('empty').hidden=true
+  $('player').hidden=false;$('player').src=roughURL
+  $('rough').textContent='返回素材'
+  statusText('预览已就绪，点击播放')
+ }catch(e){statusText(e.message)}
+ finally{lock(false)}
+}
+async function submit(render){
+ if(!draft?.clips.length||busy)return
+ const filename=$('filename').value.trim()||'剪辑-'+Date.now()+'.mp4'
+ lock(true)
+ let result
+ try{
+  if(dirty){
+   statusText('正在保存…')
+   revision=(await api('edit',{revision,edit:draft})).revision
+   dirty=false
+  }
+  statusText('已保存')
+  if(render){
+   statusText('正在导出…')
+   result=await api('export',{revision,filename})
+  }
+ }catch(e){statusText(e.message)}
+ finally{lock(false);controls()}
+ if(result){await sync();show('exports/'+filename);statusText('已导出 · '+filename)}
+}
+$('save').onclick=()=>submit(false);$('render').onclick=()=>submit(true)
+$('convert').onclick=async()=>{
+ const filename=$('filename').value.trim()
+ if(!filename){statusText('请输入含目标格式的新文件名，例如 voice.mp3');$('filename').focus();return}
+ if(busy)return
+ lock(true);statusText('正在转换…')
+ try{
+  await api('convert',{source:$('source').value,filename})
+  data=await api('state')
+  populate();show('exports/'+filename);statusText('已转换 · '+filename)
+ }catch(e){statusText(e.message)}
+ finally{lock(false)}
+}
+$('player').onerror=()=>statusText('浏览器无法播放此格式，可导出为 MP4 或 WAV')
+window.onbeforeunload=e=>{if(dirty||dubDirty||$('stage').open){e.preventDefault();e.returnValue=''}}
+// Work on a private timeline until the exact candidate has passed a frame preview.
+{
+ const dialog=$('stage'),frame=$('poseFrame'),info=$('poseInfo'),save=$('savePose')
+ const names={nod:'点头',grin:'笑容',worried:'担心',walk:'行走',turn:'转身',wave:'挥手',jump:'跳跃',blink:'眨眼',surprise:'惊讶'}
+ const effects=['step','landing','clap']
+ options('poseKind',Object.entries(names))
+ let candidate,original,request=0,approved='',saving=false
+ const paired=()=>$('poseActor').value==='pair'
+ const actions=()=>paired()?candidate.timeline.high_fives:candidate.timeline.actors[$('poseActor').value].actions
+ const index=()=>Number($('poseAction').value)
+ function invalidate(note='修改后请预览'){
+  request++;approved='';save.disabled=true;info.textContent=note
+ }
+ function clock(){
+  const t=candidate.timeline
+  $('poseTime').value=frame.value+' / '+(t.frames-1)+' · '+(frame.value/t.fps).toFixed(2)+' 秒'
+ }
+ function listActions(i){
+  options('poseAction',actions().map((a,n)=>[String(n),(a.actors?.join(' + ')||names[a.kind])+' · '+a.start+'–'+a.end]))
+  $('poseAction').selectedIndex=Math.min(i,actions().length-1)
+  $('addPose').disabled=actions().length>=(paired()?12:32)
+ }
+ function fields(){
+  const kind=paired()?'pair':$('poseKind').value
+  $('pairFields').hidden=!paired()
+  $('kindField').hidden=paired()
+  $('walkFields').hidden=kind!=='walk'
+  $('turnField').hidden=kind!=='turn'
+  $('waveField').hidden=kind!=='wave'
+ }
+ function choose(i){
+  listActions(i)
+  const a=actions()[index()]
+  $('poseDetail').hidden=!a
+  if(!a)return
+  if(paired())[$('palmA').value,$('palmB').value]=a.actors
+  else $('poseKind').value=a.kind
+  $('poseStart').value=a.start;$('poseEnd').value=a.end
+  $('poseTo').value=a.to??50;$('poseSteps').value=a.steps??''
+  $('poseFacing').value=a.facing??'front';$('poseCycles').value=a.cycles??1
+  fields()
+  frame.value=Math.floor((a.start+a.end)/2);clock()
+ }
+ function writeAction(){
+  const kind=paired()?'pair':$('poseKind').value
+  const a=paired()?{actors:[$('palmA').value,$('palmB').value]}:{kind}
+  a.start=$('poseStart').valueAsNumber;a.end=$('poseEnd').valueAsNumber
+  if(kind==='walk'){
+   a.to=$('poseTo').valueAsNumber
+   a.steps=$('poseSteps').value?$('poseSteps').valueAsNumber:null
+  }
+  if(kind==='turn')a.facing=$('poseFacing').value
+  if(kind==='wave')a.cycles=$('poseCycles').valueAsNumber
+  actions()[index()]=a
+  listActions(index())
+ }
+ function sampleInputs(){
+  if(actions().length)writeAction()
+  const fx=Object.fromEntries(effects.map(k=>[k,$(k).valueAsNumber]))
+  if(effects.some(k=>fx[k]!==0))candidate.timeline.foley=fx
+  else delete candidate.timeline.foley
+ }
+ // Object key order can change after an action has been edited and restored.
+ const fingerprint=()=>JSON.stringify(candidate,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
+  ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
+ async function preview(){
+  invalidate('正在绘制…')
+  const id=request
+  try{
+   sampleInputs()
+   const {image}=await api('sample-shot',{shot:candidate,frame:Number(frame.value)})
+   if(id!==request)return
+   $('poseImage').src='data:image/png;base64,'+image
+   info.textContent='已预览第 '+frame.value+' 帧'
+   approved=fingerprint();save.disabled=approved===original
+  }catch(e){
+   if(id===request){$('poseImage').removeAttribute('src');info.textContent=e.message}
+  }
+ }
+ $('poseActor').onchange=()=>{choose(0);return preview()}
+ $('poseAction').onchange=()=>{choose(index());return preview()}
+ $('poseKind').onchange=()=>{fields();writeAction();invalidate()}
+ for(const input of $('poseDetail').querySelectorAll('input, select:not(#poseKind)')){
+  input.oninput=()=>{writeAction();invalidate()}
+ }
+ for(const key of effects)$(key).oninput=()=>invalidate()
+ frame.oninput=()=>{clock();invalidate('松开后更新画面')}
+ frame.onchange=$('samplePose').onclick=preview
+ $('addPose').onclick=()=>{
+  const end=Math.min(Number(frame.value)+candidate.timeline.fps,candidate.timeline.frames)
+  const a=paired()?{actors:candidate.timeline.actors.slice(0,2).map(p=>p.id)}:{kind:'nod'}
+  const start=Math.max(0,Math.min(Number(frame.value),end-(paired()?12:8)))
+  const i=actions().push({...a,start,end})-1
+  choose(i);invalidate()
+ }
+ $('deletePose').onclick=()=>{
+  const i=index();actions().splice(i,1);choose(i);invalidate()
+ }
+ function exitStage(){
+  invalidate('');dialog.close();candidate=null
+  $('poseImage').removeAttribute('src');lock(false);controls()
+ }
+ dialog.oncancel=e=>{e.preventDefault();if(!saving)exitStage()}
+ $('cancelPose').onclick=exitStage
+ $('directShot').onclick=async()=>{
+  if(busy)return
+  if(dirty||dubDirty){statusText('请先保存剪辑并处理未应用的对白修改');return}
+  lock(true)
+  try{
+   const composition_id=draft.clips[active].shot
+   const page=data.canvases.find(c=>c.id===composition_id)
+   const target={composition_id,revision,animation:page.animation}
+   const timeline=await api('read-shot',target)
+   candidate={...target,timeline}
+   timeline.high_fives??=[]
+   if(!effects.some(k=>timeline.foley?.[k]))delete timeline.foley
+   original=fingerprint()
+   $('player').pause()
+   $('poseTitle').textContent='第 '+(active+1)+' 段 · '+page.name+' · '+timeline.fps+' fps'
+   const cast=timeline.actors.map((a,i)=>[String(i),a.id])
+   for(const id of ['palmA','palmB'])options(id,timeline.actors.map(a=>[a.id,a.id]))
+   if(cast.length>=2)cast.push(['pair','双人击掌'])
+   options('poseActor',cast)
+   $('poseActor').selectedIndex=0
+   for(const key of effects)$(key).value=timeline.foley?.[key]??0
+   frame.max=timeline.frames-1;frame.value=0;clock();choose(0)
+   dialog.showModal();await preview()
+  }catch(e){lock(false);controls();statusText(e.message)}
+ }
+ save.onclick=async()=>{
+  if(saving)return
+  sampleInputs()
+  if(approved===original||approved!==fingerprint()){invalidate();return}
+  saving=true;dialog.inert=true;info.textContent='正在重绘当前镜头…'
+  const id=candidate.composition_id
+  try{
+   await api('retake',candidate)
+   statusText('动作已保存，正在同步…')
+   try{data=await api('state');adoptEdit()}finally{exitStage()}
+   const i=draft.clips.findIndex(c=>c.shot===id)
+   if(i>=0)selectClip(i)
+   statusText('已重绘当前镜头')
+  }catch(e){
+   if(dialog.open)info.textContent=e.message
+   else statusText('已保存，请重新载入剪辑')
+  }finally{saving=false;dialog.inert=false}
+ }
+}
+document.querySelector('main').inert=true
+sync(true).then(()=>{document.querySelector('main').inert=false})
+setInterval(sync,1500)
+</script></html>

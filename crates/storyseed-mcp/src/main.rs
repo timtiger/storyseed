@@ -3,6 +3,10 @@ use starters::{HelpArgs, Starter};
 mod scene;
 mod freehand;
 mod review;
+mod motion;
+mod media;
+mod studio;
+mod speech;
 use review::ReviewArgs;
 use freehand::CurvesArgs;
 use freehand::figure::FigureArgs;
@@ -233,10 +237,14 @@ struct CompositionMeta {
     composition_id: String,
     name: String,
     kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    timeline: Option<motion::Timeline>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct AssetRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    speech: Option<speech::Utterance>,
     asset_id: String,
     original_filename: String,
     stored_relative_path: String,
@@ -250,10 +258,16 @@ struct ProjectCompositionFile {
     name: String,
     kind: Option<String>,
     canvas_base64: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    timeline: Option<motion::Timeline>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct ProjectFile {
+    #[serde(default, skip_serializing_if = "speech::Cast::is_empty")]
+    cast: speech::Cast,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    edit: Option<media::Draft>,
     format_version: String,
     project_name: String,
     compositions: Vec<ProjectCompositionFile>,
@@ -262,6 +276,10 @@ struct ProjectFile {
 
 #[derive(Debug, Clone)]
 struct ProjectContext {
+    cast: speech::Cast,
+    session_id: uuid::Uuid,
+    edit: Option<media::Draft>,
+    studio: Option<studio::Session>,
     project_name: String,
     project_root: PathBuf,
     project_file: PathBuf,
@@ -310,6 +328,10 @@ impl ServerState {
 
         self.store = CanvasStore::new();
         self.project = Some(ProjectContext {
+            cast: speech::Cast::new(),
+            session_id: uuid::Uuid::new_v4(),
+            edit: None,
+            studio: None,
             project_name: trimmed_name.to_string(),
             project_root: project_root.clone(),
             project_file: project_file.clone(),
@@ -346,6 +368,9 @@ impl ServerState {
             let mut canvas = Canvas::from_project_bytes(&bytes)
                 .with_context(|| format!("cannot load composition: {}", entry.composition_id))?;
             canvas.id = entry.composition_id.clone();
+            if let Some(timeline) = &entry.timeline {
+                timeline.validate(&canvas).with_context(|| format!("invalid timeline: {}", entry.composition_id))?;
+            }
             store.insert(canvas);
             composition_order.push(entry.composition_id.clone());
             compositions.insert(
@@ -354,6 +379,7 @@ impl ServerState {
                     composition_id: entry.composition_id,
                     name: entry.name,
                     kind: entry.kind,
+                    timeline: entry.timeline,
                 },
             );
         }
@@ -365,8 +391,15 @@ impl ServerState {
             assets.insert(asset.asset_id.clone(), asset);
         }
 
+        for (engine, voices) in &file.cast {
+            engine.check(voices)?;
+        }
         self.store = store;
         self.project = Some(ProjectContext {
+            cast: file.cast,
+            session_id: uuid::Uuid::new_v4(),
+            edit: file.edit,
+            studio: None,
             project_name: file.project_name,
             project_root: root.clone(),
             project_file,
@@ -446,6 +479,7 @@ impl ServerState {
             composition_id: composition_id.clone(),
             name: args.name.clone(),
             kind: args.kind.clone(),
+            timeline: None,
         };
         let project = self.project_mut()?;
         project.composition_order.push(composition_id.clone());
@@ -504,7 +538,6 @@ impl ServerState {
     }
 
     fn import_asset(&mut self, args: &ImportAssetArgs) -> anyhow::Result<Value> {
-        let project = self.project()?;
         let source_count =
             usize::from(args.path.is_some()) + usize::from(args.data_base64.is_some());
         if source_count != 1 {
@@ -512,17 +545,42 @@ impl ServerState {
         }
 
         let asset_id = self.next_asset_id()?;
-        let bytes = if let Some(path) = &args.path {
-            fs::read(path).with_context(|| format!("cannot read asset path '{path}'"))?
-        } else {
-            STANDARD
-                .decode(normalize_base64_input(args.data_base64.as_deref().unwrap()))
-                .context("invalid base64 asset payload")?
-        };
-
         let original_filename = resolve_original_filename(args, &asset_id)?;
+        if let Some(path) = &args.path {
+            let file = fs::File::open(path).with_context(|| format!("cannot open asset '{path}'"))?;
+            anyhow::ensure!(file.metadata()?.is_file(), "expected a regular asset file");
+            self.store_asset(original_filename, args.mime_type.clone(), file)
+        } else {
+            let bytes = STANDARD
+                .decode(normalize_base64_input(args.data_base64.as_deref().unwrap()))
+                .context("invalid base64 asset payload")?;
+            self.store_asset(original_filename, args.mime_type.clone(), bytes.as_slice())
+        }
+    }
+
+    fn store_asset(&mut self, original_filename: String, mime_type: Option<String>, input: impl std::io::Read) -> anyhow::Result<Value> {
+        let record = self.stage_asset(original_filename, mime_type, input, None)?;
+        if let Err(err) = self.save_current_project() {
+            self.rollback_asset(&record);
+            return Err(err);
+        }
+        Ok(asset_json(&record))
+    }
+
+    fn rollback_asset(&mut self, record: &AssetRecord) {
+        if let Some(project) = self.project.as_mut() {
+            project.asset_order.pop();
+            project.assets.remove(&record.asset_id);
+            let _ = fs::remove_file(project.project_root.join(&record.stored_relative_path));
+        }
+    }
+
+    fn stage_asset(&mut self, original_filename: String, mime_type: Option<String>, mut input: impl std::io::Read, speech: Option<speech::Utterance>) -> anyhow::Result<AssetRecord> {
+        let project = self.project()?;
+        let asset_id = self.next_asset_id()?;
         let extension =
-            infer_extension(&original_filename, args.mime_type.as_deref()).unwrap_or("bin");
+            infer_extension(&original_filename, mime_type.as_deref()).unwrap_or("bin");
+        anyhow::ensure!(!extension.contains(['/', '\\', ':']) && !extension.chars().any(char::is_control), "invalid asset extension");
         let stem = sanitize_stem(
             Path::new(&original_filename)
                 .file_stem()
@@ -531,29 +589,27 @@ impl ServerState {
         );
         let stored_filename = format!("{asset_id}-{stem}.{extension}");
         let stored_relative_path = format!("assets/{stored_filename}");
-        let stored_path = project.assets_dir.join(&stored_filename);
-        fs::write(&stored_path, &bytes)
-            .with_context(|| format!("cannot write '{}'", stored_path.display()))?;
-
-        let mime_type = args
-            .mime_type
-            .clone()
-            .or_else(|| mime_from_extension(extension).map(str::to_string));
+        let stored_path = media::directory(project, "assets")?.join(&stored_filename);
+        let mut output = fs::File::create_new(&stored_path)?;
+        let result = std::io::copy(&mut input, &mut output);
+        drop(output);
+        let size_bytes = result.inspect_err(|_| { let _ = fs::remove_file(&stored_path); })?;
+        let inferred = mime_from_extension(extension);
+        let mime_type = mime_type.or_else(|| inferred.map(str::to_string));
 
         let record = AssetRecord {
+            speech,
             asset_id: asset_id.clone(),
             original_filename,
             stored_relative_path,
             mime_type,
-            size_bytes: bytes.len() as u64,
+            size_bytes,
         };
 
         let project = self.project_mut()?;
         project.asset_order.push(asset_id.clone());
         project.assets.insert(asset_id.clone(), record.clone());
-
-        self.save_current_project()?;
-        Ok(asset_json(&record))
+        Ok(record)
     }
 
     fn list_assets_json(&self) -> anyhow::Result<Value> {
@@ -596,6 +652,7 @@ impl ServerState {
                     name: meta.name.clone(),
                     kind: meta.kind.clone(),
                     canvas_base64: STANDARD.encode(canvas.to_project_bytes()?),
+                    timeline: meta.timeline.clone(),
                 })
             })
             .collect::<anyhow::Result<Vec<_>>>()?;
@@ -607,13 +664,21 @@ impl ServerState {
             .collect::<Vec<_>>();
 
         let file = ProjectFile {
+            cast: project.cast.clone(),
+            edit: project.edit.clone(),
             format_version: "1".to_string(),
             project_name: project.project_name.clone(),
             compositions,
             assets,
         };
         let data = serde_json::to_vec_pretty(&file)?;
-        fs::write(&project.project_file, &data)?;
+        // A failed save must not truncate the last usable animation or edit.
+        let temp = project.project_root.join(format!(".save-{}", uuid::Uuid::new_v4()));
+        let mut output = fs::File::create_new(&temp)?;
+        let result = std::io::Write::write_all(&mut output, &data).and_then(|_| output.sync_all());
+        drop(output);
+        result.and_then(|_| fs::rename(&temp, &project.project_file))
+            .inspect_err(|_| { let _ = fs::remove_file(&temp); })?;
         Ok(json!({
             "saved": true,
             "project_file": project.project_file.to_string_lossy(),
@@ -771,7 +836,7 @@ fn canvas_image(canvas: &Canvas) -> Content {
 
 fn canvas_summary_json(meta: &CompositionMeta, canvas: &Canvas) -> Value {
     let layer_names: Vec<&str> = canvas.layers.iter().map(|l| l.name.as_str()).collect();
-    json!({
+    let mut info = json!({
         "composition_id": meta.composition_id,
         "name": meta.name,
         "kind": meta.kind,
@@ -783,7 +848,11 @@ fn canvas_summary_json(meta: &CompositionMeta, canvas: &Canvas) -> Value {
         "layer_count": canvas.layers.len(),
         "layers": layer_names,
         "command_count": canvas.command_history().len(),
-    })
+    });
+    if let Some(timeline) = &meta.timeline {
+        info["timeline"] = json!(timeline.clone().authored());
+    }
+    info
 }
 
 fn inspect_summary_json(meta: &CompositionMeta, inspect: &CanvasInspect) -> Value {
@@ -898,6 +967,15 @@ fn mime_to_extension(mime_type: &str) -> Option<&str> {
         "image/png" => Some("png"),
         "image/jpeg" => Some("jpg"),
         "image/webp" => Some("webp"),
+        "video/mp4" => Some("mp4"),
+        "video/webm" => Some("webm"),
+        "video/quicktime" => Some("mov"),
+        "video/x-matroska" => Some("mkv"),
+        "audio/wav" | "audio/x-wav" => Some("wav"),
+        "audio/mpeg" => Some("mp3"),
+        "audio/mp4" => Some("m4a"),
+        "audio/ogg" => Some("ogg"),
+        "audio/flac" => Some("flac"),
         _ => None,
     }
 }
@@ -907,6 +985,15 @@ fn mime_from_extension(ext: &str) -> Option<&'static str> {
         "png" => Some("image/png"),
         "jpg" | "jpeg" => Some("image/jpeg"),
         "webp" => Some("image/webp"),
+        "mp4" | "m4v" => Some("video/mp4"),
+        "webm" => Some("video/webm"),
+        "mov" => Some("video/quicktime"),
+        "mkv" => Some("video/x-matroska"),
+        "wav" => Some("audio/wav"),
+        "mp3" => Some("audio/mpeg"),
+        "m4a" => Some("audio/mp4"),
+        "ogg" | "opus" => Some("audio/ogg"),
+        "flac" => Some("audio/flac"),
         _ => None,
     }
 }
@@ -1114,7 +1201,7 @@ impl StorySeedServer {
 
     #[tool(
         name = "import_asset",
-        description = "Import an external asset into the current project's assets/ directory. Provide either path or data_base64. Returns an asset_id that image commands can reference via asset_id."
+        description = "Copy an image, audio or video into project assets. Provide path or data_base64. Use the asset_id in a drawing or set_edit. For large files prefer path."
     )]
     fn import_asset(&self, Parameters(args): Parameters<ImportAssetArgs>) -> ToolResult {
         let mut state = self.state.lock().unwrap();
@@ -1183,7 +1270,7 @@ impl StorySeedServer {
         description = "Get the rendered PNG and metadata. Use max_edge=960 for a small preview of large canvases. width/height always describe the original."
     )]
     fn get_canvas(&self, Parameters(args): Parameters<PreviewArgs>) -> ToolResult {
-        let state = self.state.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let canvas = match state.store.get(&args.composition_id) {
             Ok(canvas) => canvas,
             Err(e) => return err_result(e),
@@ -1193,13 +1280,16 @@ impl StorySeedServer {
             Err(e) => return err_result(e),
         };
         let Some(edge) = args.max_edge else {
-            return ok_json_with_image(info, canvas_image(canvas));
+            let image = canvas_image(canvas);
+            studio::focus(&mut state, &args.composition_id, None);
+            return ok_json_with_image(info, image);
         };
         if !(1..=8192).contains(&edge) {
             return err_result("max_edge must be 1-8192");
         }
         match canvas.preview_png(edge) {
             Ok((png, w, h)) => {
+                studio::focus(&mut state, &args.composition_id, None);
                 info["preview_width"] = json!(w);
                 info["preview_height"] = json!(h);
                 ok_json_with_image(info, Content::image(STANDARD.encode(png), "image/png"))
@@ -1320,6 +1410,150 @@ impl StorySeedServer {
     }
 
     #[tool(
+        name = "set_timeline",
+        description = "Replace one composition's full animation timeline, or pass clear:true to remove it. Use get_composition_info to read it first and save_project to persist. Frame numbers start at zero, end is exclusive. Actors can walk to a canvas x percent, turn, nod, grin or look worried. Use high_fives for paired palm contact while standing. Independent of drawing undo."
+    )]
+    fn set_timeline(&self, Parameters(args): Parameters<motion::SetArgs>) -> ToolResult {
+        let mut state = self.state.lock().unwrap();
+        match args.apply(&mut state) {
+            Ok(info) => ok_json(info),
+            Err(e) => err_result(e),
+        }
+    }
+
+    #[tool(
+        name = "preview_frame",
+        description = "Render one zero-based animation frame as a PNG. Optionally supply a candidate timeline to preview without saving or editing the project. No FFmpeg needed."
+    )]
+    fn preview_frame(&self, Parameters(args): Parameters<motion::FrameArgs>) -> ToolResult {
+        let mut state = self.state.lock().unwrap();
+        match args.preview(&state) {
+            Ok((info, png)) => {
+                if args.timeline.is_none() {
+                    studio::focus(&mut state, &args.composition_id, Some(args.frame));
+                }
+                ok_json_with_image(info, Content::image(STANDARD.encode(png), "image/png"))
+            }
+            Err(e) => err_result(e),
+        }
+    }
+
+    #[tool(
+        name = "export_video",
+        description = "Render a timeline to a new H.264 MP4 in exports/. Built-in silent video encoding. Optional foley uses the local media processor. Use assemble_dialogue and export_edit for dialogue audio."
+    )]
+    async fn export_video(&self, Parameters(args): Parameters<motion::ExportArgs>) -> ToolResult {
+        let job = args.prepare(&self.state.lock().unwrap());
+        let job = match job {
+            Ok(job) => job,
+            Err(e) => return err_result(e),
+        };
+        match tokio::task::spawn_blocking(move || job.run()).await {
+            Ok(Ok(info)) => ok_json(info),
+            Ok(Err(e)) => err_result(format!("video export failed: {e:#}")),
+            Err(e) => err_result(e),
+        }
+    }
+
+    #[tool(name = "get_media", description = "List local images, video and audio sources, live canvases, and the saved edit with revision. Use import_asset for external files, export_composition for stills or export_video for animations.")]
+    fn get_media(&self) -> ToolResult {
+        match media::info(&self.state.lock().unwrap()) {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(e),
+        }
+    }
+
+    #[tool(name = "set_voices", description = "Replace and save one engine's project voice defaults for up to 16 characters. Read get_media.cast first. Empty voices clears that engine. Existing audio and edits are unchanged.")]
+    fn set_voices(&self, Parameters(args): Parameters<speech::SetVoices>) -> ToolResult {
+        match args.apply(&mut self.state.lock().unwrap()) {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(e),
+        }
+    }
+
+    #[tool(name = "synthesize_dialogue", description = "Generate 1–4 Mandarin lines from local voices. Check get_media.speech and cast first. Saves or reuses WAV assets without replacing the edit. Copy dialogue, fps and frames to set_timeline, merge cues into actions, then assemble_dialogue. For audition only set alternatives=true with identical text and actor but different seeds or directions. Returns takes instead of timing instructions.")]
+    async fn synthesize_dialogue(&self, Parameters(args): Parameters<speech::Dialogue>) -> ToolResult {
+        match speech::synthesize(&self.state, args, None).await {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(format!("{e:#}")),
+        }
+    }
+
+    #[tool(name = "arrange_dialogue", description = "Preview a new linked shot order or crossfade with retimed audio and captions. Does not render or save. Pass the result to set_edit to save.")]
+    async fn arrange_dialogue(&self, Parameters(args): Parameters<media::sequence::Arrange>) -> ToolResult {
+        match args.preview(&self.state.lock().unwrap()) {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(format!("{e:#}")),
+        }
+    }
+
+    #[tool(name = "assemble_dialogue", description = "Render 1–12 animated canvases in order and create a linked edit with up to 24 spoken lines, captions and optional dissolves. Use get_media revision and each canvas id and animation token. Then export_edit. Requires an empty edit unless replace is explicit.")]
+    async fn assemble_dialogue(&self, Parameters(args): Parameters<media::sequence::Assemble>) -> ToolResult {
+        match args.apply(&self.state, None).await {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(format!("{e:#}")),
+        }
+    }
+
+    #[tool(name = "retake_shot", description = "Re-render and save just one linked shot with revised movement, camera, appearance or foley. Pass revision and animation from get_media and a full timeline from get_composition_info. Keep fps, frames and dialogue unchanged. Preserves captions, audio tracks and other clips. Use export_edit afterwards.")]
+    async fn retake_shot(&self, Parameters(args): Parameters<media::dub::Retake>) -> ToolResult {
+        match args.apply(&self.state, None).await {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(format!("{e:#}")),
+        }
+    }
+
+    #[tool(name = "replace_dialogue", description = "Apply one synthesized WAV to a line in a linked sequence or single whole animated clip. Re-render only that shot, retime lips, actions, tracks and captions, and save. Read get_media first. Refuses conflicting edits. Use export_edit for the finished video.")]
+    async fn replace_dialogue(&self, Parameters(args): Parameters<media::dub::Replace>) -> ToolResult {
+        match args.apply(&self.state, None).await {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(format!("{e:#}")),
+        }
+    }
+
+    #[tool(name = "set_edit", description = "Replace and save the shared edit using revision from get_media. Order 1–12 videos or stills, trim in seconds, optionally set crossfade seconds per cut, mix up to 4 tracks and add up to 24 captions. Track delays and caption times refer to the finished video after overlaps. Source is an asset ID or exports/name.mp4. Render with export_edit.")]
+    fn set_edit(&self, Parameters(args): Parameters<media::Draft>) -> ToolResult {
+        match args.apply(&mut self.state.lock().unwrap()) {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(e),
+        }
+    }
+
+    #[tool(name = "convert_media", description = "Convert a single local video or audio file (up to 300 seconds) without changing the current edit. MP4/WebM/MOV/MKV video, or extract or convert audio to WAV/FLAC/MP3/M4A. No overwrite.")]
+    async fn convert_media(&self, Parameters(args): Parameters<media::Convert>) -> ToolResult {
+        let job = args.prepare(&self.state.lock().unwrap());
+        match media::convert(job).await {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(format!("{e:#}")),
+        }
+    }
+
+    #[tool(name = "export_edit", description = "Render the specified saved revision to a new MP4, WebM, MOV or MKV, or extract the mixed audio to WAV/FLAC/MP3/M4A. Filename selects format. No overwrite.")]
+    async fn export_edit(&self, Parameters(args): Parameters<media::ExportEdit>) -> ToolResult {
+        let job = args.prepare(&self.state.lock().unwrap());
+        match media::export(job).await {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(format!("{e:#}")),
+        }
+    }
+
+    #[tool(name = "open_studio", description = "On request only, return a private local URL to preview the current project and edit clips. Does not open a browser. Valid until project switch or MCP exit.")]
+    async fn open_studio(&self) -> ToolResult {
+        match studio::start(self.state.clone()).await {
+            Ok(value) => ok_json(value),
+            Err(e) => err_result(e),
+        }
+    }
+
+    #[tool(name = "close_studio", description = "Stop the local preview and editing server for this project. Unsaved browser changes will not be stored.")]
+    fn close_studio(&self) -> ToolResult {
+        match self.state.lock().unwrap().project_mut() {
+            Ok(project) => ok_json(json!({"closed": project.studio.take().is_some()})),
+            Err(e) => err_result(e),
+        }
+    }
+
+    #[tool(
         name = "help",
         description = "Show the quick-start guide. Pass starter for its editable drawing steps without creating a canvas."
     )]
@@ -1334,6 +1568,19 @@ impl StorySeedServer {
             return err_result(anyhow::anyhow!("select a starter for compact help, size, background or custom edits"));
         }
         let text = r##"# StorySeed Quick-Start Guide
+
+## Animation
+Create a background composition (try interior, 1280x720). Set a timeline with set_timeline:
+{"composition_id":"c1","timeline":{"fps":24,"frames":96,"actors":[{"id":"guest","x":25,"ground":92,"height":75,"actions":[{"kind":"wave","start":6,"end":90,"cycles":3},{"kind":"blink","start":31,"end":34}]}]}}
+Replace c1 with the actual ID. preview_frame takes composition_id and frame. get_composition_info returns the editable timeline.
+Use save_project to persist. export_video takes composition_id and filename like hello.mp4. get_canvas and still exports show the background alone.
+
+## Editing and sound
+Use import_asset to copy media into the project. get_media lists source IDs, the current edit and its revision.
+Example set_edit for a new project with hello.mp4 and an imported voice track:
+{"revision":0,"edit":{"clips":[{"source":"exports/hello.mp4","start":0,"end":3}],"audio":{"source":"ast_001","delay":0.25,"volume":0.8}}}
+Use actual IDs and revision. set_edit saves immediately. Pass its returned revision to export_edit with a new filename, e.g. {"revision":1,"filename":"mix.mp4"}.
+convert_media takes source and filename without changing the edit. Only call open_studio when the user wants the private local editing page. close_studio stops it.
 
 ## Editable starters
 After create_project try create_composition with {"name":"Sketch","starter":"comic"}.
@@ -1511,7 +1758,7 @@ impl ServerHandler for StorySeedServer {
         info.capabilities = ServerCapabilities::builder().enable_tools().build();
         info.server_info = Implementation::new("storyseed", env!("CARGO_PKG_VERSION"));
         info.instructions = Some(
-            "StorySeed: AI drawing engine with project-aware MCP tools.\n\n\
+            "StorySeed: local drawing, animation and editing tools. Use get_media to inspect a shared edit before changing it.\n\n\
              **Start here**: call `help` for a full quick-start guide with all tools and drawing command examples.\n\n\
              Recommended workflow:\n\
              1. create_project or open_project\n\
@@ -1535,6 +1782,9 @@ impl ServerHandler for StorySeedServer {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("voices")) {
+        return speech::cli();
+    }
     let server = StorySeedServer::new();
     let transport = rmcp::transport::stdio();
     let service = server.serve(transport).await?;

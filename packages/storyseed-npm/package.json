@@ -6,6 +6,7 @@
   "license": "MIT",
   "repository": "https://github.com/timtiger/storyseed.git",
   "bin": { "storyseed": "cli.cjs" },
-  "files": ["cli.cjs", "bin/"],
+  "dependencies": { "@seankit/ffmpeg": "9.0.2" },
+  "files": ["cli.cjs", "bin/", "VIDEO-LICENSES.txt"],
   "engines": { "node": ">=18" }
 }

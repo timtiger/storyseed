@@ -7,12 +7,12 @@ mod rig;
 mod tests;
 use super::{Brush, Curve, CurvesArgs, Light, Stroke, Units};
 use anyhow::{ensure, Result};
-use storyseed_core::Canvas;
 use rig::{Bone, Part};
 use rmcp::schemars::{self, JsonSchema};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
+use storyseed_core::Canvas;
 
 type Pt = [f32; 2];
 const INK: &str = "#292637";
@@ -97,6 +97,22 @@ pub(crate) struct FigureArgs {
     style: Style,
     #[serde(default)]
     expression: Expression,
+    // Derived from a shot's local audio. Static figure commands keep their original expression.
+    #[serde(skip)]
+    pub(crate) mouth: Option<u8>,
+    // Per-frame rig controls. Static drawing commands keep the original rest pose.
+    #[serde(skip)]
+    pub(crate) turn: f32,
+    #[serde(skip)]
+    pub(crate) nod: f32,
+    #[serde(skip)]
+    pub(crate) mood: f32,
+    #[serde(skip)]
+    pub(crate) gait: f32,
+    #[serde(skip)]
+    pub(crate) reach: [f32; 2],
+    #[serde(skip)]
+    pub(crate) hat: Option<String>,
     /// Shirt or fur color, #RRGGBB.
     color: Option<String>,
     /// Person only. #RRGGBB.
@@ -249,7 +265,10 @@ impl FigureArgs {
     // Built-in starter actors use frame fit without attachments. Return the
     // mirrored stroke envelope in the same 0..100 square used by run().
     pub(crate) fn frame_extent(&self) -> Result<[Pt; 2]> {
-        ensure!(self.fit == Fit::Frame && self.parts.is_empty(), "expected plain starter actor");
+        ensure!(
+            self.fit == Fit::Frame && self.parts.is_empty(),
+            "expected plain starter actor"
+        );
         let [mut lo, mut hi] = self.drawing()?.extent()?;
         if self.mirror {
             (lo[0], hi[0]) = (100. - hi[0], 100. - lo[0]);

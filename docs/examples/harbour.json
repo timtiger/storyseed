@@ -1,0 +1,58 @@
+{
+  "title": "给小船留一盏灯",
+  "voices": {"violet": "vivian", "jade": "serena"},
+  "shots": [
+    {
+      "name": "窗边的约定", "starter": "interior",
+      "camera":{"from":1,"to":1.09,"anchor":[42,58]},
+      "actors": [{"id":"violet","x":23,"height":55},{"id":"jade","x":75,"height":68}],
+      "lines": [
+        {"character":"violet","text":"妈妈，天都快黑了，爸爸的小船怎么还没回来？","gesture":"surprise","style":"像个担心爸爸的小女孩，轻声问妈妈，语气有点着急，别拖长尾音。"},
+        {"character":"jade","text":"你看，湖上那条挂着白帆的小船，是不是爸爸的？","gesture":"wave","style":"温柔的妈妈在安慰孩子，前半句轻轻提醒，后半句带着期待。"}
+      ]
+    },
+    {
+      "name":"湖边的白帆","starter":"landscape","palette":true,
+      "camera":{"from":1.08,"to":1,"anchor":[37,67]},
+      "actors":[{"id":"violet","x":60,"height":43},{"id":"jade","x":81,"height":53}],
+      "lines":[
+        {"character":"violet","text":"是他！可他在水上，怎么看得见咱们家呀？","gesture":"surprise","style":"小女孩先是认出了爸爸，很开心。停一下，又有点担心。"},
+        {"character":"jade","text":"那咱们想个办法，给他指指路。","gesture":"blink","style":"妈妈笑着启发孩子，慢一点，像在分享一个小秘密。"}
+      ]
+    },
+    {
+      "name":"雪地里的灯","starter":"architecture","palette":true,
+      "camera":{"from":1,"to":1.08,"anchor":[58,55]},
+      "signals":[{"at":[30,51.1],"radius":26,"start":0.71,"end":1.0,"fade":6}],
+      "actors":[{"id":"violet","x":63,"height":41},{"id":"jade","x":84,"height":51}],
+      "lines":[
+        {"character":"violet","text":"我知道了！把窗边的小灯打开！","gesture":"jump","style":"小女孩突然想出了好点子，兴奋地说，清楚、轻快。"}
+      ]
+    },
+    {
+      "name":"小船的回答","starter":"landscape","palette":true,
+      "overrides":{"background":"#283455","starter_colors":{"glow":"#46567A","sun":"#FFF4CB","ridge":"#565C87","hills":"#3F4F73","foothills":"#283755","lake":"#254366","light":"#899AC6","waves":"#507297","sail":"#EEE1D5","fold":"#FFB673"}},
+      "camera":{"from":1,"to":1.11,"anchor":[40,75]},
+      "signals":[
+        {"at":[35.7,77.3],"radius":16,"start":0.18,"end":0.36,"fade":4},
+        {"at":[35.7,77.3],"radius":16,"start":0.43,"end":0.52,"fade":3},
+        {"at":[35.7,77.3],"radius":16,"start":0.57,"end":0.66,"fade":3},
+        {"at":[35.7,77.3],"radius":16,"start":0.73,"end":1.0,"fade":5}
+      ],
+      "actors":[{"id":"violet","x":60,"height":43},{"id":"jade","x":81,"height":53}],
+      "lines":[
+        {"character":"jade","text":"瞧，船头也亮了一盏灯。","gesture":"wave","style":"妈妈放轻声音，微笑着提醒孩子看远处，语气温暖。"},
+        {"character":"violet","text":"一闪，一闪。爸爸在跟我说话呢！","gesture":"wave","style":"孩子轻轻数了两下，接着开心地笑着说，节奏清晰。"}
+      ]
+    },
+    {
+      "name":"晚归的信号","starter":"interior","palette":true,
+      "camera":{"from":1.06,"to":1,"anchor":[51,60]},
+      "signals":[{"at":[88,26],"radius":22,"start":0,"end":1.0,"fade":0}],
+      "actors":[{"id":"violet","x":25,"height":65},{"id":"jade","x":77,"height":80}],
+      "lines":[
+        {"character":"jade","text":"嗯，他在说，我看到家了。","gesture":"blink","style":"温柔的妈妈，轻轻应一声，停顿一下，带着笑意低声说完最后一句。"}
+      ]
+    }
+  ]
+}

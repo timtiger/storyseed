@@ -115,7 +115,7 @@ jobs:
           python3 scripts/package-npm.py dist "$RUNNER_TEMP/storyseed"
           test "$(node -p "require('$RUNNER_TEMP/storyseed/package.json').version")" = "$VERSION"
           npm pack "$RUNNER_TEMP/storyseed" --ignore-scripts --pack-destination "$RUNNER_TEMP"
-          npm install --prefix "$RUNNER_TEMP/check" --offline --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/storyseed-*.tgz
+          npm install --prefix "$RUNNER_TEMP/check" --prefer-offline --include=optional --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/storyseed-*.tgz
           python3 - <<'PY'
           import os, runpy
           from pathlib import Path

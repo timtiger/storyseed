@@ -11,7 +11,13 @@ if (!binary) {
   console.error('StorySeed requires Windows x64, Linux x64 (glibc 2.39+) or macOS arm64.');
   process.exit(1);
 }
+const env = { ...process.env };
+if (!env.STORYSEED_FFMPEG) {
+  const ffmpeg = require('@seankit/ffmpeg').path;
+  if (ffmpeg) env.STORYSEED_FFMPEG = ffmpeg;
+}
 const server = spawn(path.join(__dirname, 'bin', binary), process.argv.slice(2), {
+  env,
   stdio: 'inherit',
 });
 server.on('error', (error) => {
