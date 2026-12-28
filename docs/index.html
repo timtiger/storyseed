@@ -1,0 +1,63 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StorySeed · Drawing with MCP</title>
+<meta name="description" content="Play a drawing in 35 steps, compare two brushes, and try StorySeed in your MCP client.">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1160px;padding:0 5%;background:#fffaf0;color:#133d36;font:17px/1.55 system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}nav,footer,.row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+nav,footer{padding:24px 0;border-bottom:1px solid #133d3633;font-size:15px}nav strong{font: bold 26px Georgia;margin-right:auto}
+strong b,em{color:#bc4022}em{display:block}
+main,section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:62px 0;border-bottom:1px solid #133d3633}
+h1,h2{font:normal clamp(50px,6vw,82px)/1 Georgia,serif;letter-spacing:-.05em;margin:18px 0}
+h2{font-size:clamp(38px,4vw,52px)}
+small{letter-spacing:.15em;font:bold 12px monospace;text-transform:uppercase;color:#915037}
+p{max-width:44ch}video,img{display:block;width:100%;border-radius:16px}
+.btn,button{background:#133d36;color:white;padding:12px 20px;border:none;border-radius:30px;text-decoration:none;font:600 15px system-ui;cursor:pointer}
+.btn:hover,button:hover{background:#ac3519}
+figure{margin:0}figcaption{margin-top:10px;font-size:14px}
+input{width:100%;accent-color:#bc4022}
+pre{margin:0;overflow:auto;font-size:14px;padding:20px 0}
+aside{background:#10382f;color:#fff5df;padding:24px;border-radius:16px;min-width:0}
+aside button{background:#ffcc77;color:#133d36}aside button:hover{background:white}
+footer{border:0;padding-bottom:44px}
+@media(max-width:730px){nav{gap:14px}nav strong{width:100%}section,main{grid-template-columns:100%;gap:24px;padding:34px 0}h1{font-size:56px}figure{order:1}}
+</style>
+<nav><strong>Story<b>Seed</b></strong><a href="#brush">Gallery</a><a href="#install">Install</a><a href="https://github.com/timtiger/storyseed/blob/main/README.zh-CN.md" lang="zh">中文</a><a href="https://github.com/timtiger/storyseed">GitHub ↗</a></nav>
+<main>
+<div><small>01 / Wildflowers</small><h1>Give your AI <em>a canvas.</em></h1>
+<p>StorySeed lets an MCP assistant draw, revise and animate on your computer. Keep the editable project when you export a PNG or MP4.</p>
+<div class="row"><a class="btn" href="#install">Get StorySeed</a><a href="examples/meadow.json" download>Get the brush paths ↓</a></div></div>
+<figure><video controls muted playsinline preload="metadata" poster="examples/meadow.png" src="showcase/meadow.mp4" aria-label="Wildflowers drawing replay"></video><figcaption>35 instructions · 251 strokes · 9 seconds. Press play or scrub through the drawing.</figcaption></figure>
+</main>
+<section id="brush">
+<figure><div style="position:relative"><img src="examples/poppies-watercolor.png" alt="Watercolor poppies"><img id="wash" style="position:absolute;inset:0;clip-path:inset(0 50% 0 0)" src="examples/poppies-wash.png" alt="Wash strokes on the left"></div>
+<label>Wash ← Compare brushes → Watercolor<input type="range" value="50" oninput="document.getElementById('wash').style.clipPath='inset(0 '+(100-this.value)+'% 0 0)'"></label></figure>
+<div><small>02 / Poppies</small><h2>Same petals.<br>Different paint.</h2><p>Drag the slider to see how water and grain change the edges. Both drawings use the same paths, pressure and brush widths.</p><a href="examples/poppies.json" download>Download the recipe ↓</a></div>
+</section>
+<section>
+<div><small>03 / Sunrise</small><h2>Rewrite the ending.</h2><p>Try this prompt after connecting your assistant.</p><blockquote>Use StorySeed to start a new project with the comic starter. Set the left caption to “Sunrise tomorrow?” and the right to “Only if the cat comes.” Save and export a PNG.</blockquote><a href="https://github.com/timtiger/storyseed/blob/main/docs/starters.md">Explore 24 starters ↗</a></div>
+<img src="showcase/sunrise.png" alt="A child and cat planning a sunrise trip">
+</section>
+<section id="install">
+<div><small>Get started / MCP over stdio</small><h2>Ready to draw?</h2><p>Install <a href="https://nodejs.org/en/download">Node.js</a> 18+ and merge this entry into your MCP client’s server settings. Reload the client. The first run downloads StorySeed automatically.</p><p>Windows x64, Linux x64 (glibc 2.39+) or Apple Silicon (macOS 11+).</p><a href="https://www.npmjs.com/package/storyseed">npm</a> · <a href="https://pypi.org/project/storyseed/">Python package</a></div>
+<aside><pre id="config">{
+  "mcpServers": {
+    "storyseed": {
+      "command": "npx",
+      "args": ["-y", "storyseed"]
+    }
+  }
+}</pre><button id="copy">Copy configuration</button></aside>
+</section>
+<footer>StorySeed <a href="https://github.com/timtiger/storyseed/tree/main/docs/showcase">Drawing recipes</a><a href="https://github.com/timtiger/storyseed/issues">Report an issue</a></footer>
+<script>
+const copy=document.querySelector('#copy');
+copy.onclick=async()=>{
+ try{await navigator.clipboard.writeText(document.querySelector('#config').textContent);copy.textContent='Copied'}
+ catch{const range=document.createRange();range.selectNodeContents(document.querySelector('#config'));getSelection().removeAllRanges();getSelection().addRange(range);copy.textContent='Selection ready to copy'}
+};
+</script>
+</html>

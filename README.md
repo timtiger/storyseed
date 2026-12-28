@@ -1,18 +1,62 @@
 # StorySeed
 
-The Python package and command are both `storyseed`. Projects are saved as `project.storyseed`.
+**Give your AI a canvas.** Draw, revise and animate with an MCP assistant. StorySeed renders locally and saves an editable project alongside your PNG or MP4.
 
-StorySeed is a local MCP engine for drawing, animation and video editing. Your assistant can render images and MP4s directly or open an optional Studio page for review and editing.
+[Live demos](https://timtiger.github.io/storyseed/) · [简体中文](README.zh-CN.md) · [Gallery & recipes](docs/showcase/README.md)
 
-[动画、剪辑与本地配音指南](docs/video.md) · [六镜头示例](docs/examples/summit.json)
+## Quick start
 
-Current focus · [首版场景覆盖、进度与会话交接](docs/PROGRESS.md) · [24 个可编辑起稿与调用方法](docs/starters.md)
+StorySeed runs as a local MCP server for your AI assistant. **Both installation options include the prebuilt engine. No Git checkout or Rust compiler required.** Choose one.
 
-Drawing studies · [铅笔素描研发计划与验收标准](docs/graphite-plan.md)
+Supported platforms · Windows x64, Linux x64 (glibc 2.39+) and Apple Silicon (macOS 11+).
 
-[Native 2K, 4K and 8K canvases and small previews](docs/draw-curves.md#多分辨率绘制)
+### Option 1 · Automatic download with npm (recommended)
 
-StorySeed is free and open source. Create multiple canvases without a fixed count limit, reuse imported assets and export up to 8K. PNG, JPEG and WebP support 1x (default), 2x and 4x sampling within memory and pixel limits.
+Install [Node.js LTS](https://nodejs.org/en/download) (minimum 18). In clients that use `mcpServers`, merge the `storyseed` entry below into your existing MCP configuration. Reload the client. On first launch npx downloads [StorySeed from npm](https://www.npmjs.com/package/storyseed).
+
+```json
+{
+  "mcpServers": {
+    "storyseed": { "command": "npx", "args": ["-y", "storyseed"] }
+  }
+}
+```
+
+### Option 2 · Install from [PyPI](https://pypi.org/project/storyseed/#files)
+
+Run this in your terminal.
+
+```sh
+python -m pip install --upgrade storyseed
+```
+
+Replace the value of the `storyseed` entry above with `{"command": "storyseed"}` and reload the client. Use the full path to the executable if your client cannot find it.
+
+### Draw your first comic
+
+Check that your assistant can see StorySeed’s `create_project` tool. Then try this in a writable workspace.
+
+> Use StorySeed to create a new project named Sunrise. Make a two-panel comic with the comic starter. Use “Sunrise tomorrow?” on the left and “Only if the cat comes.” on the right. Show me the preview, save the project and export sunrise.png.
+
+Try a revision using the same starter with a new right caption. [See the exact fields and 24 starters](docs/starters.md). For a video, start with the [six-shot script](docs/examples/summit.json) and [animation and voice guide](docs/video.md).
+
+Rendering runs on your computer. Your AI client may use a cloud model. Silent MP4 export works without Python. New local speech requires separate models. [Build from source](#build) or [package a local build](#local-installable-mcp).
+
+## Gallery
+
+<p align="center">
+  <img src="docs/showcase/meadow.gif" width="400" alt="Grass, stems and petals build up into three wildflowers on cream paper">
+</p>
+
+**Wildflowers** · 35 drawing instructions, 251 strokes. The animation shows one instruction per frame, including repeated petals and blades of grass. [Replay the recipe](docs/showcase/README.md#meadow) or [download the MP4](docs/showcase/meadow.mp4).
+
+| [Watercolor poppies](docs/examples/poppies.json) | [Two-panel comic](docs/starters.md) | [Graphite raven](docs/examples/graphite-stump-raven.json) |
+|:---:|:---:|:---:|
+| ![Watercolor poppies](docs/examples/poppies-watercolor.png) | ![Two-panel comic](docs/examples/starters/comic.png) | ![Graphite raven](docs/examples/graphite-stump-raven.png) |
+
+## For developers
+
+Projects are saved as `project.storyseed`. Explore [canvas sizes up to 8K](docs/draw-curves.md#多分辨率绘制), [graphite studies](docs/graphite-plan.md) and [project progress](docs/PROGRESS.md).
 
 ## Architecture
 
@@ -261,6 +305,8 @@ Binary output:
 - `storyseed/zzbuild/release/storyseed.exe`
 
 ## Local Installable MCP
+
+**For contributors building a custom Python package.** For the published version, follow the [quick start](#quick-start).
 
 StorySeed now ships a minimal Python launcher package so the MCP server can be installed with `pip` instead of pointing Cursor directly at a repo-local Rust binary.
 
