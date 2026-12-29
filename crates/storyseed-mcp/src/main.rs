@@ -1032,7 +1032,7 @@ struct StorySeedServer {
 impl StorySeedServer {
     #[tool(
         name = "review_drawing",
-        description = r#"Inspect or correct draw_curves and draw_figure strokes. Select stroke:1 or command_range:[1,3] from the drawing result. Reports location, contour and coverage. Use auto_place:true to find a clear spot, center:[50,50] to move, target:[10,20,80,90] to fit, or front:true to uncover. Coordinates are page percentages. Preview by default. Repeat with apply:true and revision from preview to commit one undoable edit."#
+        description = r#"Inspect or correct draw_curves and draw_figure strokes. Select stroke:1, command_range:[1,3], command_ranges:[[1,1],[3,4]] or object_id. For disjoint selections use center or target only. Reports location, contour and coverage. Use auto_place:true to find a clear spot, center:[50,50] to move, target:[10,20,80,90] to fit, or front:true to uncover. Coordinates are page percentages. Preview by default. Repeat with apply:true and revision from preview to commit one undoable edit."#
     )]
     fn review_drawing(&self, Parameters(args): Parameters<ReviewArgs>) -> ToolResult {
         let mut state = self.state.lock().unwrap();
@@ -1645,7 +1645,7 @@ See the starter enum for choices. Product details are examples.
 | `help` | This help guide |
 
 ## Inspect and correct freehand strokes
-Use review_drawing with a command_range returned by draw_curves or draw_figure. A single stroke uses its command number, counting from 1.
+Use review_drawing with a command_range returned by draw_curves or draw_figure. Tag draw_curves strokes with object_id to review them together, or supply command_ranges. Disjoint selections support center and target. A single stroke uses its command number, counting from 1.
 For a covered stroke try {"composition_id":"YOUR_ID","stroke":1,"auto_place":true}. This searches for a clear position without resizing or changing order.
 Preview {"composition_id":"YOUR_ID","stroke":1,"center":[50,50],"front":true}. Compare before and after.
 Repeat with apply:true and revision from preview. Use the new command_range after reordering. Undo reverts the entire correction.

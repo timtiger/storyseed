@@ -1,4 +1,4 @@
-//! Inspect and revise consecutive freehand commands without flattening the scene.
+//! Inspect and revise freehand commands without flattening the scene.
 use super::{scale_draw_command, Canvas, DrawCommand};
 use anyhow::{ensure, Result};
 use serde::Serialize;
@@ -29,10 +29,10 @@ pub struct Correction {
     pub auto_place: bool,
 }
 
-pub struct Review {
+pub struct Review<R = Range<usize>> {
     pub before: Measurement,
     pub after: Option<Measurement>,
-    pub range: Range<usize>,
+    pub range: R,
 }
 
 fn supported(c: &DrawCommand) -> bool {
@@ -110,6 +110,20 @@ impl Canvas {
         self.scene.commands.len()
     }
 
+    pub fn object_ranges(&self, id: &str) -> Vec<Range<usize>> {
+        let mut ranges: Vec<Range<usize>> = Vec::new();
+        for (&i, name) in &self.scene.object_ids {
+            if name != id {
+                continue;
+            }
+            match ranges.last_mut() {
+                Some(last) if last.end == i => last.end += 1,
+                _ => ranges.push(i..i + 1),
+            }
+        }
+        ranges
+    }
+
     // Clear only the measured alpha between ranges. A later hard lead may
     // press graphite left by the selected strokes into the paper.
     fn coverage_mask(&mut self, commands: &[DrawCommand]) -> Result<Vec<u8>> {
@@ -129,14 +143,19 @@ impl Canvas {
     /// suffix would invalidate the independent masks, so reject it explicitly.
     fn measure_paint(
         &self,
-        range: Range<usize>,
+        ranges: &[Range<usize>],
         auto_place: bool,
     ) -> Result<(Measurement, Option<[f32; 2]>)> {
         let commands = &self.scene.commands;
         ensure!(
-            !range.is_empty() && range.end <= commands.len(),
+            !ranges.is_empty()
+                && ranges
+                    .iter()
+                    .all(|r| !r.is_empty() && r.end <= commands.len())
+                && ranges.windows(2).all(|pair| pair[0].end <= pair[1].start),
             "choose existing strokes"
         );
+        let range = ranges[0].clone();
         ensure!(commands[range.start..].iter().all(supported),
             "select draw_curves or draw_figure strokes after the last layer change, effect or other unsupported command");
         let layer_index = self
@@ -149,14 +168,36 @@ impl Canvas {
         scratch.paper_grain = self.paper_grain.clone();
         scratch.paper_grain_intensity = self.paper_grain_intensity;
         let layered = |c: &DrawCommand| matches!(c, DrawCommand::Graphite { tooth: Some(_), .. });
-        if layered(&commands[range.start]) && commands[..range.start].iter().any(layered) {
+        if commands[range.start..].iter().any(layered)
+            && commands[..range.start].iter().any(layered)
+        {
             for cmd in &commands[..range.start] {
                 scratch.execute_command(cmd, false)?;
             }
         }
-        let mask = scratch.coverage_mask(&commands[range.clone()])?;
-        let overlay = if range.end < commands.len() {
-            Some(scratch.coverage_mask(&commands[range.end..])?)
+        let mut mask = scratch.coverage_mask(&commands[range.clone()])?;
+        // Keep the selected silhouette separate from its visible contribution.
+        // A gap can hide earlier marks, never the marks drawn after it.
+        let mut visible_alpha = None;
+        let mut end = range.end;
+        for next in &ranges[1..] {
+            let visible = visible_alpha
+                .get_or_insert_with(|| mask.iter().map(|&a| a as f32).collect::<Vec<_>>());
+            let gap = scratch.coverage_mask(&commands[end..next.start])?;
+            for (v, a) in visible.iter_mut().zip(gap) {
+                *v *= 1. - a as f32 / 255.;
+            }
+            let ink = scratch.coverage_mask(&commands[next.clone()])?;
+            for ((v, m), a) in visible.iter_mut().zip(&mut mask).zip(ink) {
+                let keep = 1. - a as f32 / 255.;
+                *v = a as f32 + *v * keep;
+                *m = (a as f32 + *m as f32 * keep).round() as u8;
+                *v = v.min(*m as f32);
+            }
+            end = next.end;
+        }
+        let overlay = if end < commands.len() {
+            Some(scratch.coverage_mask(&commands[end..])?)
         } else {
             None
         };
@@ -190,7 +231,8 @@ impl Canvas {
             if y > 0 && mask[i - w] > 0 {
                 perimeter_px -= 2;
             }
-            let signal = alpha as f64 * transmission(i);
+            let signal =
+                visible_alpha.as_ref().map_or(alpha as f64, |a| a[i] as f64) * transmission(i);
             total += alpha as f64;
             remaining += signal;
             if signal * layer_opacity as f64 >= 0.5 {
@@ -258,14 +300,33 @@ impl Canvas {
     pub fn review_paint(
         &mut self,
         range: Range<usize>,
-        mut edit: Correction,
+        edit: Correction,
         apply: bool,
     ) -> Result<Review> {
+        let result = self.review_ranges(vec![range], edit, apply)?;
+        Ok(Review {
+            before: result.before,
+            after: result.after,
+            range: result.range[0].clone(),
+        })
+    }
+
+    pub fn review_ranges(
+        &mut self,
+        ranges: Vec<Range<usize>>,
+        mut edit: Correction,
+        apply: bool,
+    ) -> Result<Review<Vec<Range<usize>>>> {
+        ensure!(
+            ranges.len() == 1 || (!edit.front && !edit.auto_place),
+            "front and auto_place require one continuous range"
+        );
         ensure!(
             !edit.auto_place || (edit.center.is_none() && edit.target.is_none() && !edit.front),
             "use auto_place alone"
         );
-        let (before, destination) = self.measure_paint(range.clone(), edit.auto_place)?;
+        let (before, destination) = self.measure_paint(&ranges, edit.auto_place)?;
+        let range = ranges[0].clone();
         if edit.auto_place {
             edit.center = destination;
         }
@@ -276,7 +337,7 @@ impl Canvas {
             return Ok(Review {
                 before,
                 after: None,
-                range,
+                range: ranges,
             });
         }
         let [l, t, r, b] = before
@@ -308,12 +369,13 @@ impl Canvas {
             return Ok(Review {
                 before,
                 after: None,
-                range,
+                range: ranges,
             });
         }
         let mut scene = self.scene.clone();
         if dx != 0. || dy != 0. || scale != 1. {
-            for cmd in &mut scene.commands[range.clone()] {
+            for i in ranges.iter().cloned().flatten() {
+                let cmd = &mut scene.commands[i];
                 *cmd = scale_draw_command(cmd, scale);
                 let points = match cmd {
                     DrawCommand::CurveStroke { points, brush } => {
@@ -345,14 +407,29 @@ impl Canvas {
         }
         let result = if edit.front {
             scene.commands[range.start..].rotate_left(range.len());
-            scene.commands.len() - range.len()..scene.commands.len()
+            let start = scene.commands.len() - range.len();
+            scene.object_ids = scene
+                .object_ids
+                .into_iter()
+                .map(|(i, id)| {
+                    let index = if i < range.start {
+                        i
+                    } else if i < range.end {
+                        start + (i - range.start)
+                    } else {
+                        i - range.len()
+                    };
+                    (index, id)
+                })
+                .collect();
+            std::iter::once(start..scene.commands.len()).collect()
         } else {
-            range.clone()
+            ranges
         };
         let mut staged = Canvas::new(self.width, self.height, self.dpi, None)?;
         staged.id = self.id.clone();
         staged.restore_scene(scene)?;
-        let (after, _) = staged.measure_paint(result.clone(), false)?;
+        let (after, _) = staged.measure_paint(&result, false)?;
         if edit.auto_place {
             ensure!(
                 !after.touches_edge && after.covered_percent == 0.,

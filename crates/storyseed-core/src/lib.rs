@@ -1127,6 +1127,8 @@ impl Default for SurfaceState {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct SceneState {
+    #[serde(default)]
+    object_ids: std::collections::BTreeMap<usize, String>,
     background_rgba: [u8; 4],
     active_layer: String,
     commands: Vec<DrawCommand>,
@@ -1137,6 +1139,7 @@ struct SceneState {
 impl SceneState {
     fn new(background_rgba: [u8; 4]) -> Self {
         Self {
+            object_ids: Default::default(),
             background_rgba,
             active_layer: "base".to_string(),
             commands: Vec::new(),
@@ -1282,7 +1285,15 @@ impl Canvas {
         if commands.is_empty() {
             return Ok(());
         }
-        if commands.iter().all(graphite::handles) {
+        self.apply_tagged_group(commands, &[])
+    }
+
+    pub fn apply_tagged_group(&mut self, commands: &[DrawCommand], tags: &[(usize, &str)]) -> anyhow::Result<()> {
+        for &(i, id) in tags {
+            anyhow::ensure!(i < commands.len() && !id.trim().is_empty() && id.len() <= 128, "invalid object tag");
+        }
+        // Tagged groups need a scene snapshot, including for graphite.
+        if tags.is_empty() && commands.iter().all(graphite::handles) {
             self.execute_graphite(commands, true)?;
             self.scene.commands.extend_from_slice(commands);
             return Ok(());
@@ -1308,6 +1319,9 @@ impl Canvas {
         for command in commands {
             staged.execute_command(command, false)?;
             staged.scene.commands.push(command.clone());
+        }
+        for &(i, id) in tags {
+            staged.scene.object_ids.insert(self.command_count() + i, id.to_owned());
         }
         staged.scene.active_layer = staged.active_layer.clone();
         staged.scene.background_rgba = staged.background_rgba;
@@ -1496,6 +1510,7 @@ impl Canvas {
             "surface": self.scene.surface,
             "layers": layer_meta,
             "command_history": self.scene.commands,
+            "object_ids": self.scene.object_ids,
         });
 
         let header_bytes = serde_json::to_vec(&header)?;
@@ -1623,6 +1638,12 @@ impl Canvas {
             scene: SceneState {
                 background_rgba,
                 active_layer,
+                object_ids: {
+                    let ids: std::collections::BTreeMap<usize, String> = header.get("object_ids")
+                        .map(|v| serde_json::from_value(v.clone())).transpose()?.unwrap_or_default();
+                    anyhow::ensure!(ids.keys().all(|&i| i < command_history.len()), "invalid object index");
+                    ids
+                },
                 commands: command_history,
                 surface,
             },

@@ -1,11 +1,11 @@
 use anyhow::{ensure, Result};
+use rmcp::schemars::{self, JsonSchema};
+use serde::Deserialize;
+use serde_json::{json, Value};
 use storyseed_core::{
     review::{Correction, Measurement},
     Canvas,
 };
-use rmcp::schemars::{self, JsonSchema};
-use serde::Deserialize;
-use serde_json::{json, Value};
 #[cfg(test)]
 mod tests;
 
@@ -17,6 +17,10 @@ pub struct ReviewArgs {
     stroke: Option<usize>,
     /// Inclusive [first,last] returned by draw_curves or draw_figure. Use instead of stroke.
     command_range: Option<[usize; 2]>,
+    /// Disjoint inclusive command ranges, e.g. [[45,45],[180,232]]. Use center or target to edit together.
+    command_ranges: Option<Vec<[usize; 2]>>,
+    /// Select all draw_curves commands tagged with this object_id on this canvas.
+    object_id: Option<String>,
     /// Move the selection center to [x,y] percent of the page.
     center: Option<[f32; 2]>,
     /// Fit and center in [left,top,right,bottom] percent. Use instead of center.
@@ -63,17 +67,46 @@ impl ReviewArgs {
             self.revision.is_none_or(|r| r == c.revision),
             "canvas revision changed, review the selection again"
         );
+        let selectors = [
+            self.stroke.is_some(),
+            self.command_range.is_some(),
+            self.command_ranges.is_some(),
+            self.object_id.is_some(),
+        ];
         ensure!(
-            self.command_range.is_none() || self.stroke.is_none(),
-            "choose stroke or command_range"
+            selectors.into_iter().filter(|v| *v).count() <= 1,
+            "choose only one selection"
         );
-        let n = self.stroke.unwrap_or(c.command_count());
-        let [first, last] = self.command_range.unwrap_or([n, n]);
-        ensure!(
-            first > 0 && first <= last && last <= c.command_count(),
-            "use a command number from 1 to {} on a painted canvas",
-            c.command_count()
-        );
+        let mut ranges = if let Some(id) = &self.object_id {
+            c.object_ranges(id)
+        } else {
+            let n = self.stroke.unwrap_or(c.command_count());
+            let single = [self.command_range.unwrap_or([n, n])];
+            let mut ranges = Vec::new();
+            for &[first, last] in self.command_ranges.as_deref().unwrap_or(&single) {
+                ensure!(
+                    first > 0 && first <= last && last <= c.command_count(),
+                    "use existing command numbers from 1 to {}",
+                    c.command_count()
+                );
+                ranges.push(first - 1..last);
+            }
+            ranges.sort_by_key(|r| r.start);
+            ranges
+        };
+        ensure!(!ranges.is_empty(), "empty selection or unknown object_id");
+        ranges.dedup_by(|next, previous| {
+            if previous.end == next.start {
+                previous.end = next.end;
+                true
+            } else {
+                false
+            }
+        });
+        let encode = |rs: &[std::ops::Range<usize>]| {
+            rs.iter().map(|r| [r.start + 1, r.end]).collect::<Vec<_>>()
+        };
+        let original = encode(&ranges);
         ensure!(
             self.center
                 .iter()
@@ -93,17 +126,27 @@ impl ReviewArgs {
             front: self.front,
             auto_place: self.auto_place,
         };
-        let review = c.review_paint(first - 1..last, edit, self.apply)?;
+        let review = c.review_ranges(ranges, edit, self.apply)?;
         let applied = self.apply && review.after.is_some();
-        let proposed = [review.range.start + 1, review.range.end];
+        let proposed = encode(&review.range);
+        let current = if applied { &proposed } else { &original };
         let mut report = json!({
             "composition_id":self.composition_id,"revision":c.revision,"applied":applied,
-            "command_range":if applied{proposed}else{[first,last]},
+            "command_ranges":current,
             "units":"percent","before":describe(&review.before,size)
         });
+        if current.len() == 1 {
+            report["command_range"] = json!(current[0]);
+        }
+        if let Some(id) = &self.object_id {
+            report["object_id"] = json!(id);
+        }
         if let Some(after) = review.after {
             report["after"] = describe(&after, size);
-            report["after_range"] = json!(proposed);
+            if proposed.len() == 1 {
+                report["after_range"] = json!(proposed[0]);
+            }
+            report["after_ranges"] = json!(proposed);
         }
         Ok(report)
     }

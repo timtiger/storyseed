@@ -216,3 +216,62 @@ fn sunset_correction_matches_example_and_leaves_other_pixels_alone() {
         .unwrap();
     assert_eq!(&after, png.to_rgba8().as_raw());
 }
+
+#[test]
+fn meadow_group_survives_reload_and_moves_only_the_left_flower() {
+    let mut c = Canvas::new(320, 240, 72, None).unwrap();
+    let args: CurvesArgs =
+        serde_json::from_str(include_str!("../../../../docs/examples/meadow.json")).unwrap();
+    let report = args.run(&mut c).unwrap();
+    assert_eq!(report["stroke_count"], 251);
+    assert_eq!(report["strokes"][4]["object_id"], "flower_left");
+    assert_eq!(report["strokes"][4]["command_range"], json!([45, 45]));
+    let mut c = Canvas::from_project_bytes(&c.to_project_bytes().unwrap()).unwrap();
+    let before = json!(c.command_history());
+    let preview = review(&mut c, json!({"object_id":"flower_left","center":[34,75]})).unwrap();
+    assert_eq!(preview["command_ranges"], json!([[45, 45], [180, 232]]));
+    assert!(preview.get("command_range").is_none());
+    assert_eq!(json!(c.command_history()), before);
+    let applied = review(&mut c,json!({"command_ranges":[[180,232],[45,45]],"center":[34,75],"revision":preview["revision"],"apply":true})).unwrap();
+    assert_eq!(applied["applied"], true);
+    assert_eq!(preview["after"], applied["after"]);
+    for (i, cmd) in c.command_history().iter().enumerate() {
+        assert_eq!(json!(cmd) != before[i], i == 44 || (179..232).contains(&i));
+    }
+    c.undo(1).unwrap();
+    assert_eq!(json!(c.command_history()), before);
+    c.redo(1).unwrap();
+    assert_eq!(
+        review(&mut c, json!({"object_id":"flower_left"})).unwrap()["before"],
+        preview["after"]
+    );
+}
+
+#[test]
+fn intervening_opaque_mark_hides_only_the_earlier_half() {
+    let mut c = Canvas::new(100, 100, 72, None).unwrap();
+    let mut a = rect(10, 10, 10, 10);
+    a["object_id"] = json!("pair");
+    let mut b = rect(40, 10, 10, 10);
+    b["object_id"] = json!("pair");
+    paint(&mut c, json!([a, rect(5, 5, 50, 30), b]));
+    let r = review(&mut c, json!({"object_id":"pair"})).unwrap();
+    assert_eq!(r["before"]["covered_percent"], 50.);
+    let original = c.to_project_bytes().unwrap();
+    for args in [
+        json!({"command_ranges":[]}),
+        json!({"command_ranges":[[1,2],[2,3]]}),
+        json!({"object_id":"unknown"}),
+        json!({"object_id":"pair","stroke":1}),
+        json!({"object_id":"pair","front":true,"apply":true}),
+        json!({"object_id":"pair","center":[0,0],"apply":true}),
+    ] {
+        assert!(review(&mut c, args).is_err());
+        assert_eq!(c.to_project_bytes().unwrap(), original);
+    }
+    review(&mut c, json!({"stroke":1,"front":true,"apply":true})).unwrap();
+    assert_eq!(
+        review(&mut c, json!({"object_id":"pair"})).unwrap()["command_range"],
+        json!([2, 3])
+    );
+}

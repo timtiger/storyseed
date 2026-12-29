@@ -213,6 +213,9 @@ fn feather_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
 #[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct Stroke {
+    /// Optional canvas-wide group for review_drawing. Includes all repeats.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    object_id: Option<String>,
     /// Ordered [x,y] waypoints from the top left. Two or more, three for loops.
     points: Vec<[f32; 2]>,
     /// natural for rounded outlines. Default bounded except fur and strokes with corners.
@@ -780,6 +783,7 @@ impl CurvesArgs {
         let mut commands = Vec::with_capacity(count);
         let mut anchors = Vec::new();
         let mut samples = 0;
+        let mut tags = Vec::new();
         let offset = canvas.command_count();
         for (i, stroke) in self.strokes.iter().enumerate() {
             let batch_start = commands.len();
@@ -795,6 +799,11 @@ impl CurvesArgs {
                 })
             };
             anchors.push(result.map_err(|e| anyhow::anyhow!("stroke {}: {e}", i + 1))?);
+            if let Some(id) = stroke.object_id.as_deref() {
+                ensure!(!id.trim().is_empty() && id.len() <= 128, "object_id must be nonblank and at most 128 bytes");
+                tags.extend((batch_start..commands.len()).map(|j| (j, id)));
+                anchors[i]["object_id"] = json!(id);
+            }
             anchors[i]["command_range"] = json!([first, offset + commands.len()]);
         }
         let feedback = self
@@ -819,7 +828,7 @@ impl CurvesArgs {
                     }
                 }
             }
-            canvas.apply_group(&commands)?;
+            canvas.apply_tagged_group(&commands, &tags)?;
         }
         let mut report = json!({"composition_id":self.composition_id,"drawn":!self.preview_only,"revision":canvas.revision,"units":"px","strokes":anchors,"stroke_count":commands.len()});
         report["command_range"] = json!([offset + 1, offset + commands.len()]);
