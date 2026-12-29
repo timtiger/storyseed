@@ -25,19 +25,19 @@
 }
 ```
 
-![两格对白换成看日出](examples/starters/comic-custom.png)
+![两格对白换成看日出](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/comic-custom.png)
 
 | 起稿 | 可直接替换的字段 | 实测改稿 |
 |---|---|---|
-| `comic` | `left`、`right` | [两格对白](examples/starters/comic-custom.png) |
-| `poster` | `series`、`title`、`date`、`event`、`venue`、`time` | [长标题音乐节海报](examples/starters/poster-custom.png) |
-| `ui` | `clock`、`title`、`subtitle`、`route`、`summary`、`section`、`time1`、`stop1`、`time2`、`stop2`、`button` | [亲子徒步活动](examples/starters/ui-custom.png) |
-| `map` | `title`、`subtitle`，站点和拐点另传 `starter_route` | [亲子观察路线](examples/starters/map-custom.png) |
-| `education` | `title`、`subject`、`caption` 和[四项过程说明](#水循环教学插图) | [问题式标题](examples/starters/education-custom.png) |
-| [标志](#品牌标志换画幅) `logo` | `name`、`tagline` | [迁飞](examples/starters/logo-edit.png) |
-| 包装 `product` | `name`、`flavor`、`caption` | [橙光](examples/starters/product-edit.png) · [双行瓶贴](examples/starters/product-custom.png) |
-| 流程图 `diagram` | `title`、`subtitle`，节点另传 `starter_steps` | [候鸟记录](examples/starters/diagram-edit.png) |
-| 数据图 `chart` | `title`、`subtitle`，数值另传 `starter_data` | [候鸟数量变化](examples/starters/chart-wide.png) |
+| `comic` | `left`、`right` | [两格对白](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/comic-custom.png) |
+| `poster` | `series`、`title`、`date`、`event`、`venue`、`time` | [长标题音乐节海报](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/poster-custom.png) |
+| `ui` | `clock`、`title`、`subtitle`、`route`、`summary`、`section`、`time1`、`stop1`、`time2`、`stop2`、`button` | [亲子徒步活动](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/ui-custom.png) |
+| `map` | `title`、`subtitle`，站点和拐点另传 `starter_route` | [亲子观察路线](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/map-custom.png) |
+| `education` | `title`、`subject`、`caption` 和[四项过程说明](#水循环教学插图) | [问题式标题](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/education-custom.png) |
+| [标志](#品牌标志换画幅) `logo` | `name`、`tagline` | [迁飞](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/logo-edit.png) |
+| 包装 `product` | `name`、`flavor`、`caption` | [橙光](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/product-edit.png) · [双行瓶贴](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/product-custom.png) |
+| 流程图 `diagram` | `title`、`subtitle`，节点另传 `starter_steps` | [候鸟记录](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/diagram-edit.png) |
+| 数据图 `chart` | `title`、`subtitle`，数值另传 `starter_data` | [候鸟数量变化](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/chart-wide.png) |
 
 标志的 `name` 和 `tagline`、漫画的 `left` 和 `right`、海报和手机界面的 `title`、教学图的 `title`、`caption` 和四项过程说明、商品包装的 `name` 和 `caption` 可排两行。过长时引擎尝试在标点附近断行，也可以在 JSON 字符串内写一次 `\n` 指定分行。流程图自动断行，其他字段保持单行。换画幅后字号会随内容区缩放。放不下时需要缩短文案或手动排版。创建失败不占用画布。
 
@@ -101,7 +101,7 @@
 }
 ```
 
-![两格登山漫画](examples/starters/comic-edit.png)
+![两格登山漫画](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/comic-edit.png)
 
 - 人物用 `left_person`、`right_person`，动作 `pose` 可选 `stand`、`wave`、`stride`、`jump`。宠物用 `left_pet`、`right_pet`，可选 `subject` 为 `cat` 或 `fox`，目前只有坐姿。换宠物不会自动换毛色，想保持同一只宠物就同时改两格。
 - 表情 `expression` 可选 `smile`、`closed`、`surprised`。用 `mirror` 水平翻转。`starter_figures` 的 `bounds` 始终按 **960 × 540 原稿**的整页百分比指定左、上、右、下边界。第一格限制在 `[3,32,48,94]`，第二格限制在 `[51,32,97,94]`。换画幅后每个角色的定位框宽高至少各 32 像素。
@@ -112,11 +112,11 @@
 
 | 活动海报 | 预约界面 |
 |---|---|
-| ![灯塔夜观](examples/starters/poster-edit.png) | ![自然课预约](examples/starters/ui-edit.png) |
+| ![灯塔夜观](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/poster-edit.png) | ![自然课预约](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/ui-edit.png) |
 
 | 活动标志 | 观察流程 | 另一个包装改稿 |
 |---|---|---|
-| ![迁飞](examples/starters/logo-edit.png) | ![记录候鸟](examples/starters/diagram-edit.png) | ![橙光](examples/starters/product-edit.png) |
+| ![迁飞](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/logo-edit.png) | ![记录候鸟](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/diagram-edit.png) | ![橙光](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/product-edit.png) |
 
 [十七份改稿参数](examples/starter-edits.json)按场景名分组。取其中一个对象，加上对应的 `starter` 和自定的 `name` 后传给 `create_composition`。例如选 `poster` 时，背景色和 `shadow` 一起改能让海面暗部与底色衔接。界面仅为静态展示。
 
@@ -139,7 +139,7 @@
 }
 ```
 
-![六个热身动作](examples/starters/figure-six.png)
+![六个热身动作](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/figure-six.png)
 
 - `starter_poses` 可以给 1～6 个动作，按从左到右、从上到下的顺序排列。站立用 `stand`，挥手用 `wave`，迈步用 `stride`，跳跃用 `jump`。允许重复。省略时各画一个。
 - 需要单独改一个人物时，把动作名写成对象，例如 `{"pose":"jump","expression":"surprised","color":"#CA4F40","skin":"#AA6446"}`。表情支持 `smile`、`closed`、`surprised`。服装颜色 `color` 优先于全局外套色 `starter_colors.coat`，`skin` 控制肤色。颜色均为 `#RRGGBB`。
@@ -148,11 +148,11 @@
 
 下图使用[改稿参数](examples/starter-edits.json)里的 `figure` 配色与动作。这是静态动作展示，人物之间不做接触或互动。原来的[头身比例练习](examples/figure-poses.json)仍可单独回放。
 
-![横版人物动作](examples/starters/figure-wide.png)
+![横版人物动作](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/figure-wide.png)
 
 | 方形 | 竖版 |
 |---|---|
-| ![方形动作](examples/starters/figure-square.png) | ![竖版动作](examples/starters/figure-tall.png) |
+| ![方形动作](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/figure-square.png) | ![竖版动作](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/figure-tall.png) |
 
 ## 雪山木屋换画幅
 
@@ -170,7 +170,7 @@
 }
 ```
 
-![三层木屋靠右](examples/starters/architecture-three.png)
+![三层木屋靠右](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/architecture-three.png)
 
 - `starter_floors` 选 1、2 或 3 层，默认为 1 层。带圆窗的三角屋顶独立于楼层。底层中间是入口，每加一层就增加一排三扇窗。
 - `starter_anchor` 可选 `left`、`center`（默认）或 `right`。小路跟随门槛，窄画幅会缩短横移距离，确保屋檐完整入画。
@@ -178,11 +178,11 @@
 
 下面是[改稿参数](examples/starter-edits.json)中 `architecture` 的二层木屋夜景。当前支持正面木屋，原来的[山间小屋线稿](examples/cabin.json)可单独用 `draw_scene` 回放。
 
-![横版雪山木屋](examples/starters/architecture-wide.png)
+![横版雪山木屋](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/architecture-wide.png)
 
 | 方形 | 竖版 |
 |---|---|
-| ![方形木屋](examples/starters/architecture-square.png) | ![竖版木屋](examples/starters/architecture-tall.png) |
+| ![方形木屋](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/architecture-square.png) | ![竖版木屋](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/architecture-tall.png) |
 
 ## 山湖风景换画幅
 
@@ -206,11 +206,11 @@
 
 下图使用[改稿参数](examples/starter-edits.json)中 `landscape` 的晨光配色和自动地平线。山脊随画幅延展，太阳保持正圆，船身和帆等比缩放。当前题材固定为山湖帆船。
 
-![晨光中的山湖与帆船](examples/starters/landscape-wide.png)
+![晨光中的山湖与帆船](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/landscape-wide.png)
 
 | 方形 | 竖版 |
 |---|---|
-| ![方形山湖](examples/starters/landscape-square.png) | ![竖版山湖](examples/starters/landscape-tall.png) |
+| ![方形山湖](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/landscape-square.png) | ![竖版山湖](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/landscape-tall.png) |
 
 ## 浮岛游戏场景
 
@@ -230,11 +230,11 @@
 
 上图为默认画幅、第一座浮岛。下图在示例参数上应用了[改稿参数](examples/starter-edits.json)里 `game` 的配色，包括天空底色 `background`，旅人站在第二座浮岛。
 
-![横版城堡和浮岛](examples/starters/game-wide.png)
+![横版城堡和浮岛](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/game-wide.png)
 
 | 方形 720 × 720 | 竖版 540 × 960 |
 |---|---|
-| ![方形浮岛](examples/starters/game-square.png) | ![竖版浮岛](examples/starters/game-tall.png) |
+| ![方形浮岛](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/game-square.png) | ![竖版浮岛](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/game-tall.png) |
 
 - 默认画布为 800 × 480。宽高比达到 1.2 时，四座浮岛从左到右逐级升高。较窄的画幅中，路线从左下角折返向上，第二座岛上的旅人转向左边。生成 4K 竖版时，用 `"resolution":"4k","portrait":true` 替换宽高。
 - `starter_platform` 按从低到高的顺序取 1 至 4，省略时选 1。换站位会把原位置的旅人换成宝石。可用 `starter_colors` 调整帽衫 `hood`、围巾 `scarf`、宝石 `gem`、草面 `grass` 和城堡灯光 `lights` 等颜色。
@@ -260,11 +260,11 @@
 
 要让屋内也带上晚霞的色调，用[完整改稿参数](examples/starter-edits.json)里的 `interior` 一组替换上面的配色，同时带上 `background`。下图用同一组配色绘制。
 
-![傍晚的客厅](examples/starters/interior-wide.png)
+![傍晚的客厅](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/interior-wide.png)
 
 | 方形 720 × 720 | 竖版 540 × 960 |
 |---|---|
-| ![方形客厅](examples/starters/interior-square.png) | ![竖版客厅](examples/starters/interior-tall.png) |
+| ![方形客厅](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/interior-square.png) | ![竖版客厅](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/interior-tall.png) |
 
 - 默认尺寸为 900 × 640。宽高比达到 1.25 时挂画和吊灯并排，低于 1.25 时挂画移到灯下。窗景随窗框延展，盆栽和边几按沙发两侧的可用空间缩放。生成 4K 竖版时，用 `"resolution":"4k","portrait":true` 替代宽高。
 - `background` 控制墙面，`floor`、`boards` 和 `shadow` 控制地板、板缝和家具投影。沙发可分别调整底座 `sofa`、靠背 `cushions`、扶手 `arms` 和坐垫 `seat`。猫身和尾巴分别用 `cat`、`tail`。
@@ -288,11 +288,11 @@
 
 下图使用[完整的日落配色](examples/starter-edits.json)中 `transport` 一组参数。`background` 控制天空，`ridge`、`shade`、`hills` 分别对应山脊、山体暗面和近山。湖面和倒影用 `lake`、`ripples` 调整。
 
-![日落时分的山湖公路](examples/starters/transport-wide.png)
+![日落时分的山湖公路](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/transport-wide.png)
 
 | 方形 720 × 720 | 竖版 540 × 960 |
 |---|---|
-| ![方形山湖公路](examples/starters/transport-square.png) | ![竖版远帆](examples/starters/transport-tall.png) |
+| ![方形山湖公路](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/transport-square.png) | ![竖版远帆](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/transport-tall.png) |
 
 - 默认画幅为 960 × 600，车辆居中。可选 `left`、`center`、`right`。横向可移动距离受车底阴影限制，窄画幅下位置差异较小。
 - 生成 4K 竖版时，将宽高替换为 `"resolution":"4k","portrait":true`。车身和轮胎等比缩放，山湖背景铺满画面。车顶上方的可见湖面足够宽时会出现一艘帆船。
@@ -323,18 +323,18 @@
 
 下图采用[人物配色](examples/starter-edits.json)中的 `portrait` 参数。可用 `starter_colors` 分别调整光圈 `halo`、头发 `hair`、发丝高光 `shine`、皮肤的亮中暗三色 `skin`、`shade`、`shadow`，以及 `lips`、`shirt`、`collar` 和 `gold`。
 
-![人物靠右](examples/starters/portrait-wide.png)
+![人物靠右](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/portrait-wide.png)
 
 | 方形 | 竖版 |
 |---|---|
-| ![方形人像](examples/starters/portrait-square.png) | ![竖版人像](examples/starters/portrait-tall.png) |
+| ![方形人像](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/portrait-square.png) | ![竖版人像](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/portrait-tall.png) |
 
 **加一段人物介绍**
 
 1. 用同样的取景和尺寸调用 `help`，加上 `"compact":true`，查看 `portrait_layout.head` 和 `copy_area`。两者按左、上、宽、高返回像素范围。居中或侧边空间不足时 `copy_area` 为 `null`。
 2. 在 960 × 540 靠右的示例中，把新画布的 `composition_id` 加到[介绍卡绘制参数](examples/portrait-card.json)中调用 `draw`。文字与饰线共六条指令，可用 `undo` 的 `steps:6` 一起撤销。其他画幅需按实际留白调整坐标和字号。
 
-![虚构人物林岚的介绍卡](examples/starters/portrait-card.png)
+![虚构人物林岚的介绍卡](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/portrait-card.png)
 
 ## 品牌标志换画幅
 
@@ -355,11 +355,11 @@
 
 宽高比达到 7∶5 时，飞鸟在左、文字在右。其他画幅把文字放在图标下方。默认画布为 640 × 640，支持与[海报](#海报和界面换画幅)相同的分辨率预设和自定义尺寸。下图使用[观察社配色](examples/logo-layout.json)，可分别改 `ink`、`wing`、`tip` 和 `sun`。
 
-![南湾候鸟观察社横版标志](examples/starters/logo-wide.png)
+![南湾候鸟观察社横版标志](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/logo-wide.png)
 
 | 方形 | 竖版 |
 |---|---|
-| ![观察社方形](examples/starters/logo-square.png) | ![观察社竖版](examples/starters/logo-tall.png) |
+| ![观察社方形](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/logo-square.png) | ![观察社竖版](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/logo-tall.png) |
 
 品牌名和标语各可排两行。引擎会调整字号，在需要时尝试换行。想指定断点可写一次 `\n`。连续英文单词不会从中间切开，放不下时需缩短或手动分行。省略字段会保留原文，传空字符串则隐藏该字段。只要图标时可用下面的参数。
 
@@ -369,7 +369,7 @@
 
 | 长英文品牌名 | 仅图标 |
 |---|---|
-| ![英文自动换行](examples/starters/logo-long.png) | ![飞鸟图标](examples/starters/logo-icon.png) |
+| ![英文自动换行](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/logo-long.png) | ![飞鸟图标](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/logo-icon.png) |
 
 用相同参数调用 `help` 并加上 `"compact":true`，可查看 `logo.layout`（`horizontal`、`stacked` 或 `icon`）和 `logo.icon`（图标的左、上、宽、高，单位为像素）。当前图形固定为飞鸟和太阳。需要不同图形时，用完整 `help` 的绘制步骤修改。
 
@@ -397,11 +397,11 @@
 
 以下三幅图使用[同一份完整改稿](examples/starter-edits.json)中的 `education` 参数。
 
-![一滴水的旅行横版](examples/starters/education-wide.png)
+![一滴水的旅行横版](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/education-wide.png)
 
 | 方形 | 竖版 |
 |---|---|
-| ![两列说明](examples/starters/education-square.png) | ![单列说明](examples/starters/education-tall.png) |
+| ![两列说明](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/education-square.png) | ![单列说明](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/education-tall.png) |
 
 ## 商品包装换画幅
 
@@ -423,11 +423,11 @@
 
 以下三张图还使用了[同一套瓶身和背景配色](examples/product-layout.json)。把上面的宽高替换成 `"resolution":"4k","portrait":true` 即可做竖版，省略尺寸则使用 720 × 720 的方形画布。
 
-![青岚果园横版](examples/starters/product-wide.png)
+![青岚果园横版](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/product-wide.png)
 
 | 方形 | 竖版 |
 |---|---|
-| ![青岚果园方形](examples/starters/product-square.png) | ![青岚果园竖版](examples/starters/product-tall.png) |
+| ![青岚果园方形](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/product-square.png) | ![青岚果园竖版](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/product-tall.png) |
 
 - 长边达到短边的 1.25 倍时，瓶贴上的品牌名还会出现在横版左侧或竖版上方。两处使用相同的分行。较接近方形的画幅以瓶身为中心，说明文字放在下方。
 - `name` 和 `caption` 最多两行，可输入一次 `\n` 指定断行。口味 `flavor` 保持单行。英文品牌建议在词间留空格。若瓶贴放不下，请缩短文字。增大输出分辨率不会增加瓶贴的相对宽度。
@@ -449,11 +449,11 @@
 }
 ```
 
-![香菇番茄面横版](examples/starters/food-wide.png)
+![香菇番茄面横版](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/food-wide.png)
 
 | 方形 | 竖版 |
 |---|---|
-| ![方形汤面](examples/starters/food-square.png) | ![竖版汤面](examples/starters/food-tall.png) |
+| ![方形汤面](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/food-square.png) | ![竖版汤面](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/food-tall.png) |
 
 - 可选溏心蛋 `egg`、叉烧 `pork`、葱花 `scallion`、海苔 `nori`、香菇 `mushroom`、玉米 `corn`、番茄 `tomato` 和豆腐 `tofu`。省略列表使用默认搭配，传 `[]` 去掉所有配料。最多六份，双份蛋写成 `["egg","egg"]`。
 - 单份居中，多份按列表顺时针排列。份数相同时只改一项，其余位置保持不变。每份配料有独立绘制步骤。用相同参数查询 `help`，去掉 `name`，可取回完整步骤。`food.bowl` 和 `food.portions` 用像素表示圆心横坐标、纵坐标和半径。
@@ -476,7 +476,7 @@
 }
 ```
 
-![自动排布十个站名](examples/starters/map-auto.png)
+![自动排布十个站名](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/map-auto.png)
 
 要控制路线形状，把每站写成 `[站名, x, y]`。绘图区左上角为 `[0,0]`，右下角为 `[100,100]`，不包括标题、图例和预留边距。两站间可插入任意方向的拐点 `[x,y]`，拐点不占站号。相邻点以直线相连，换画幅后仍按百分比定位。
 
@@ -496,11 +496,11 @@
 }
 ```
 
-![六站五拐点](examples/starters/map-wide.png)
+![六站五拐点](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/map-wide.png)
 
 | 方形 720 × 720 | 竖版 540 × 960 |
 |---|---|
-| ![方形路线](examples/starters/map-square.png) | ![竖版路线](examples/starters/map-tall.png) |
+| ![方形路线](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/map-square.png) | ![竖版路线](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/map-tall.png) |
 
 - 一条路线接受 2 至 10 站，含拐点最多 32 个点，首尾必须为站点。两种写法不可混用。站名须非空且为单行，最多 256 个 UTF-8 字节。可用 `"resolution":"4k","portrait":true` 替代宽高，尺寸限制与[海报](#海报和界面换画幅)相同。
 - 省略 `starter_route` 会画松溪公园。自定义路线使用装饰纹样，`park` 和 `water` 控制两角的线色。用 `ink` 改标题栏、站名和普通站点，`route` 改线路和终点。
@@ -527,7 +527,7 @@
 }
 ```
 
-![长标题自动分行](examples/starters/diagram-long.png)
+![长标题自动分行](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/diagram-long.png)
 
 用 `starter_text.title` 改整页标题，`starter_text.subtitle` 写副标题。用 `starter_colors` 的 `ink` 改首节点、标题和箭头，`accent` 改中间节点和副标题，`highlight` 改末节点。卡片内部文字固定为浅色，建议搭配深色。
 
@@ -535,7 +535,7 @@
 
 | 横版 960 × 540 | 方形 720 × 720 | 竖版 540 × 960 |
 |---|---|---|
-| ![横版](examples/starters/diagram-edit.png) | ![方形](examples/starters/diagram-square.png) | ![竖版](examples/starters/diagram-tall.png) |
+| ![横版](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/diagram-edit.png) | ![方形](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/diagram-square.png) | ![竖版](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/diagram-tall.png) |
 
 - `starter_steps` 接受 2 至 10 步。省略时使用四步插画示例。每个文本字段最多 512 个 UTF-8 字节，输入时不要插入换行。引擎按可用宽高试排一到两行，放不下时请缩短文案、拆图或换比例。
 - 去掉 `name` 并加上 `"compact":true` 调用 `help`，查看 `diagram.rows`、`columns`、`reading` 和 `sample`。完整帮助里的 `steps` 是绘制指令，输入流程节点用 `starter_steps`。
@@ -561,7 +561,7 @@
 }
 ```
 
-![正负数共用零线，北湾只显示数字零](examples/starters/chart-wide.png)
+![正负数共用零线，北湾只显示数字零](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/chart-wide.png)
 
 每张图接受一个系列，按顺序传 1 至 12 对 `[标签, 数值]`。数值用 JSON 数字，支持零、正负整数和小数，非零绝对值范围为 1e-9 至 1e12。省略 `starter_data` 会画示例数据，传空数组或 null 会报错。传入数据后默认标题为“数据对比”，副标题留空。标题和分类标签都要用非空单行文字。
 
@@ -569,7 +569,7 @@
 
 | 方形 720 × 720 | 竖版 540 × 960 | 12 项长标签 |
 |---|---|---|
-| ![方形柱状图](examples/starters/chart-square.png) | ![竖版条形图](examples/starters/chart-tall.png) | ![横条长标签](examples/starters/chart-long.png) |
+| ![方形柱状图](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/chart-square.png) | ![竖版条形图](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/chart-tall.png) | ![横条长标签](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/chart-long.png) |
 
 核对前可把请求去掉 `name`，加上 `"compact":true` 传给 `help`。查看 `chart.sample` 是否为 false、`chart.layout` 的方向和 `chart.ticks` 的刻度。`chart.subpixel_rows_1based` 列出不足一像素的非零项，序号从 1 开始。差距过大时建议分图，过长的标签可缩写。换数据时重新起稿，已生成的图保留文字、线段和矩形绘制指令。
 
@@ -590,9 +590,9 @@
 
 也可以去掉宽高，换成 `"resolution":"4k","portrait":true`。自定义尺寸范围与海报相同。下图沿用[完整登山改稿](examples/starter-edits.json)的动作、位置、文案和配色。第一句在方形稿上可以排成一行，第二句的手动换行保留。
 
-| [横版原稿](examples/starters/comic-edit.png) | 方形 | 竖版 |
+| [横版原稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/comic-edit.png) | 方形 | 竖版 |
 |---|---|---|
-| ![左右读](examples/starters/comic-edit.png) | ![方形上下读](examples/starters/comic-square.png) | ![竖版上下读](examples/starters/comic-tall.png) |
+| ![左右读](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/comic-edit.png) | ![方形上下读](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/comic-square.png) | ![竖版上下读](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/comic-tall.png) |
 
 把相同参数去掉 `name` 传给 `help`，可在创建前检查排版。引擎根据动作、镜像和笔迹范围估算占位，在同一格内分开人物与宠物，并避让气泡和爱心。发生挪位时，`adjusted_figures` 列出移动的角色。位置冲突无法消除时，缩小定位框或把两者分开。创建失败不占用画布。
 
@@ -616,9 +616,9 @@
 
 | 画幅 | 活动海报 | 预约界面 |
 |---|---|---|
-| 960 × 540 | ![横版海报](examples/starters/poster-wide.png) | ![横版预约页](examples/starters/ui-wide.png) |
-| 720 × 720 | ![方形海报](examples/starters/poster-square.png) | ![方形预约页](examples/starters/ui-square.png) |
-| 540 × 960 | ![竖版海报](examples/starters/poster-tall.png) | ![竖版预约页](examples/starters/ui-tall.png) |
+| 960 × 540 | ![横版海报](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/poster-wide.png) | ![横版预约页](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/ui-wide.png) |
+| 720 × 720 | ![方形海报](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/poster-square.png) | ![方形预约页](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/ui-square.png) |
+| 540 × 960 | ![竖版海报](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/poster-tall.png) | ![竖版预约页](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/starters/ui-tall.png) |
 
 ## 修改构图和绘制步骤
 

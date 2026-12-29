@@ -43,3 +43,32 @@ __pycache__/
 # Rust build and backup files
 debug/
 **/*.rs.bk
+
+# Local tools, generated projects, models and media
+node_modules/
+.venv/
+*.storyseed
+*.omnidraw
+*.onnx
+*.gguf
+*.safetensors
+*.whl
+*.tgz
+*.zip
+*.exe
+*.dll
+*.mp4
+*.mov
+*.wav
+*.log
+# Existing tracked examples remain versioned. Generate new studies in output/.
+/docs/examples/*.png
+/docs/examples/starters/*.png
+/docs/showcase/*.gif
+/docs/showcase/*.png
+# Internal schedules, marketing drafts and hardware notes
+/docs/atelier-*
+/docs/february-*
+/docs/hardware-procurement.md
+/docs/robot-painting-market.md
+/docs/robot-painting-calculator.html

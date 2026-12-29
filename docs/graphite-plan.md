@@ -1,5 +1,7 @@
 # StorySeed 铅笔素描研发计划
 
+历史实验图片按需加载。运行依赖旧图的对比脚本前，在完整克隆的仓库根目录执行 `python scripts/restore-previews.py`，已有文件会保留。
+
 > 首版优先覆盖常见静态场景。专项研究停在第二十二轮，第一课待验。本文的逐课顺序只用于恢复素描专项后。跨场景开发、上线分工和下一步见[项目进度](PROGRESS.md)。
 
 目标是让模型用少量指令控制真实可解释的笔迹。先在已确定边界的纸面上练习。每次只推进一课，保存原始指令、试画、对照和失败记录。工程测试通过后仍需评画。
@@ -36,7 +38,7 @@ StorySeed 目前没有存量用户，不要求向后兼容。优先考虑画质�
 
 用 900 × 305 白纸运行[试色参数](examples/graphite-scale.json)。从左到右依次为 2H、HB、2B、6B，每档 30 笔，使用相同的局部路径和压力序列。由上到下逐渐减轻压力。
 
-![四档石墨试色](examples/graphite-scale.png)
+![四档石墨试色](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-scale.png)
 
 对照 [Winsor & Newton Studio Collection 的试色图](https://cultpens.com/cdn/shop/files/884955064832-W_NSTUDIOCOLLECTIONPENCILGRAPHITEX6_GRAPHITESCALE_884955064832.jpg?v=1754917003&width=1000)。原图上排是 2H、HB、2B，6B 在下排中间。参考图没有提供压力记录和统一的采集条件，只作视觉参照。
 
@@ -47,9 +49,9 @@ StorySeed 目前没有存量用户，不要求向后兼容。优先考虑画质�
 
 [30 笔对照](draw-curves.md#试笔对照)固定了笔宽、路径与压力。初版把侧锋急转处当成两个扁平的笔端，外缘出现缺口。新版补上转角扫过的区域，压力归零时逐渐缩窄接触范围。中间版本曾把所有轻压都处理成收笔，羽片间出现大片白缝。现已让轻压铺灰保留宽度。
 
-| [初版试色](examples/graphite-scale-v1.png) | [本轮试色](examples/graphite-scale.png) |
+| [初版试色](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-scale-v1.png) | [本轮试色](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-scale.png) |
 |---|---|
-| ![初版试色](examples/graphite-scale-v1.png) | ![本轮试色](examples/graphite-scale.png) |
+| ![初版试色](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-scale-v1.png) | ![本轮试色](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-scale.png) |
 
 在同一组 120 笔中，取最右侧 6B 重压区，像素范围为横向 735～844、纵向 58～82。红通道标准差从 30.1 降到 20.4，均值从 74.5 降到 71.3。说明该处明暗波动变小，整体略深，仍需直接观察纸纹。此数值仅用于追踪这一小块区域。
 
@@ -57,7 +59,7 @@ StorySeed 目前没有存量用户，不要求向后兼容。优先考虑画质�
 
 定下参数后参考 [The Pen Addict 的 Faber-Castell 9000 手写试笔](https://www.penaddict.com/blog/2017/4/27/faber-castell-9000-graphite-pencil-tin-set-review)，另画了往返短线与提笔练习。用 900 × 313 白纸运行[这 9 笔](examples/graphite-check.json)。三排依次是 HB、2B、6B。左列一笔来回折返，中间末端提笔，右列保持压力。
 
-![另一组运笔练习](examples/graphite-check.png)
+![另一组运笔练习](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-check.png)
 
 原图未提供实际压力和笔宽，这里只对照运笔形态。模拟笔迹的间距和方向仍比较整齐。第二轮单笔内重叠处只取最重的一次接触，往返摩擦无法像分笔叠画那样逐渐加深。
 
@@ -74,7 +76,7 @@ StorySeed 目前没有存量用户，不要求向后兼容。优先考虑画质�
 
 图 21(a) 采用中等重量、中等纹理的纸，宽笔尖约 45°，先 4B 后 4H，两层都轻压摩擦数次。论文没有给出准确次数、压力轨迹或扫描灰阶校准。StorySeed 使用近似硬度、固定纸纹与侧锋，未模拟真实持笔角度和纸纤维压实。这是一项局部相对明暗检查。
 
-![StorySeed 的 4B 与 4H 交叠练习](examples/graphite-layers.png)
+![StorySeed 的 4B 与 4H 交叠练习](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-layers.png)
 
 使用 723 × 741 白纸与[两条连续往返路径](examples/graphite-layers.json)。以下灰度中位数范围 0～255，0 为黑。各区在实物中取 24 × 24 像素，在三倍尺寸的模拟图中取对应的 72 × 72 像素。坐标在各自样本内从左上角计。
 
@@ -94,7 +96,7 @@ StorySeed 目前没有存量用户，不要求向后兼容。优先考虑画质�
 
 | 关闭堆积 | 打开堆积 |
 |---|---|
-| ![关闭堆积](examples/graphite-check.png) | ![打开堆积](examples/graphite-rubbing.png) |
+| ![关闭堆积](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-check.png) | ![打开堆积](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-rubbing.png) |
 
 运行 `cargo build -p storyseed-mcp` 后，用 `python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe` 检查本地示例。脚本需要 Python 3.10 以上和 Pillow，逐张验证预演、像素、撤销和重做，带 `-v1` 的图片用原始配方和 `classic` 回放。
 
@@ -110,7 +112,7 @@ StorySeed 目前没有存量用户，不要求向后兼容。优先考虑画质�
 
 | [前版](examples/graphite-layers.json) | [纸面叠画](examples/graphite-medium.json) | [只交换顺序](examples/graphite-reverse.json) |
 |---|---|---|
-| ![前版](examples/graphite-layers.png) | ![先软后硬](examples/graphite-medium.png) | ![先硬后软](examples/graphite-reverse.png) |
+| ![前版](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-layers.png) | ![先软后硬](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-medium.png) | ![先硬后软](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-reverse.png) |
 
 三张画均为 723 × 741 白纸，保持第三轮的两条路径、压力 0.28、笔宽与颜色。前两张只差每笔的 `paper:"medium"`。取样沿用第三轮的中心和 24 × 24 窗口。
 
@@ -121,13 +123,13 @@ StorySeed 目前没有存量用户，不要求向后兼容。优先考虑画质�
 | 先软后硬 | 126.5 / 47.1 | 197 / 16.0 | 48 / 29.8 |
 | 先硬后软，仅作内部对照 | 126.5 / 47.1 | 197 / 16.0 | 141 / 23.0 |
 
-脚本检查倒序前后两个单层窗口的原始灰度逐像素相同。再把两笔颜色从默认的 `#242426` 换成 [`#08080A`](examples/graphite-deep.json)，[交叠处](examples/graphite-deep.png)中位数降至 22，单层为 110 和 190，三处都偏深，保留原默认色。
+脚本检查倒序前后两个单层窗口的原始灰度逐像素相同。再把两笔颜色从默认的 `#242426` 换成 [`#08080A`](examples/graphite-deep.json)，[交叠处](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-deep.png)中位数降至 22，单层为 110 和 190，三处都偏深，保留原默认色。
 
 #### 光滑纸上的 8H 与 3B
 
 | [按原路径走一次](examples/graphite-smooth.json) | [仅 3B 沿原路返回](examples/graphite-smooth-return.json) |
 |---|---|
-| ![单程](examples/graphite-smooth.png) | ![原路返回](examples/graphite-smooth-return.png) |
+| ![单程](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-smooth.png) | ![原路返回](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-smooth-return.png) |
 
 两张画均为 450 × 468 白纸，`paper:"smooth"`，压力 0.28，每条路径包含多段折返。缩到 150 × 156 后以 (90,37)、(30,57)、(74,77) 为中心，各取 16 × 16 像素。
 
@@ -158,8 +160,8 @@ StorySeed 目前没有存量用户，不要求向后兼容。优先考虑画质�
 
 | 路径 | 侧锋 | 扁锋 |
 |---|---|---|
-| 中纹纸，4B 后叠 4H | [![原侧锋](examples/graphite-medium.png)](examples/graphite-medium.json) | [![扁锋](examples/graphite-medium-flat.png)](examples/graphite-medium-flat.json) |
-| 光滑纸，8H 后叠 3B，3B 沿原路返回 | [![原侧锋回描](examples/graphite-smooth-return.png)](examples/graphite-smooth-return.json) | [![扁锋回描](examples/graphite-smooth-return-flat.png)](examples/graphite-smooth-return-flat.json) |
+| 中纹纸，4B 后叠 4H | [![原侧锋](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-medium.png)](examples/graphite-medium.json) | [![扁锋](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-medium-flat.png)](examples/graphite-medium-flat.json) |
+| 光滑纸，8H 后叠 3B，3B 沿原路返回 | [![原侧锋回描](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-smooth-return.png)](examples/graphite-smooth-return.json) | [![扁锋回描](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-smooth-return-flat.png)](examples/graphite-smooth-return-flat.json) |
 
 **怎么检查**　仍取第四轮已核验的[图 21(a) 与 21(b) 上排实物扫描](https://visgraf.impa.br/Courses/npr07/materials/2%20lapis/Observational%20Models%20of%20Graphite%20Pencil%20Materialspdf.pdf#page=16)。固定两套配方，脚本校验只改了 `tip`。模拟图按 3 × 3 区块取均值，按运笔轴线每 10 像素取一个条带，覆盖两端内侧、中段和交叠边界。最外缘的不规则毛边不计入。4B、4H、8H、3B 各取 17、17、9、11 段，带宽分别为 32、28、18、20 像素。轴线交叠处会分别计入两条笔迹，54 段来自两张图，不能当作 54 个独立样本。
 
@@ -198,7 +200,7 @@ Cursor CLI 2026.12.23-045d656 列出了 Nano，但服务端拒绝该请求，团
 
 | [首答](examples/graphite-cursor-grass.json) | [反馈一次](examples/graphite-cursor-revised.json) | [反馈两次](examples/graphite-cursor-final.json) |
 |---|---|---|
-| ![挤在一起](examples/graphite-cursor-grass.png) | ![左侧一根偏向左](examples/graphite-cursor-revised.png) | ![五尖向右](examples/graphite-cursor-final.png) |
+| ![挤在一起](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-cursor-grass.png) | ![左侧一根偏向左](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-cursor-revised.png) | ![五尖向右](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-cursor-final.png) |
 
 用灰度小于 245 的像素衡量分离度，合并一个像素的空隙。在 y=345、390 两行，三版分别数出 3/3、5/5、6/5 段。末版 y=345 的第 4 根在 x=453、454 断开，脚本多计一段。单行像素段不能直接当作笔画数。首答表明模型能遵循格式，尚缺少对成图疏密的判断。这里只有三道题，不能推断所有场景的首次成功率。
 
@@ -216,7 +218,7 @@ Cursor CLI 2026.12.23-045d656 列出了 Nano，但服务端拒绝该请求，团
 
 | 原扁锋 | 开启压痕 |
 |---|---|
-| ![原扁锋](examples/graphite-smooth-return-flat.png) | ![硬笔压痕](examples/graphite-smooth-imprint.png) |
+| ![原扁锋](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-smooth-return-flat.png) | ![硬笔压痕](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-smooth-imprint.png) |
 
 第一稿交叠区标准差达到 7.9，但 12 × 12 窗口内水平和垂直邻近像素的灰度绝对差均值为 7.26，实物仅 3.16。扩大纸面纹理尺度后该值为 3.30。第二个交叠窗口为 4.37，实物为 4.12。8H 单层为 2.31，仍高于实物的 1.38。沿 3B 的 11 段中位数平均绝对差从 6.41 增至 7.64，8H 从 9.00 降至 8.00。保留可选开关。
 
@@ -232,14 +234,14 @@ Cursor CLI 2026.12.23-045d656 列出了 Nano，但服务端拒绝该请求，团
 
 | 初稿 | 仅提示问题，连续修改三次 | 从初稿重来，附坐标建议一次 |
 |---|---|---|
-| ![五笔挤成三组](examples/graphite-cursor-grass.png) | ![仍有两笔靠得太近](examples/graphite-feedback-3.png) | ![五笔展开](examples/graphite-guided-1.png) |
+| ![五笔挤成三组](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-cursor-grass.png) | ![仍有两笔靠得太近](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-feedback-3.png) | ![五笔展开](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-guided-1.png) |
 
 | 试画 | 中段拥挤的笔序 | 两行墨迹组数，y 为 345、390 | 83 行中恰有五组的行数 |
 |---|---|---|---:|
 | 原稿 | 1 和 2、1 和 5、2 和 5 | 3、3 | 0 |
-| [仅提示一](examples/graphite-feedback-1.png) | 2 和 3、3 和 5 | 3、3 | 0 |
-| [仅提示二](examples/graphite-feedback-2.png) | 2 和 4 | 4、4 | 5 |
-| [仅提示三](examples/graphite-feedback-3.png) | 1 和 4 | 5、4 | 9 |
+| [仅提示一](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-feedback-1.png) | 2 和 3、3 和 5 | 3、3 | 0 |
+| [仅提示二](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-feedback-2.png) | 2 和 4 | 4、4 | 5 |
+| [仅提示三](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-feedback-3.png) | 1 和 4 | 5、4 | 9 |
 | [附建议](examples/graphite-guided-1.json) | 无 | 5、5 | 49 |
 
 原稿最短一笔从 y=74 到 48。取这段垂直跨度的中间一半，在 640 × 640 图上固定检查第 349 到 431 行。每行统计灰度低于 245 的连续段，间隔一个像素时合并。附建议一稿还有 30 行不足五组，4 行超过五组。纸纹、提笔和线条靠近都能影响计数，单行组数只供复核。左边第一根偏直，整体节奏还有改善空间。
@@ -279,7 +281,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 
 ### 第八轮石墨线的轻重与转折
 
-![竹子运笔练习](examples/graphite-bamboo.png)
+![竹子运笔练习](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-bamboo.png)
 
 [竹子习作](examples/graphite-bamboo.json)在 1000 × 1120 白纸上共画了 128 笔石墨。84 笔用 [`gesture`](draw-curves.md#转弯时加重)，14 笔用 `flick`，另有 30 笔直接给定压力。观察叶根能否接上细枝、叶身能否渐次展开，以及叶尖能否提起。构图和笔迹由本轮编排，本地 MCP 渲染。叶片仍有成组重复的感觉，几处枝叶重合时前后关系不够清楚。
 
@@ -287,7 +289,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 
 新画法只给原曲线分配压力。沿弧长轻起，在约 38% 处按实，再渐渐提笔。比较落点前后的走向，在弯折附近加重，平滑处理邻近点以免留下单个黑斑。该曲线是绘画设计选择，尚无匹配的手写压力记录作标定。
 
-![上半为对称收笔，下半为转折加重](examples/graphite-gesture-sheet.png)
+![上半为对称收笔，下半为转折加重](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-gesture-sheet.png)
 
 [试笔纸](examples/graphite-gesture-sheet.json)的上下两组便于直接看，但落在不同纸纹上。定量实验另外在同一张纸的同一位置反复画、测量、撤销。用 2B 中纹纸，笔宽为短边的 1.2%，让笔从左向右走到正中，再分别直行、上折或下折。检查中心方窗，边长为画幅的 1/16。黑度取窗内每像素 255 减灰度的总和。
 
@@ -306,10 +308,10 @@ python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 
 | 画稿 | 恰有五组的行数 | 整张图黑度总和 | 观察 |
 |---|---:|---:|---|
-| [上轮对称收笔](examples/graphite-guided-1.png) | 49 | 466070 | 对照 |
+| [上轮对称收笔](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-guided-1.png) | 49 | 466070 | 对照 |
 | [试验一](studies/graphite-gesture/gesture-first.png) | 47 | 349838 | 到四分之一处就按实，根部容易挤在一起 |
 | [试验二](studies/graphite-gesture/gesture-second.png) | 55 | 279466 | 降低压力并延缓起笔，分组增加，整体过淡 |
-| [本轮定稿](examples/graphite-gesture.png) | 48 | 388755 | 保留转折和长收笔，分组没有超过对照 |
+| [本轮定稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-gesture.png) | 48 | 388755 | 保留转折和长收笔，分组没有超过对照 |
 
 不把单一行数用作选稿标准。试验二整体黑度下降约四成，太轻的笔迹也会使相邻的线分开。定稿仍较轻，适合强调方向和转折。需要对称形状时继续用原画法。
 
@@ -329,7 +331,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 
 | [普通笔尖的笔迹](examples/graphite-dandelion-point.json) | [细笔尖的笔迹](examples/graphite-dandelion.json) |
 |---|---|
-| ![普通笔尖](examples/graphite-dandelion-point.png) | ![细笔尖](examples/graphite-dandelion.png) |
+| ![普通笔尖](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-dandelion-point.png) | ![细笔尖](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-dandelion.png) |
 
 两稿各用 120 条输入展开为 226 笔，只改 `tip`。放大看右侧飘起的种子，细柄的连续性更好。整幅图的黑度总和从 5,256,112 变为 5,208,061。代价是部分干涩的断纹也减弱了，花球的放射排列仍显规则。保留原有 `point`，需要连贯细线时可选 [`fine`](draw-curves.md#细笔尖)。
 
@@ -359,7 +361,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 | 普通 | 0.30 | 58 | 7.36 | 14.58 |
 | 细 | 0.75 | 7 | 8.20 | 14.49 |
 
-与直接调低颗粒相比，这组细笔尖在 10 像素间隔上的变化接近，保留了更多相邻像素变化。回看五根草的[原稿](examples/graphite-gesture.png)和[细笔尖稿](examples/graphite-gesture-fine.png)，83 行中恰好分出五组的行数只从 48 增至 49。线条变连贯，对笔迹挤在一起的问题帮助有限。
+与直接调低颗粒相比，这组细笔尖在 10 像素间隔上的变化接近，保留了更多相邻像素变化。回看五根草的[原稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-gesture.png)和[细笔尖稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-gesture-fine.png)，83 行中恰好分出五组的行数只从 48 增至 49。线条变连贯，对笔迹挤在一起的问题帮助有限。
 
 在仓库根目录运行 `python scripts/check-graphite-fine.py zzbuild/debug/storyseed.exe` 可核对配方、统计示例并重画全部试笔纸。追加 `--quick` 可只重画 640 中纹纸横线。
 
@@ -367,7 +369,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 
 ### 第十轮固定关键点的运笔变化
 
-![叶片石墨习作](examples/graphite-leaf-study.png)
+![叶片石墨习作](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-leaf-study.png)
 
 [叶片笔迹](examples/graphite-leaf-study.json)用 1050 × 810 白纸，共 128 笔。先按叶脉分区往返铺灰，再用细笔尖补出暗线。第一版叶脉淹没在阴影中，第二版留白过宽，第三版局部亮斑过强。第四版缩窄留白并加重主脉一侧，叶片下半部依然有规律条纹。形状、分区和用笔由本次习作安排，不能据此推断模型已经能独立画出这样的叶片。
 
@@ -377,11 +379,11 @@ python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 
 | [原蒲公英](examples/graphite-dandelion.json) | [加入手绘变化](examples/graphite-dandelion-hand.json) |
 |---|---|
-| ![原稿](examples/graphite-dandelion.png) | ![手绘变化稿](examples/graphite-dandelion-hand.png) |
+| ![原稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-dandelion.png) | ![手绘变化稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-dandelion-hand.png) |
 
 沿用 120 条输入、226 笔。只增加 [`hand`](draw-curves.md#手绘变化)，宽度低于 4 像素用 0.85，其余用 0.31。右侧种子的细柄和冠毛弯度有变化，花球仍有放射状重复感。固定关键点能保住连接关系，也限制了改变整体排列的能力。
 
-![左右两列对照试笔](examples/graphite-hand-sheet.png)
+![左右两列对照试笔](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-hand-sheet.png)
 
 为避免左右两边的纸纹差异干扰比较，测量时将[左侧的 12 笔](examples/graphite-hand-sheet.json)反复画在同一位置。每笔长 380 像素，直径 6 像素。用每像素的黑度（255 减灰度）作为权重，在中间 40 像素内测横线的上下偏移，在整条线上测黑度重心离左端的距离。下表是 12 笔之间的总体标准差，单位为像素。
 
@@ -398,13 +400,13 @@ python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 
 ### 第十一轮长线与转折
 
-![兰草石墨习作](examples/graphite-orchid.png)
+![兰草石墨习作](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-orchid.png)
 
 [兰草笔迹](examples/graphite-orchid.json)共 126 笔，1100 × 900 白纸。第一稿中，主茎经过普通引导点时产生偏移，分枝起点却固定，交接处出现了缺口。第二稿在主茎上补足连接点并用 `hand` 固定，长叶保留 [`flow`](draw-curves.md#连贯运笔)。第三稿把右侧花朵略微上移，避免花瓣尖刚好贴着叶缘。花瓣仍像同一片旋转出来的，根部和几条粗叶上的石墨分布也偏硬。
 
 #### 加密引导点会怎样
 
-![两种模式各画五条线](examples/graphite-flow-sheet.png)
+![两种模式各画五条线](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-flow-sheet.png)
 
 [试笔图](examples/graphite-flow-sheet.json)左列为 `hand`，右列为 `flow`，各行给同一条弧线 5、9、17、33、65 个点。左列在相邻关键点之间变化，点很密时变化空间随之缩小。右列按走过的距离控制弯度和轻重，只在指定转角分段。普通引导点不再保证精确经过。显式压力不另作调整。
 
@@ -444,13 +446,13 @@ python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 
 | 中纹纸 `medium` | 素描纸 `sketch` |
 |---|---|
-| ![原兰草](examples/graphite-orchid.png) | ![换纸后](examples/graphite-orchid-sketch.png) |
+| ![原兰草](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-orchid.png) | ![换纸后](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-orchid-sketch.png) |
 
 [原稿](examples/graphite-orchid.json)和[新稿](examples/graphite-orchid-sketch.json)都用 126 笔，仅改 `paper`。沿宽叶看，原来成排的深浅块减弱，细砂感还在。白底全图累加 255 减灰度，新稿比原稿高约 0.13%。叶片的体积感、花瓣的重复感仍需另验。
 
 **定位。** 在 6B 细笔尖宽线中，扣除各自无颗粒底稿后，正反向残差的相关系数为 0.989。反向仍保留相同的斑点，提示需要检查纸面。中纹纸的纤维层按固定间距插值。将颗粒强度减半，斑点变浅，纹理仍与原网格对齐。素描纸改变纤维方向和间距，使用缓慢变化的局部偏移打散格点，同时保留原来的压实和叠画参数。纸纹坐标固定，旧画稿的默认选项不变。
 
-**试笔。** [四种笔尖对照图](examples/graphite-sketch-sheet.png)和[参数](examples/graphite-sketch-sheet.json)展示变压力弧线，左中纹纸、右素描纸。下表另用 640 × 640 白底固定条件测量，6B、压力 0.6、颗粒 0.5、笔宽 16、28、44 像素，各画水平线和斜线。每行汇总六组，左值为中纹纸，右值为素描纸。
+**试笔。** [四种笔尖对照图](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-sketch-sheet.png)和[参数](examples/graphite-sketch-sheet.json)展示变压力弧线，左中纹纸、右素描纸。下表另用 640 × 640 白底固定条件测量，6B、压力 0.6、颗粒 0.5、笔宽 16、28、44 像素，各画水平线和斜线。每行汇总六组，左值为中纹纸，右值为素描纸。
 
 | 笔尖 | 大块明暗起伏 | 相邻像素灰度差 | 与原纸纹网格的关联 |
 |---|---:|---:|---:|
@@ -461,7 +463,7 @@ python scripts/test-graphite-mcp.py zzbuild/debug/storyseed.exe
 
 取无颗粒底稿黑度高于峰值 78% 的内部，扣除底稿后，计算 5 × 5 滑动均值的标准差和水平方向相邻像素差的绝对值均值。网格指标按整张试笔图计算，将横纵相邻差的平方分别除以均值、减一，再投影到中纹纸原纤维网格的两个基频，取振幅均值。24 组的大块起伏均下降。该指标只检查已知网格，其他频率仍可能出现规律。细笔尖改用光滑纸或把中纹纸颗粒降至 0.25，相邻差分别降到 11.91 和 9.86，细纹也会一起变弱。
 
-**实物复查。** 复用已核验的[论文图 21(a) 上排实物扫描](https://visgraf.impa.br/Courses/npr07/materials/2%20lapis/Observational%20Models%20of%20Graphite%20Pencil%20Materialspdf.pdf#page=16)。[中纹纸](examples/graphite-medium-flat.png)和[素描纸](examples/graphite-sketch-flat.png)均为扁锋先 4B 后 4H、压力 0.28。将渲染图以 BOX 缩小至扫描尺寸，每条笔迹各取 17 个区域。下表为区域灰度中位数与标准差各自相对扫描的平均绝对误差，越小越接近扫描。
+**实物复查。** 复用已核验的[论文图 21(a) 上排实物扫描](https://visgraf.impa.br/Courses/npr07/materials/2%20lapis/Observational%20Models%20of%20Graphite%20Pencil%20Materialspdf.pdf#page=16)。[中纹纸](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-medium-flat.png)和[素描纸](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-sketch-flat.png)均为扁锋先 4B 后 4H、压力 0.28。将渲染图以 BOX 缩小至扫描尺寸，每条笔迹各取 17 个区域。下表为区域灰度中位数与标准差各自相对扫描的平均绝对误差，越小越接近扫描。
 
 | 设置 | 4B 明暗误差 | 4H 明暗误差 | 4B 反差误差 | 4H 反差误差 |
 |---|---:|---:|---:|---:|
@@ -561,11 +563,11 @@ python scripts/check-graphite-edits.py zzbuild/release/storyseed.exe --compare z
 
 颗粒反差更接近扫描，但两笔的明暗误差都增加了。保留两种选择。另测 320、640、960 像素方形画布的水平、垂直、斜向细线。两种纸的细笔尖在 104950 个有效采样位置中均有 193 个近白点。
 
-![左列素描纸，右列粗纹纸](examples/graphite-texture-sheet.png)
+![左列素描纸，右列粗纹纸](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-texture-sheet.png)
 
 **画面复查**　《雪岭》使用 1140 × 700 白纸，128 条输入展开为 256 笔。第一版灰面太碎，前景有明显的截断。后续降低宽笔颗粒强度、收窄边缘、加深山体背光面。最终版暗部仍偏花，树形和岩面重复。下一次固定笔迹，试着让积粉随压力填平部分纸纹，观察颗粒反差和中间调能否同时改善。
 
-![雪岭](examples/graphite-ridge.png)
+![雪岭](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-ridge.png)
 
 **性能与一致性**　同一 release 构建重画 126 笔《兰草》，三轮本机 MCP 绘制耗时中位数如下。另将预览缩到 640 × 360，只统计三张预览中至少一张黑度超过 10 的位置。粗纹纸的 4K、8K 相对 2K 平均灰度差为 0.199 和 0.244，95 分位均为 1。
 
@@ -590,8 +592,8 @@ python scripts/check-graphite-texture.py zzbuild/release/storyseed.exe --paper z
 
 | 原粗纹纸 | 开启积粉 |
 |---|---|
-| ![渡鸦原稿](examples/graphite-textured-raven.png) | ![渡鸦重画](examples/graphite-layered-raven.png) |
-| ![雪岭原稿](examples/graphite-ridge.png) | ![雪岭重画](examples/graphite-layered-ridge.png) |
+| ![渡鸦原稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-textured-raven.png) | ![渡鸦重画](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-layered-raven.png) |
+| ![雪岭原稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-ridge.png) | ![雪岭重画](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-layered-ridge.png) |
 
 《渡鸦》用 [128 条指令](examples/graphite-layered-raven.json) 展开为 253 笔。两版只换纸张，眼部反光与部分羽丝用白色笔迹覆盖。脸颊的白斑减少，但喉部有些发闷，颈部下缘的笔头仍然重复。《雪岭》沿用原作的 [256 笔](examples/graphite-layered-ridge.json)，东侧山面（横坐标 589–655，纵坐标 180–364）平均灰度从 140.12 到 139.36，水平方向相邻像素的平均绝对灰度差从 21.36 到 19.78。整幅画上的变化比重压试色块小。
 
@@ -607,7 +609,7 @@ python scripts/check-graphite-texture.py zzbuild/release/storyseed.exe --paper z
 | 0.92 单笔经过八遍 | 65.7 / 51.2 | 49.7 / 22.9 |
 | 0.92 分八笔 | 64.1 / 50.3 | 40.2 / 7.1 |
 
-[分笔原图](examples/graphite-textured-coats-4b.png) · [分笔积粉](examples/graphite-layered-coats-4b.png) · [单笔原图](examples/graphite-textured-returns-4b.png) · [单笔积粉](examples/graphite-layered-returns-4b.png)
+[分笔原图](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-textured-coats-4b.png) · [分笔积粉](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-layered-coats-4b.png) · [单笔原图](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-textured-returns-4b.png) · [单笔积粉](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-layered-returns-4b.png)
 
 #### 实物对照与取舍
 
@@ -675,19 +677,19 @@ python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 
 ### 第十八轮橡皮提亮
 
-![白羽](examples/graphite-lift-plume.png)
+![白羽](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-lift-plume.png)
 
 [《白羽》笔迹](examples/graphite-lift-plume.json)的 126 条输入展开为 41 笔 6B 和 215 笔可塑橡皮。先铺深灰，再用宽擦痕提起羽片，细擦痕刻出羽轴和羽丝。没有使用白色颜料，羽丝的间距和弧度仍显得规律。
 
 | 《渡鸦》去掉白色笔迹，194 笔 | 沿原白色笔迹提亮，248 笔 |
 |---|---|
-| ![底稿](examples/graphite-lift-base.png) | ![提亮](examples/graphite-lift-raven.png) |
+| ![底稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-lift-base.png) | ![提亮](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-lift-raven.png) |
 
 保留 167 笔石墨和 27 笔纸擦笔。把原来的 54 笔白色笔迹换成 `lift`，路径、宽度、压力保持不变。眼部小区（x 445–465，y 232–242）峰值灰度从 49 升到 255。峰值只说明局部能露出纸色。没有同条件实物样本，仍待验证提亮的自然程度。
 
 #### 试色与分辨率
 
-[试色图](examples/graphite-lift-sheet.png)用 6B 和积粉纸铺底，每个位置与自身未擦时比较。按画幅等比缩放笔宽与取样区。宽擦痕在中心 144×6 区域测量平均灰度增量占原灰度到白纸差值的比例。960×540、2K、4K、8K 四档均得到下表结果，保留一位小数。
+[试色图](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-lift-sheet.png)用 6B 和积粉纸铺底，每个位置与自身未擦时比较。按画幅等比缩放笔宽与取样区。宽擦痕在中心 144×6 区域测量平均灰度增量占原灰度到白纸差值的比例。960×540、2K、4K、8K 四档均得到下表结果，保留一位小数。
 
 | 压力 | 一遍 | 两遍 | 四遍 |
 |---|---:|---:|---:|
@@ -721,7 +723,7 @@ python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 
 ### 第十九轮反复提亮与宽笔铺灰
 
-![月下芦苇](examples/graphite-lift-moon.png)
+![月下芦苇](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-lift-moon.png)
 
 [《月下芦苇》](examples/graphite-lift-moon.json)的 128 条输入展开为 154 笔 6B 石墨和 99 笔可塑橡皮。91 笔橡皮使用多遍提亮。没有添加白色颜料。第一稿暗面过重，降低铺底颗粒和压力后，远山与前景分开了。水面明暗仍有成排的长线，穗头边缘过于相似。
 
@@ -765,7 +767,7 @@ python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 
 | 原笔尖 | 按景深调整柔边 |
 |---|---|
-| ![原笔尖](examples/graphite-lake-hard.png) | ![雾湖独钓](examples/graphite-feather-lake.png) |
+| ![原笔尖](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-lake-hard.png) | ![雾湖独钓](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-feather-lake.png) |
 
 《雾湖独钓》由本地编写的 122 条输入展开为 200 笔石墨和 50 笔橡皮。两份参数逐项核对，仅改变 [`feather`](draw-curves.md#石墨柔边)。山体交界的硬边减弱，天空不再有清晰的笔宽轮廓。山形仍偏圆，远山部分细节过软，人物与船的接触处尚可细化。
 
@@ -802,17 +804,17 @@ python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 
 ### 第二十一轮单侧柔边
 
-![风过沙脊](examples/graphite-edges-dunes.png)
+![风过沙脊](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-edges-dunes.png)
 
 [风过沙脊](examples/graphite-edges-dunes.json)用 119 条输入展开成 126 笔，61 笔分别控制左右柔边。沙脊与背坡能在一笔内分开，近景细纹的间距和走向仍过于一致。另取《雾湖独钓》250 笔做对照，仅把其中 13 笔改成左右不同的柔边。山脊轮廓变清楚了，山形仍偏圆。两张习作都由本地引擎绘制。上轮 OpenCode 免费模型两次返回 429，本轮未发起外部模型调用，没有新增模型成绩。
 
-[湖景原稿](examples/graphite-feather-lake.png) · [单侧柔边湖景](examples/graphite-edges-lake.png) · [湖景笔迹](examples/graphite-edges-lake.json) · [教程](draw-curves.md#单侧柔边)
+[湖景原稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-feather-lake.png) · [单侧柔边湖景](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-edges-lake.png) · [湖景笔迹](examples/graphite-edges-lake.json) · [教程](draw-curves.md#单侧柔边)
 
 #### 边缘与转折
 
 沿运笔方向区分左右，端部平滑衔接，急转处按转向识别外侧。增加了笔端、135 度转角、反向换边、双侧等值与单值一致、工程恢复和超采样测试。原 JSON 中单值或省略的行为保留。数组需要新版引擎，直接构造 Rust 石墨指令时原数值改为 `GraphiteFeather::Uniform(value)`，两侧分别设置用 `GraphiteFeather::Sides([left, right])`。没有新增常驻逐像素缓存。
 
-运行 `python scripts/check-graphite-edges.py zzbuild/release/storyseed.exe --scales --output output/edges21`。[四笔试色](examples/graphite-edges-960.png)使用满压 6B 普通笔尖，关闭颗粒。四档水平直线中段的硬边与未柔化对照逐像素一致，交换左右可镜像，反向并换边能复现同一中段。第二笔按照黑度落在峰值 10% 到 50% 区间的行数衡量过渡，统一折算为 540 像素高。
+运行 `python scripts/check-graphite-edges.py zzbuild/release/storyseed.exe --scales --output output/edges21`。[四笔试色](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-edges-960.png)使用满压 6B 普通笔尖，关闭颗粒。四档水平直线中段的硬边与未柔化对照逐像素一致，交换左右可镜像，反向并换边能复现同一中段。第二笔按照黑度落在峰值 10% 到 50% 区间的行数衡量过渡，统一折算为 540 像素高。
 
 | 画布 | 上沿行数 | 下沿行数 |
 |---|---:|---:|
@@ -835,7 +837,7 @@ python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 
 | [前一稿](examples/graphite-edges-dunes.json) | [六组沙纹](examples/graphite-spacing-dunes.json) |
 |---|---|
-| ![旧沙纹](examples/graphite-edges-dunes.png) | ![新沙纹](examples/graphite-spacing-dunes.png) |
+| ![旧沙纹](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-edges-dunes.png) | ![新沙纹](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-spacing-dunes.png) |
 
 《风过沙脊》前 36 条和末 40 条输入相同。中间 43 笔沙纹从逐条描述改成 6 组首尾线，整幅画的输入从 119 条减到 82 条，展开后两稿均为 126 笔。按紧凑 JSON 计算，沙纹部分从 8,961 个字符降至 1,638 个。路径、轻重和分组都调整过，字符数只衡量这次改稿的描述长度，不能换算为模型节省的 token 或画质分数。局部有了疏密，但亮纹仍显得像弦。
 
@@ -843,7 +845,7 @@ python scripts/test-graphite-mcp.py zzbuild/release/storyseed.exe
 
 | [银杏初稿](examples/graphite-spacing-ginkgo-draft.json) | [第三稿](examples/graphite-spacing-ginkgo.json) |
 |---|---|
-| ![银杏初稿](examples/graphite-spacing-ginkgo-draft.png) | ![银杏第三稿](examples/graphite-spacing-ginkgo.png) |
+| ![银杏初稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-spacing-ginkgo-draft.png) | ![银杏第三稿](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-spacing-ginkgo.png) |
 
 初稿 233 笔。粗纹反差过强，细线间的空白和暗纹交替，像扇骨。第二稿减轻线条、铺灰、局部提亮。第三稿调整叶片倾斜、叶缘破口和明暗，123 条输入展开为 256 笔。右侧叶脉的终点仍过齐，叶柄与叶片交界的暗部拥挤。三稿均由助手编写笔迹并用本地 MCP 渲染，修改依赖看图后的判断，本轮没有外部小模型成绩。
 

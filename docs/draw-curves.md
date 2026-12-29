@@ -120,17 +120,17 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 }
 ```
 
-![左列中纹纸，右列素描纸](examples/graphite-sketch-sheet.png)
+![左列中纹纸，右列素描纸](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-sketch-sheet.png)
 
 从上到下为 `fine`、`point`、`side`、`flat`。请按最终显示尺寸看图。素描纸缩小后容易丢失粗纹，放大时把 `grain` 拉满又容易显出砂粒感。需要保留大颗粒反差时优先试 `medium`。
 
-[试笔参数](examples/graphite-sketch-sheet.json) · [兰草中纹纸](examples/graphite-orchid.png) · [兰草素描纸](examples/graphite-orchid-sketch.png) · [实验记录](graphite-plan.md#第十二轮粗笔迹的纸纹)
+[试笔参数](examples/graphite-sketch-sheet.json) · [兰草中纹纸](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-orchid.png) · [兰草素描纸](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-orchid-sketch.png) · [实验记录](graphite-plan.md#第十二轮粗笔迹的纸纹)
 
 ### 粗纹纸
 
 画岩面、树皮或宽阔的灰面，希望缩小后依然有纸纹，可以用 `paper:"textured"`。先把 `grain` 设在 0.2～0.35，看纸上的灰色是否连贯。换成 `sketch` 可获得更均匀的灰面。两种纸的压痕和叠画规则相同。
 
-![左列素描纸，右列粗纹纸。依次使用细笔尖、普通笔尖、侧锋和扁锋](examples/graphite-texture-sheet.png)
+![左列素描纸，右列粗纹纸。依次使用细笔尖、普通笔尖、侧锋和扁锋](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-texture-sheet.png)
 
 下面这笔适合在白纸上试画。用 `get_canvas` 把长边设为 `max_edge:640`，再和原尺寸对照。
 
@@ -168,7 +168,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 | 抬笔后沿原路叠画 · 粗纹纸 | 同样的笔迹 · 开启积粉 |
 |---|---|
-| ![粗纹纸试色](examples/graphite-textured-coats-4b.png) | ![积粉试色](examples/graphite-layered-coats-4b.png) |
+| ![粗纹纸试色](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-textured-coats-4b.png) | ![积粉试色](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-layered-coats-4b.png) |
 
 从左到右分别经过 1、2、4、8 遍，从上到下压力为 0.12、0.36、0.65、0.92。先看最上排，再比较右下角。软铅宽笔重压时差异最大。若希望暗部保留斑驳的岩石质感，继续用 `textured`。极细线和硬铅沿用原粗纹效果。
 
@@ -207,7 +207,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 画远山时希望山脊慢慢融进雾里，画船身时又希望轮廓清楚，可以给每笔 `graphite` 分别设置 `feather`。值为 0 到 1，表示从笔迹外缘向内渐淡的半径占比。省略或填 0 保留原笔尖，0.5 柔化外半圈，1 从中心向外渐淡。
 
-![三档边缘与局部高光](examples/graphite-feather-control.png)
+![三档边缘与局部高光](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-feather-control.png)
 
 试色从上到下分别为 0、0.5、1。最下方另用一笔橡皮提亮。可将[完整四笔参数](examples/graphite-feather-control.json)的 `composition_id` 换成当前画布 ID，调用 `draw_curves`。
 
@@ -223,7 +223,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 画远景可先试 0.8，近景轮廓可先试 0.15。柔边会减少外圈积粉，视觉上笔迹可能变窄。想保持覆盖范围，可适当增大笔宽。需要整笔变浅时调低 `opacity`。实际接触半径小于等于 1 像素时保留原覆盖，1 到 2 像素间逐渐启用柔边，细线请在最终尺寸检查。
 
-[雾湖独钓笔迹](examples/graphite-feather-lake.json) · [同路径原笔尖](examples/graphite-lake-hard.png) · [实验记录](graphite-plan.md#第二十轮石墨柔边与免费模型测试)
+[雾湖独钓笔迹](examples/graphite-feather-lake.json) · [同路径原笔尖](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-lake-hard.png) · [实验记录](graphite-plan.md#第二十轮石墨柔边与免费模型测试)
 
 ### 单侧柔边
 
@@ -240,7 +240,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 }
 ```
 
-![四笔对照](examples/graphite-edges-960.png)
+![四笔对照](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-edges-960.png)
 
 从上到下，前三笔向右画，依次用 `0`、`[0,1]`、`[1,0]`。第四笔向左画，用 `[1,0]`，渐淡方向和第二笔相同。反向重画时记得交换两个数，并反转逐点压力。纸纹、侧锋纹路和自动运笔仍可能影响成图。练习时建议先用较宽的普通笔尖，两侧同样柔和时直接填单个数。
 
@@ -262,7 +262,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 }
 ```
 
-![四档力度与三档遍数](examples/graphite-lift-sheet.png)
+![四档力度与三档遍数](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-lift-sheet.png)
 
 每格上方是宽擦痕，下方是细线。从左到右擦 1、2、4 遍，从上到下压力为 0.18、0.42、0.70、1。需要灰亮的反光时先轻擦一遍。眼部亮点可以另起一笔加强。需要保留纸纹时，避免连续重擦。
 
@@ -293,9 +293,9 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 一条路径只记一笔。配合 `repeat` 时，每条复制出的路径都按指定遍数擦拭。要逐遍改变力度、偏移路径或单独编辑，请分笔绘制。
 
-![月下芦苇](examples/graphite-lift-moon.png)
+![月下芦苇](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-lift-moon.png)
 
-[月下芦苇笔迹](examples/graphite-lift-moon.json) · [反复提亮试色](examples/graphite-lift-passes.png) · [跨分辨率实验](graphite-plan.md#第十九轮反复提亮与宽笔铺灰)
+[月下芦苇笔迹](examples/graphite-lift-moon.json) · [反复提亮试色](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-lift-passes.png) · [跨分辨率实验](graphite-plan.md#第十九轮反复提亮与宽笔铺灰)
 
 ### 连贯运笔
 
@@ -319,7 +319,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 | 兰叶随风弯曲 | `flow` | 两端和标出的转角 |
 | 需要精确沿线描摹 | 两项都省略 | 原始曲线上的所有采样点 |
 
-![每行从左至右对照两种运笔，逐行增加关键点](examples/graphite-flow-sheet.png)
+![每行从左至右对照两种运笔，逐行增加关键点](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-flow-sheet.png)
 
 [试笔纸](examples/graphite-flow-sheet.json)左列用 `hand`，右列用 `flow`，从上到下用 5、9、17、33、65 个引导点。两列都用同一个种子。对照[兰草习作](examples/graphite-orchid.json)，主茎用 `hand` 保住分枝的位置，长叶用 `flow`。
 
@@ -343,7 +343,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 }
 ```
 
-![试笔纸左侧关闭变化，右侧使用较强的手绘变化](examples/graphite-hand-sheet.png)
+![试笔纸左侧关闭变化，右侧使用较强的手绘变化](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-hand-sheet.png)
 
 [试笔纸参数](examples/graphite-hand-sheet.json)使用 970 × 414 白纸。左边 `hand:0`，右边 `hand:0.9`。两列落在纸面不同位置，纸纹也会有差异。
 
@@ -369,7 +369,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 | 普通笔尖 | 细笔尖 |
 |---|---|
-| ![普通笔尖蒲公英](examples/graphite-dandelion-point.png) | ![细笔尖蒲公英](examples/graphite-dandelion.png) |
+| ![普通笔尖蒲公英](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-dandelion-point.png) | ![细笔尖蒲公英](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-dandelion.png) |
 
 放大看右边几粒种子的细柄和伞状绒毛。两份参数只改变了 `tip`。可以直接在 1100 × 900 画布上试用[普通笔尖版](examples/graphite-dandelion-point.json)或[细笔尖版](examples/graphite-dandelion.json)，换成实际画布 ID。想保留干涩、斑驳的笔痕时仍可选 `point`。
 
@@ -389,7 +389,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 下面的[草穗习作](examples/graphite-reeds.json)在 900 × 610 白纸上用 49 条输入画出 247 笔。草叶两端收尖，穗芒只在末端提笔。沿引导线重复时，笔迹和压力曲线会一起复制。
 
-![石墨草穗](examples/graphite-reeds.png)
+![石墨草穗](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-reeds.png)
 
 ### 转弯时加重
 
@@ -407,7 +407,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 下面的[试笔纸](examples/graphite-gesture-sheet.json)上半用 `taper`，下半用 `gesture`。每组依次为直线、宽弧线、细弧线。上下两组的路径形状一致，纸面位置不同，所以局部颗粒也有差异。
 
-![两组石墨运笔](examples/graphite-gesture-sheet.png)
+![两组石墨运笔](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-gesture-sheet.png)
 
 这种运笔只改压力，原有的控制点、笔宽、硬度和纸纹参数保留。若要指定某个位置的确切轻重，去掉 `touch`，改用与点数相同的 `pressure` 数组。[竹子习作](examples/graphite-bamboo.json)里，叶片主要用 `gesture`，细枝用 `flick`，竹竿的宽带直接给定压力。
 
@@ -417,7 +417,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 | 原铅笔 | 石墨笔 |
 |---|---|
-| ![原铅笔](examples/graphite-legacy.png) | ![石墨笔](examples/graphite.png) |
+| ![原铅笔](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-legacy.png) | ![石墨笔](examples/graphite.png) |
 
 默认在单笔内取接触最重处，另起一笔可以叠画。纸纹固定在画布上，移动笔画会接触另一块纸纹。旧画稿仍可用 `pencil`，含 `graphite` 的工程需要支持对应命令的版本。
 
@@ -425,7 +425,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 | 初版石墨笔 | 当前石墨笔 |
 |---|---|
-| ![初版急转与收尾](examples/graphite-turns-v1.png) | ![新版急转与收尾](examples/graphite-turns.png) |
+| ![初版急转与收尾](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-turns-v1.png) | ![新版急转与收尾](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-turns.png) |
 
 已保存的旧版工程按原效果回放。重新提交旧的 `draw_curves` 参数会使用新版渲染。若要重现初版效果，给每条石墨笔迹加上 `"touch":"classic"`，保留原有的 `pressure`。不影响旧的 `pencil`。
 
@@ -444,7 +444,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 }
 ```
 
-![横向往返测试](examples/graphite-passes.png)
+![横向往返测试](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-passes.png)
 
 使用 900 × 338 白纸和[同一组参数](examples/graphite-passes.json)。上排关闭、下排开启，从左到右各经过中心 1、2、4、8 次。每格只用一笔。纸纹随位置不同，有轻微差异。
 
@@ -470,7 +470,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 | [4B 先画](examples/graphite-medium.json) | [4H 先画](examples/graphite-reverse.json) |
 |---|---|
-| ![软笔打底](examples/graphite-medium.png) | ![硬笔打底](examples/graphite-reverse.png) |
+| ![软笔打底](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-medium.png) | ![硬笔打底](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-reverse.png) |
 
 ### 扁锋往返铺灰
 
@@ -492,7 +492,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 | [侧锋](examples/graphite-smooth-return.json) | [扁锋](examples/graphite-smooth-return-flat.json) |
 |---|---|
-| ![光滑纸侧锋](examples/graphite-smooth-return.png) | ![光滑纸扁锋](examples/graphite-smooth-return-flat.png) |
+| ![光滑纸侧锋](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-smooth-return.png) | ![光滑纸扁锋](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-smooth-return-flat.png) |
 
 ### 硬笔压痕
 
@@ -510,9 +510,9 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 | [底稿默认效果](examples/graphite-smooth-return-flat.json) | [开启压痕](examples/graphite-smooth-imprint.json) |
 |---|---|
-| ![原叠画](examples/graphite-smooth-return-flat.png) | ![压痕叠画](examples/graphite-smooth-imprint.png) |
+| ![原叠画](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-smooth-return-flat.png) | ![压痕叠画](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-smooth-imprint.png) |
 
-上图使用多次折返的试笔条。示例代码使用更简单的[十字练习](examples/graphite-cross-imprint.png)，方便检查单层和交叠区域的区别。压痕根据固定的纸面纹理估算，不能据此推算真实握笔力度。
+上图使用多次折返的试笔条。示例代码使用更简单的[十字练习](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-cross-imprint.png)，方便检查单层和交叠区域的区别。压痕根据固定的纸面纹理估算，不能据此推算真实握笔力度。
 
 ### 落笔前检查间距和方向
 
@@ -556,7 +556,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 
 在 920 × 574 白底画布上运行[羽毛的 128 笔](examples/graphite-feather.json)。放大看羽轴旁边留白的窄线、羽片上的宽笔和根部轻细的绒毛。想试试材质变化，可以只把 `6b` 改为 `hb` 再比较。
 
-![石墨羽毛](examples/graphite-feather.png)
+![石墨羽毛](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-feather.png)
 
 查看[课题计划与试色记录](graphite-plan.md)。
 
@@ -713,7 +713,7 @@ PNG、JPEG 和 WebP 默认 1 倍，可选 2 倍或 4 倍。两个导出工具遵
 }
 ```
 
-![从左到右依次靠首笔密、等分、靠末笔密](examples/graphite-spacing-960.png)
+![从左到右依次靠首笔密、等分、靠末笔密](https://raw.githubusercontent.com/timtiger/storyseed/2273bb43f9c14b5b0f2c8efbb2d670d93f4557e8/docs/examples/graphite-spacing-960.png)
 
 - `count` 包含首尾两笔。上图每组 14 笔，`bias` 从左到右为 -0.9、0、0.9。取值范围为 -1 到 1。默认 0 将对应点之间的距离等分。
 - 使用 `to` 时，`variation` 只扰动中间各笔的位置，0 到 1，默认 0。固定 `repeat.seed` 可复现排列。要让线条本身也有变化，可在石墨笔上加 `flow`。
