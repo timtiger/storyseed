@@ -1,0 +1,22 @@
+name: 使用反馈 / Feedback
+description: 安装、创作或导出时遇到困难？ / Trouble installing, creating or using your export?
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **公开可见。** 请勿附个人信息、密钥、工作台链接、本地路径、原稿、聊天记录或完整日志。
+        **Public issue.** Omit personal details, secrets, Studio URLs, local paths, artwork, chats and full logs.
+  - type: textarea
+    id: experience
+    attributes:
+      label: 想做什么，实际发生了什么？ / What did you try and what happened?
+      placeholder: |
+        我想把两格漫画放进课件，导出后右边的对白被截掉了。
+        I exported a comic for my slides and the second speech bubble was cut off.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: 系统、客户端、安装方式或版本（选填） / Setup or version (optional)
+      placeholder: Windows, Cursor, npx

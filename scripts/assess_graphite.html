@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>石墨习作对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1510px;padding:3vw;color:#272926;background:#f6f4ef;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header,nav,.tools,figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,figcaption{justify-content:space-between}
+h1{font:600 clamp(25px,3vw,42px) serif;margin:8px 0 18px}
+small,summary{letter-spacing:.08em;color:#476360}
+button,select{font:inherit;color:inherit;padding:5px 12px;border-radius:5px;background:#fff;border:1px solid #d6d6ce;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#20685d}
+button[aria-pressed=true]{color:white;background:#23574e;border-color:#23574e}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 12px}
+figure{margin:0} figcaption{margin-bottom:7px} svg{display:block;width:100%;margin:auto;max-width:calc(43vh * var(--ratio));background:#eae7df}
+.tools{margin:12px 0;color:#515852;font-size:14px}
+#spot{font-size:14px} #spot button{padding:3px 10px}
+p{margin:10px 0;color:#555c57}
+.scroll{overflow-x:auto;background:white;border:1px solid #dfdfd8;border-radius:6px}
+table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;border-bottom:1px solid #eeeee8}
+th{font-size:13px;font-weight:500;color:#525b54}
+tr>*:first-child{text-align:left}
+tr.active{background:#e3ede8}
+td button{font-size:14px}
+summary{cursor:pointer;margin-top:16px}
+@media(max-width:740px){main{grid-template-columns:1fr 1fr;gap:8px}figure:last-child{grid-column:span 2}svg{max-width:calc(28vh * var(--ratio))}body{font-size:14px}td,th{padding:6px}}
+</style>
+<header><small>STORYSEED　/　石墨习作对照</small><small id="grid"></small></header>
+<h1></h1>
+<nav><label>画稿 <select id="draft"></select></label><label>范围 <select id="region"></select></label></nav>
+<main>
+<figure><figcaption id="reference"></figcaption><svg><image/></svg></figure>
+<figure><figcaption id="candidate"></figcaption><svg><image/></svg></figure>
+<figure><figcaption>明暗差异 <span><b style="color:#1267a6">蓝 · 偏浅</b>　<b style="color:#b34329">红 · 偏深</b></span></figcaption><svg><image/></svg></figure>
+</main>
+<div class="tools" id="spot"></div>
+<p id="notice" aria-live="polite"></p>
+<div class="scroll"><table>
+<thead><tr><th id="scope"></th><th>明暗 ↓</th><th>大块明暗 ↓</th><th>细节 ↓</th><th>留白多画 ↓</th><th>方向吻合 ↑</th><th>原边缘找回 ↑</th><th>画稿边缘对应 ↑</th><th>错位复查 · 相对首行</th></tr></thead>
+<tbody></tbody></table></div>
+<p>↓ 灰度误差越小越接近　 ↑ 比例越高越接近　 — 样本不足或不适用。各项独立，不能据此判断艺术价值或落笔顺序。</p>
+<details><summary>怎么看这张表</summary>
+<p>三张图都按各自纸色换算。蓝色表示可考虑加深，红色表示可考虑减淡，灰度差到 48 时显色最深。先确认对应位置一致，红蓝并排也可能是轮廓错位。</p>
+<p>明暗与大块明暗分别在平滑尺度 2 和 8 像素下对照，细节比较尺度 0.65 和 2 之间的变化。前三项只统计参考图有笔迹的位置，留白另算多出的深度。边缘在约 2 像素范围内双向核对。方向看原作走向明确的位置，允许相差 15°，包含轮廓。</p>
+<p>选择局部后，把每稿与首行一起在横纵方向各平移 −2 到 2 像素，记录 25 种情况下明暗误差差值的范围。全正表示变远，全负表示靠近，含零请先核对位置。这个范围只检验平移敏感性。选区贴边时跳过。</p>
+<p id="metadata"></p>
+</details>
+<script>
+const [report,layers]=/*DATA*/;
+const $=id=>document.getElementById(id);
+const [w,h]=report.size, names=Object.keys(report.regions);
+const fmt=n=>n==null?'—':n.toFixed(2);
+const pct=n=>n==null?'—':fmt(n)+'%';
+document.title=document.querySelector('h1').textContent=report.title;
+$('grid').textContent=w+' × '+h+'　/　'+report.method;
+$('reference').textContent=report.reference.name;
+report.studies.forEach((s,i)=>$('draft').add(new Option(s.image.name,i)));
+['全图',...names].forEach((n,i)=>$('region').add(new Option(n,i)));
+function button(label,active,fn){
+  const b=document.createElement('button');
+  b.textContent=label;b.setAttribute('aria-pressed',String(active));b.onclick=fn;
+  return b;
+}
+function render(spot=-1){
+  const i=+$('draft').value, s=report.studies[i], area=names[+$('region').value-1];
+  const focus=s.hotspots[spot], box=focus?focus.box:(area===undefined?[0,0,w,h]:report.regions[area]);
+  $('candidate').textContent=s.image.name;
+  document.querySelectorAll('svg').forEach((svg,k)=>{
+    svg.setAttribute('viewBox',box.join(' '));
+    svg.style.aspectRatio=box[2]+'/'+box[3];
+    const img=svg.querySelector('image');
+    svg.style.setProperty('--ratio',box[2]/box[3]);
+    img.setAttribute('width',w);img.setAttribute('height',h);
+    img.setAttribute('href',k?layers[i+1][k-1]:layers[0]);
+  });
+  $('spot').replaceChildren(button('回到选区',spot===-1,()=>render()),'本稿全图差异最大的区域');
+  s.hotspots.forEach((p,j)=>$('spot').append(button(String(j+1),spot===j,()=>render(j))));
+  if(!s.hotspots.length)$('spot').append('未发现明显偏差');
+  const metrics=d=>area===undefined?d.total:d.regions[area];
+  const m=metrics(s);
+  $('notice').textContent=focus?'放大框 ['+box.join(', ')+'] 含留白的平均误差 '+fmt(focus.mae)+'，偏浅贡献 '+fmt(focus.lighter)+'，偏深贡献 '+fmt(focus.darker)+'。下表仍按所选范围统计。':
+    '参考笔迹区 '+m.reference_area_px.toLocaleString()+' 像素，方向样本 '+m.direction_samples.toLocaleString()+' 个。明暗误差中，偏浅贡献 '+fmt(m.lighter)+'，偏深贡献 '+fmt(m.darker)+'。';
+  $('scope').textContent=area??'全图';
+  $('metadata').textContent=[report.reference,s.image].map(d=>d.name+' · 纸色 '+d.paper+(d.estimated?'（估计）':'（指定）')+' · 裁切 ['+d.crop.join(', ')+']').join('　/　');
+  const body=document.querySelector('tbody');body.replaceChildren();
+  report.studies.forEach((d,j)=>{
+    const row=body.insertRow(), t=metrics(d), pair=t.delta_vs_first_25_offsets;
+    if(i===j)row.className='active';
+    row.insertCell().append(button(d.image.name,i===j,()=>{$('draft').value=j;render()}));
+    const range=!pair?'—':!j?'基准':(pair[0]>0?'变远 ':pair[1]<0?'靠近 ':'不确定 ')+pair.map(fmt).join(' ～ ');
+    for(const value of [fmt(t.tone_mae),fmt(t.broad_mae),fmt(t.detail_mae),fmt(t.extra_on_paper),pct(t.direction_15_pct),pct(t.edge_recall_pct),pct(t.edge_precision_pct),range])row.insertCell().textContent=value;
+  });
+}
+$('draft').onchange=$('region').onchange=()=>render();
+function jump(){
+  const params=new URLSearchParams(location.hash.slice(1));
+  for(const id of ['draft','region']){
+    const n=Number(params.get(id));
+    $(id).selectedIndex=Number.isInteger(n)&&n>=0&&n<$(id).length?n:0;
+  }
+  render(Number(params.get('spot')??-1));
+}
+window.onhashchange=jump;
+jump();
+</script></html>

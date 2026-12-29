@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StorySeed · 笔路</title>
+<style>
+:root{color-scheme:light;--ink:#25241f;--red:#ad3d20;--line:#cfc4b0}
+*{box-sizing:border-box}
+body{font:15px/1.7 'Microsoft YaHei',sans-serif;color:var(--ink);background:#f6f3ed;margin:0}
+main{width:min(94vw,1320px);margin:auto}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+h1,h2{font:400 30px/1.2 Georgia,SimSun,serif;margin:0}h2{font-size:23px}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,30%);gap:22px;margin:20px 0}
+figure{margin:0;background:#282925;display:grid;place-items:center;height:72vh;min-height:300px;overflow:hidden}
+#frame{display:block;position:relative;cursor:crosshair;overflow:hidden;user-select:none}
+#sheet,#sheet img,#layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sheet{transform-origin:0 0}
+#path{fill:none;stroke:#de4018;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#halo{fill:none;stroke:white;stroke-width:6;opacity:.85;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#origin{fill:#20201e;stroke:white;vector-effect:non-scaling-stroke;stroke-width:1.5}
+aside{display:flex;flex-direction:column;gap:11px}
+input[type=range]{width:100%;accent-color:var(--red);margin:0}
+input[type=number],button{font:inherit;color:inherit;border-radius:4px;border:1px solid var(--line);padding:5px 10px;background:transparent}
+button{cursor:pointer}button:hover{border-color:var(--red)}
+button[aria-pressed=true],#play{background:var(--ink);color:#fff}
+input[type=number]{width:102px;background:#fff}
+#stats{font-variant-numeric:tabular-nums;padding:8px 0;border-block:1px solid var(--line)}
+#stats span{display:block}
+#pressure{width:100%;height:84px;background:#ebe4d9}
+small,footer{font-size:13px;color:#736852}b{color:var(--red)}p{margin:0}
+footer{padding:12px 0;border-top:1px solid var(--line)}
+@media(max-width:850px){section{display:block}aside{padding-top:14px}figure{height:52vh}h1{font-size:23px}}
+</style>
+<main>
+<header><h1 id="title"></h1><small>STORYSEED　/　笔迹观察</small></header>
+<section>
+<figure id="stage">
+<div id="frame"><div id="sheet"><img id="drawing" alt="实际重放的画稿"><svg id="layer" preserveAspectRatio="none"><polyline id="halo"/><polyline id="path"/><circle id="origin"/></svg></div></div>
+</figure>
+<aside>
+<div class="row"><h2>画到哪一笔</h2><button id="play">从头回放</button></div>
+<input type="range" min="0" id="time" aria-label="切换画面">
+<div class="row"><span id="position"></span><small id="counter"></small></div>
+<div class="row"><button id="prev">上一帧</button><button id="next">下一帧</button><button id="end">看成稿</button></div>
+<small id="status" role="status">点画上的线，就能查看附近的一笔。</small>
+<div class="row"><h2>选中笔迹</h2><label>第 <input id="number" type="number" aria-label="选择笔号" min="1"> 笔</label></div>
+<div class="row"><button id="earlier">前一笔</button><button id="later">后一笔</button><button id="magnify" aria-pressed="false">放大 4 倍</button></div>
+<div id="stats"><span id="group"></span><span id="pen"></span></div>
+<div class="row"><span>沿途压力</span><small id="pressureText"></small></div>
+<svg id="pressure" viewBox="0 0 300 84" preserveAspectRatio="none">
+<path d="M0 42H300" stroke="#b7a688" stroke-dasharray="4 4" />
+<polyline id="profile" fill="none" stroke="#ad3d20" stroke-width="2"/>
+</svg>
+<small>黑点是起笔处。红线连接规划的控制点，压力曲线按路径长度展开。附近笔迹交叉时，选取离点击位置最近的控制折线，重合时优先后画的一笔。</small>
+</aside>
+</section>
+<footer><span>底图仅在实绘帧之间切换。逐笔查看时，红线指示选中的笔路，底图显示包含它的整帧。</span><span>笔序为算法推演。</span></footer>
+</main>
+<script>
+const {plan,ends,title}=/*RECORD*/
+const {strokes,canvas}=plan, $=id=>document.getElementById(id)
+const labels={lines:'提取线迹',body:'铺大块',form:'塑形',shade:'排线',depth:'叠暗部',details:'补细线'}
+const groups=Object.entries(plan.groups||{}).sort((a,b)=>b[1]-a[1])
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
+let frame=ends.length-1, selected=strokes.length-1, timer=null, zoom=1
+$('title').textContent=title
+document.title=title+' · 笔路'
+$('time').max=ends.length-1
+$('number').max=strokes.length
+$('layer').setAttribute('viewBox','0 0 '+canvas.width+' '+canvas.height)
+function layout(){
+  const ratio=Math.min($('stage').clientWidth/canvas.width,$('stage').clientHeight/canvas.height)
+  $('frame').style.width=ratio*canvas.width+'px'
+  $('frame').style.height=ratio*canvas.height+'px'
+  $('origin').setAttribute('r',4/(ratio*zoom))
+  // The CSS transform scales the entire SVG, including its non-scaling strokes.
+  for(const [id,width] of [['origin',1.5],['halo',6],['path',3.5]]){
+    $(id).style.strokeWidth=width/zoom+'px'
+  }
+  const pts=strokes[selected].points
+  const [x,y]=pts[Math.floor(pts.length/2)]
+  const offset=t=>clamp(.5-t*zoom,1-zoom,0)*100
+  $('sheet').style.transform='translate('+offset(x/canvas.width)+'%,'+offset(y/canvas.height)+'%) scale('+zoom+')'
+  $('magnify').setAttribute('aria-pressed',String(zoom>1))
+  $('magnify').textContent=zoom>1?'回到全图':'放大 4 倍'
+}
+function showMark(i){
+  selected=i
+  const mark=strokes[i], points=mark.points
+  const line=points.map(p=>p.join(',')).join(' ')
+  for(const id of ['halo','path'])$(id).setAttribute('points',line)
+  $('origin').setAttribute('cx',points[0][0])
+  $('origin').setAttribute('cy',points[0][1])
+  $('number').value=i+1
+  const group=groups.find(pair=>pair[1]<=i)?.[0]||''
+  $('group').textContent=(labels[group]||(group.startsWith('extra')?'局部补笔':'石墨'))+'　·　'+points.length+' 个控制点'
+  $('pen').textContent='笔宽 '+mark.width+' px　·　不透明度 '+(mark.opacity*100).toFixed(1)+'%'
+  let dist=0
+  const pos=points.map(([x,y],j)=>{
+    if(j)dist+=Math.hypot(x-points[j-1][0],y-points[j-1][1])
+    return dist
+  })
+  const p=mark.pressure
+  $('pressureText').textContent=Math.min(...p).toFixed(2)+' — '+Math.max(...p).toFixed(2)
+  $('profile').setAttribute('points',p.map((n,j)=>(pos[j]*300/(dist||1))+','+(80-76*n)).join(' '))
+  layout()
+}
+function showFrame(i,mark){
+  frame=clamp(i,0,ends.length-1)
+  $('status').textContent='点画上的线，就能查看附近的一笔。'
+  $('time').value=frame
+  const src='frames/'+ends[frame]+'.png'
+  if($('drawing').getAttribute('src')!==src)$('drawing').src=src
+  $('position').textContent='第 '+ends[frame]+' / '+strokes.length+' 笔'
+  $('counter').textContent='帧 '+(frame+1)+' / '+ends.length
+  showMark(mark??(ends[frame]-1))
+}
+function finish(){
+  if(timer!==null)clearInterval(timer)
+  timer=null
+  $('play').textContent='从头回放'
+}
+function selectMark(k){
+  finish()
+  const i=clamp(Math.trunc(k),0,strokes.length-1)
+  showFrame(ends.findIndex(n=>n>i),i)
+}
+$('frame').onclick=e=>{
+  finish()
+  const r=$('sheet').getBoundingClientRect()
+  const x=(e.clientX-r.left)*canvas.width/r.width, y=(e.clientY-r.top)*canvas.height/r.height
+  let best=(15*canvas.width/r.width)**2, index=-1
+  for(let i=ends[frame]-1;i>=0;i--){
+    const pts=strokes[i].points
+    for(let j=1;j<pts.length;j++){
+      const [a,b]=pts[j-1], dx=pts[j][0]-a,dy=pts[j][1]-b
+      const t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),0,1)
+      const dist=(x-a-t*dx)**2+(y-b-t*dy)**2
+      if(dist<best){best=dist;index=i}
+    }
+  }
+  if(index<0){$('status').textContent='附近没有笔迹。请再靠近线条一点。';return}
+  showMark(index)
+  $('status').textContent='当前画面中，选中了第 '+(index+1)+' 笔。'
+}
+$('time').oninput=e=>{finish();showFrame(+e.target.value)}
+$('prev').onclick=()=>{finish();showFrame(frame-1)}
+$('next').onclick=()=>{finish();showFrame(frame+1)}
+$('end').onclick=()=>{finish();showFrame(ends.length-1)}
+$('earlier').onclick=()=>selectMark(selected-1)
+$('later').onclick=()=>selectMark(selected+1)
+$('number').onchange=e=>selectMark((Number(e.target.value)||1)-1)
+$('magnify').onclick=()=>{finish();zoom=zoom===1?4:1;layout()}
+$('play').onclick=()=>{
+  if(timer!==null){finish();return}
+  zoom=1
+  showFrame(0)
+  $('play').textContent='暂停'
+  timer=setInterval(()=>{
+    if(!$('drawing').complete)return
+    if(frame===ends.length-1){finish();return}
+    showFrame(frame+1)
+  },320)
+}
+window.onresize=layout
+$('drawing').onerror=()=>{finish();$('status').textContent='画面读取失败，请完整解压后再试。'}
+showFrame(frame)
+const initial=Number(location.hash.slice(1))
+if(Number.isInteger(initial)&&initial>=1&&initial<=strokes.length){
+  zoom=4
+  showMark(initial-1)
+}
+</script></html>

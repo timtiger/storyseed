@@ -1,4 +1,8 @@
-"""Build a platform wheel in isolation and verify its installed MCP launcher."""
+"""Build a platform wheel in isolation and verify its installed MCP launcher.
+
+For a manual release build, set STORYSEED_RELEASE_VERSION to the output of
+python scripts/package-release.py --version RUN_NUMBER before invoking Cargo.
+"""
 import hashlib
 import json
 import os
@@ -12,7 +16,19 @@ import tomllib
 import venv
 
 
-def smoke_test(exe: Path) -> None:
+SOURCE = Path(__file__).resolve().parents[1] / "packages/storyseed-python"
+BASE_VERSION = tomllib.loads((SOURCE / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+
+
+def release_version(number: int) -> str:
+    """Use the same workflow-derived version for the native build and both launchers."""
+    if number < 1:
+        raise ValueError("Expected a positive workflow run number")
+    prefix, patch = BASE_VERSION.rsplit(".", 1)
+    return f"{prefix}.{int(patch) + number}"
+
+
+def smoke_test(exe: Path, expected_version: str) -> None:
     """Test the installed entry point without a system encoder or developer DLLs."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
@@ -48,8 +64,11 @@ def smoke_test(exe: Path) -> None:
                 return json.loads(result["content"][0]["text"])
 
             try:
-                rpc("initialize", protocolVersion="2025-03-26",
-                    capabilities={}, clientInfo={"name": "release-check", "version": "1"})
+                hello = rpc("initialize", protocolVersion="2025-03-26",
+                            capabilities={}, clientInfo={"name": "release-check", "version": "1"})
+                actual = hello["serverInfo"]["version"]
+                if actual != expected_version:
+                    raise RuntimeError(f"MCP server version {actual!r} differs from package {expected_version!r}")
                 rpc("notifications/initialized")
                 if "export_video" not in {t["name"] for t in rpc("tools/list")["tools"]}:
                     raise RuntimeError("Installed server has no video export")
@@ -109,26 +128,20 @@ def build(binary: Path, output: Path, number: int) -> None:
         ("Linux", "x86_64"): "manylinux_2_39_x86_64",
         ("Darwin", "arm64"): "macosx_11_0_arm64",
     }[platform.system(), platform.machine().lower()]
-    source = Path(__file__).resolve().parents[1] / "packages/storyseed-python"
     binary = binary.resolve(strict=True)
     output = output.resolve()
-    if number < 1:
-        raise ValueError("Expected a positive workflow run number")
+    version = release_version(number)
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp).resolve(strict=True)
         pkg = root / "package"
-        shutil.copytree(source, pkg, ignore=shutil.ignore_patterns(
+        shutil.copytree(SOURCE, pkg, ignore=shutil.ignore_patterns(
             "dist", "build", "*.egg-info", "__pycache__", "bin", ".venv"))
         meta = pkg / "pyproject.toml"
-        text = meta.read_text(encoding="utf-8")
-        base = tomllib.loads(text)["project"]["version"]
-        prefix, patch = base.rsplit(".", 1)
-        version = f"{prefix}.{int(patch) + number}"
         for file in (meta, pkg / "src/storyseed_launcher/__init__.py"):
             text = file.read_text(encoding="utf-8")
-            if text.count(f'"{base}"') != 1:
+            if text.count(f'"{BASE_VERSION}"') != 1:
                 raise ValueError(f"Unexpected version in {file}")
-            file.write_text(text.replace(f'"{base}"', f'"{version}"'), encoding="utf-8")
+            file.write_text(text.replace(f'"{BASE_VERSION}"', f'"{version}"'), encoding="utf-8")
 
         env = dict(os.environ, STORYSEED_PACKAGE_BINARY=str(binary), STORYSEED_PLAT_NAME=platform_tag)
         subprocess.run([sys.executable, "-m", "build", "--wheel", str(pkg)], env=env, check=True)
@@ -149,10 +162,14 @@ def build(binary: Path, output: Path, number: int) -> None:
             raise RuntimeError("Bundled binary does not match release build")
         if not (installed.parent.parent / "VIDEO-LICENSES.txt").is_file():
             raise RuntimeError("Missing packaged video notices")
-        smoke_test(launcher)
+        smoke_test(launcher, version)
         output.mkdir(parents=True, exist_ok=True)
         shutil.copy2(wheel, output)
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]))
+    if sys.argv[1] == "--version":
+        # Keep Windows CRLF out of the Bash command substitution used in CI.
+        sys.stdout.write(release_version(int(sys.argv[2])))
+    else:
+        build(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]))

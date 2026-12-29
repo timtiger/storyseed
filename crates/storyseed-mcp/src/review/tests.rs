@@ -248,6 +248,126 @@ fn meadow_group_survives_reload_and_moves_only_the_left_flower() {
 }
 
 #[test]
+fn recolor_meadow_matches_repainting_and_undoes_as_one_edit() {
+    let meadow = include_str!("../../../../docs/examples/meadow.json");
+    let draw = |input: &str| {
+        let mut canvas = Canvas::new(256, 256, 72, Some("#FFF5DF")).unwrap();
+        serde_json::from_str::<CurvesArgs>(input)
+            .unwrap()
+            .run(&mut canvas)
+            .unwrap();
+        canvas
+    };
+    let mut c = draw(meadow);
+    let before = c.to_project_bytes().unwrap();
+    let history = json!(c.command_history());
+    let mut args = json!({"object_id":"flower_top"});
+    let info = review(&mut c, args.clone()).unwrap();
+    assert_eq!(info["before"]["base_colors"]["#E45831"], 14);
+    args["recolor"] = json!({"from":"#e45831","to":"#3865D2"});
+    let preview = review(&mut c, args.clone()).unwrap();
+    assert_eq!(preview["applied"], false);
+    assert_eq!(preview["changed_commands"], 14);
+    assert_eq!(preview["after"]["base_colors"]["#3865D2"], 14);
+    assert_eq!(before, c.to_project_bytes().unwrap());
+    args["revision"] = preview["revision"].clone();
+    args["apply"] = json!(true);
+    let result = review(&mut c, args.clone()).unwrap();
+    assert_eq!(result["applied"], true);
+    assert_eq!(result["after"], preview["after"]);
+    assert_eq!(result["command_ranges"], json!([[43, 43], [60, 120]]));
+    for (i, cmd) in c.command_history().iter().enumerate() {
+        assert_eq!(json!(cmd) != history[i], (59..73).contains(&i));
+    }
+    let expected = draw(&meadow.replace("#E45831", "#3865D2")).render();
+    assert_eq!(c.render(), expected);
+    let saved = c.to_project_bytes().unwrap();
+    assert!(review(&mut c, args).is_err());
+    assert_eq!(saved, c.to_project_bytes().unwrap());
+    let mut reopened = Canvas::from_project_bytes(&saved).unwrap();
+    assert_eq!(reopened.render(), expected);
+    assert_eq!(
+        review(&mut reopened, json!({"object_id":"flower_top"})).unwrap()["before"],
+        result["after"]
+    );
+    c.undo(1).unwrap();
+    assert_eq!(json!(c.command_history()), history);
+    c.redo(1).unwrap();
+    assert_eq!(c.render(), expected);
+}
+
+#[test]
+fn recolor_only_matches_selected_base_colors_and_rejects_bad_edits() {
+    let mut c = Canvas::new(100, 100, 72, None).unwrap();
+    let mut a = rect(10, 10, 10, 10);
+    a["color"] = json!("#AABBCC");
+    paint(&mut c, json!([a, a, a]));
+    let before = c.to_project_bytes().unwrap();
+    let mut args = json!({"command_ranges":[[3,3],[1,1]], "apply":true,
+        "recolor":{"from":"#abc","to":"#aabbcc"}});
+    let same = review(&mut c, args.clone()).unwrap();
+    assert_eq!(same["applied"], false);
+    assert_eq!(same["changed_commands"], 0);
+    for bad in [
+        json!({"from":"#abc","to":"#红色"}),
+        json!({"from":"#abc","to":"#00000000"}),
+        json!({"from":"#000","to":"#fff"}),
+        json!({"from":"#abc","to":"#fff","typo":true}),
+    ] {
+        args["recolor"] = bad;
+        assert!(review(&mut c, args.clone()).is_err());
+    }
+    args["recolor"] = json!({"from":"#abc","to":"#fff"});
+    for (key, value) in [
+        ("center", json!([25, 25])),
+        ("target", json!([0, 0, 60, 60])),
+        ("front", json!(true)),
+        ("auto_place", json!(true)),
+        ("command_ranges", json!([[1, 2], [2, 3]])),
+    ] {
+        let mut bad = args.clone();
+        bad[key] = value;
+        assert!(review(&mut c, bad).is_err());
+    }
+    assert_eq!(before, c.to_project_bytes().unwrap());
+    let edited = review(&mut c, args).unwrap();
+    assert_eq!(edited["changed_commands"], 2);
+    assert_eq!(edited["after"]["base_colors"]["#FFFFFF"], 2);
+    assert_eq!(
+        review(&mut c, json!({"stroke":2})).unwrap()["before"]["base_colors"]["#AABBCC"],
+        1
+    );
+}
+
+#[test]
+fn recolor_handles_pen_colors_outside_the_palette_summary() {
+    let mut c = Canvas::new(100, 100, 72, None).unwrap();
+    let strokes: Vec<_> = (1..=17)
+        .chain([17])
+        .map(|n| {
+            json!({"brush":"pen","width":2,"points":[[5,n*5],[90,n*5]],
+               "color":format!("#0000{n:02X}")})
+        })
+        .collect();
+    paint(&mut c, json!(strokes));
+    let result = review(
+        &mut c,
+        json!({
+            "command_range":[1,18], "recolor":{"from":"000010","to":"#001"}, "apply":true
+        }),
+    )
+    .unwrap();
+    let colors = result["before"]["base_colors"].as_object().unwrap();
+    assert_eq!(result["before"]["base_color_count"], 17);
+    assert_eq!(colors.len(), 16);
+    assert_eq!(colors["#000011"], 2);
+    assert!(!colors.contains_key("#000010"));
+    assert_eq!(result["changed_commands"], 1);
+    assert_eq!(result["after"]["base_color_count"], 16);
+    assert_eq!(result["after"]["base_colors"]["#000011"], 3);
+}
+
+#[test]
 fn intervening_opaque_mark_hides_only_the_earlier_half() {
     let mut c = Canvas::new(100, 100, 72, None).unwrap();
     let mut a = rect(10, 10, 10, 10);

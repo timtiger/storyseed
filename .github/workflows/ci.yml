@@ -48,7 +48,8 @@ jobs:
           CARGO_TARGET_DIR: target
           MACOSX_DEPLOYMENT_TARGET: "11.0"
         run: |
-          cargo build --locked --release --bin storyseed
+          version=$(python scripts/package-release.py --version "$GITHUB_RUN_NUMBER")
+          STORYSEED_RELEASE_VERSION="$version" cargo build --locked --release --bin storyseed
           python -m pip install build twine
           binary=target/release/storyseed
           if [[ "$RUNNER_OS" == Windows ]]; then binary+=.exe; fi

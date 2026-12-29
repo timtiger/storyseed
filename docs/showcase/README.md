@@ -8,6 +8,8 @@
 
 [MP4 · 9 s](meadow.mp4) · [PNG · 720 × 720](../examples/meadow.png) · [JSON · 35 instructions](../examples/meadow.json)
 
+[How to select a flower / 如何选中一朵花](../review-drawing.md#野花示例)
+
 Create a project and a 720 × 720 composition with background `#FFF5DF`. Replace the sample `composition_id` in the JSON with the returned ID. Pass the JSON to `draw_curves` and use `export_composition` to save a PNG.
 
 To reproduce the timelapse, send one entry of `strokes` at a time in order, exporting after each call. Play the 35 frames at 5 fps and hold the last one for two more seconds. One entry can repeat a brushstroke along a path. That’s how 35 entries produce 251 strokes.

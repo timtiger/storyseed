@@ -1,5 +1,7 @@
 # StorySeed
 
+[Feedback / 使用反馈](https://github.com/timtiger/storyseed/issues/new/choose) · Even if setup failed, tell us what you tried and what happened. Issues are public. Omit secrets, local paths, Studio URLs, artwork and full logs.
+
 The Python package and command are both `storyseed`. Projects are saved as `project.storyseed`.
 Silent MP4 export runs offline with the built-in H.264 encoder. No FFmpeg installation or first-run codec download is required. Video component notices are included in `storyseed_launcher/VIDEO-LICENSES.txt`.
 

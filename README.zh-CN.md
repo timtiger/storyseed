@@ -2,7 +2,7 @@
 
 **让你的 AI 拥有自己的画布。** 通过 MCP 让助手画图、修改画稿、制作动画。StorySeed 在本机渲染，导出 PNG 或 MP4 后还能打开工程继续改。
 
-[在线演示](https://timtiger.github.io/storyseed/) · [English](README.md) · [作品与复现方法](docs/showcase/README.md)
+[在线演示](https://timtiger.github.io/storyseed/) · [English](README.md) · [作品与复现方法](docs/showcase/README.md) · [使用反馈](#使用反馈)
 
 ## 下载安装
 
@@ -39,6 +39,16 @@ python -m pip install --upgrade storyseed
 > 用 StorySeed 新建工程「日出」，用 comic 起稿做一幅两格漫画。左边写“明早去看日出吗？”，右边写“带上猫就去。”先给我看预览，再保存工程并导出 sunrise.png。
 
 想换对白，可以让助手用同一起稿再做一版，只换右边那句话。[查看对白字段与全部 24 个起稿](docs/starters.md)。
+
+## 使用反馈
+
+装不上、找不到工具，或导出的图用不上，都欢迎[在 GitHub 留一句话](https://github.com/timtiger/storyseed/issues/new/choose)。例如“我想把两格漫画放进课件，导出后右边的对白被截掉了。”知道系统和客户端的话，顺便写上就好。没有 GitHub 账号，也可以在介绍 StorySeed 的原帖下留言。
+
+可以让助手先帮你写草稿。
+
+> 请把我刚才用 StorySeed 想做的事、预期和实际结果写成一句反馈。只写草稿给我检查，不要发送。省略原稿、聊天记录、个人信息、路径、密钥、工作台链接和完整日志。
+
+提交前请自己再检查一遍，GitHub Issue 和公开评论都能被其他人看到。
 
 ## 作品展示
 

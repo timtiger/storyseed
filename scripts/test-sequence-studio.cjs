@@ -56,8 +56,44 @@ async function verify() {
     assert.equal(saved.edit.crossfade,.4)
     await w.eval('sync(true)')
     lines()[0].click()
+    // Intercept every cloud audition, even if the launcher has credentials.
+    const originalFetch=w.fetch, originalConfirm=w.confirm
+    let sent, prompt
+    w.fetch=(path,opts)=>{
+      if(path!=='audition')return originalFetch(path,opts)
+      sent=JSON.parse(opts.body)
+      return new Response(JSON.stringify({error:'mock'}),{status:400})
+    }
+    const cloud=w.eval('data.speech.doubao'),configured=cloud.configured
+    cloud.configured=true
+    w.confirm=message=>{prompt=message;return false}
+    $('engine').value='doubao'
+    $('engine').onchange()
+    assert.equal($('voice').options.length,13)
+    assert.ok(!$('cloudNotice').hidden&&$('polishField').hidden&&$('three').hidden&&$('seedField').hidden)
+    await $('listen').onclick()
+    assert.match(prompt,/费用/)
+    assert.equal(sent,undefined)
+    $('voice').value=''
+    $('voice').onchange()
+    assert.ok(!$('customField').hidden)
+    $('customVoice').value='test_uranus_bigtts'
+    $('style').value='轻声说'
+    w.confirm=()=>true
+    await $('listen').onclick()
+    assert.equal(sent.allow_cloud,true)
+    assert.equal(sent.voices.a,'test_uranus_bigtts')
+    assert.equal(sent.lines.length,1)
+    assert.equal(sent.lines[0].style,'轻声说')
+    assert.equal(sent.lines[0].seed,undefined)
+    assert.equal(sent.lines[0].polish,false)
+    cloud.configured=configured
+    w.fetch=originalFetch
+    w.confirm=originalConfirm
+    console.log('PASS: Doubao presets, consent, cancel and custom speaker (mock transport)')
     $('engine').value='qwen17'
     $('engine').onchange()
+    assert.ok($('cloudNotice').hidden&&$('customField').hidden&&!$('three').hidden)
     $('voice').value='vivian'
     $('polish').checked=false
     await $('three').onclick()

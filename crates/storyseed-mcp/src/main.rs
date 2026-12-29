@@ -1032,7 +1032,7 @@ struct StorySeedServer {
 impl StorySeedServer {
     #[tool(
         name = "review_drawing",
-        description = r#"Inspect or correct draw_curves and draw_figure strokes. Select stroke:1, command_range:[1,3], command_ranges:[[1,1],[3,4]] or object_id. For disjoint selections use center or target only. Reports location, contour and coverage. Use auto_place:true to find a clear spot, center:[50,50] to move, target:[10,20,80,90] to fit, or front:true to uncover. Coordinates are page percentages. Preview by default. Repeat with apply:true and revision from preview to commit one undoable edit."#
+        description = r#"Inspect or correct draw_curves and draw_figure strokes. Select stroke:1, command_range:[1,3], command_ranges:[[1,1],[3,4]] or object_id. Reports location, coverage and up to 16 most frequent base_colors with counts. Use recolor:{from:"E45831",to:"3865D2"} alone to replace an exact base color. Use auto_place:true to find a clear spot, center:[50,50] to move, target:[10,20,80,90] to fit, or front:true to uncover. Disjoint selections support recolor, center or target. Coordinates are page percentages. Preview by default. Repeat with apply:true and revision from preview to commit one undoable edit."#
     )]
     fn review_drawing(&self, Parameters(args): Parameters<ReviewArgs>) -> ToolResult {
         let mut state = self.state.lock().unwrap();
@@ -1471,7 +1471,7 @@ impl StorySeedServer {
         }
     }
 
-    #[tool(name = "synthesize_dialogue", description = "Generate 1–4 Mandarin lines from local voices. Check get_media.speech and cast first. Saves or reuses WAV assets without replacing the edit. Copy dialogue, fps and frames to set_timeline, merge cues into actions, then assemble_dialogue. For audition only set alternatives=true with identical text and actor but different seeds or directions. Returns takes instead of timing instructions.")]
+    #[tool(name = "synthesize_dialogue", description = "Generate 1–4 Mandarin lines. Check get_media.speech and cast first. Local by default. Only with explicit user consent use doubao and allow_cloud=true to send uncached lines and style to Volcengine (may incur charges). Saves or reuses WAV assets without replacing the edit. Copy dialogue, fps and frames to set_timeline, merge cues into actions, then assemble_dialogue. For audition set alternatives=true with identical text and actor. Returns takes instead of timing instructions.")]
     async fn synthesize_dialogue(&self, Parameters(args): Parameters<speech::Dialogue>) -> ToolResult {
         match speech::synthesize(&self.state, args, None).await {
             Ok(value) => ok_json(value),
@@ -1756,7 +1756,8 @@ impl ServerHandler for StorySeedServer {
     fn get_info(&self) -> ServerInfo {
         let mut info = ServerInfo::default();
         info.capabilities = ServerCapabilities::builder().enable_tools().build();
-        info.server_info = Implementation::new("storyseed", env!("CARGO_PKG_VERSION"));
+        let version = option_env!("STORYSEED_RELEASE_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
+        info.server_info = Implementation::new("storyseed", version);
         info.instructions = Some(
             "StorySeed: local drawing, animation and editing tools. Use get_media to inspect a shared edit before changing it.\n\n\
              **Start here**: call `help` for a full quick-start guide with all tools and drawing command examples.\n\n\

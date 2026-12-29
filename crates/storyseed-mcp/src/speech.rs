@@ -1,5 +1,6 @@
-//! Local speech is opt-in. Only trusted launcher environment settings select
-//! the interpreter and weights. Model requests never carry executable paths.
+//! Only the launcher selects local executables and cloud credentials.
+//! Network synthesis requires explicit consent on each cache miss.
+mod doubao;
 use crate::{media, ServerState};
 use anyhow::{ensure, Context, Result};
 use rmcp::schemars::{self, JsonSchema};
@@ -17,6 +18,7 @@ pub(super) enum Engine {
     Kokoro,
     Qwen,
     Qwen17,
+    Doubao,
 }
 
 const SPEAKERS: [&str; 9] = [
@@ -48,15 +50,15 @@ struct Line {
     text: String,
     /// Optional gesture: wave, jump, blink or surprise.
     gesture: Option<String>,
-    /// Acting direction for qwen17 only, up to 100 printable characters.
+    /// Acting direction for qwen17 or doubao, up to 100 printable characters.
     style: Option<String>,
     /// Qwen sampling seed, default 42. Change to try another take.
     seed: Option<u32>,
     /// Qwen sampling temperature 0.5–1.0, default 0.9.
     temperature: Option<f64>,
-    /// Kokoro speaking rate 0.8–1.2, default 1.0.
+    /// Kokoro or Doubao speaking rate 0.8–1.2, default 1.0.
     speed: Option<f64>,
-    /// Shorten excess edge silence and balance speech levels. Default false.
+    /// Local models only. Shorten excess edge silence and balance speech levels.
     polish: Option<bool>,
 }
 
@@ -64,6 +66,10 @@ struct Line {
 #[serde(deny_unknown_fields)]
 pub(super) struct Dialogue {
     engine: Engine,
+    /// Only with user consent. Allow sending uncached lines and style to
+    /// Doubao for potentially billable synthesis. Default false (cache only).
+    #[serde(default)]
+    allow_cloud: bool,
     /// Optional per-line cast overrides. Other actors use project defaults for this engine.
     #[serde(default)]
     voices: BTreeMap<String, String>,
@@ -88,6 +94,7 @@ pub(super) struct SetVoices {
     engine: Engine,
     /// Replace this engine's saved character IDs and voices. Empty clears them.
     /// Kokoro Mandarin "3"–"102", qwen or qwen17 e.g. "vivian" or "serena".
+    /// For doubao use a seed-tts-2.0 speaker ID from get_media.speech or the console.
     voices: Voices,
 }
 
@@ -127,6 +134,7 @@ impl Engine {
                                 .parse::<u8>()
                                 .is_ok_and(|n| (3..=102).contains(&n) && n.to_string() == *voice),
                     Engine::Qwen | Engine::Qwen17 => SPEAKERS.contains(&voice.as_str()),
+                    Engine::Doubao => doubao::valid_voice(voice),
                 },
                 "unknown voice for {actor}, see get_media.speech"
             );
@@ -182,21 +190,26 @@ impl Dialogue {
                     .context("missing character voice")?;
                 let style = l.style.as_deref().map(str::trim).filter(|s| !s.is_empty());
                 ensure!(
-                    style.is_none_or(|s| self.engine == Engine::Qwen17
+                    style.is_none_or(|s| matches!(self.engine, Engine::Qwen17 | Engine::Doubao)
                         && s.chars().count() <= 100
                         && !s.chars().any(char::is_control)),
-                    "style requires qwen17 and up to 100 printable characters"
+                    "style requires qwen17 or doubao and up to 100 printable characters"
                 );
                 ensure!(
                     l.speed
-                        .is_none_or(|v| self.engine == Engine::Kokoro && (0.8..=1.2).contains(&v)),
-                    "speed is Kokoro-only, use 0.8–1.2"
+                        .is_none_or(|v| matches!(self.engine, Engine::Kokoro | Engine::Doubao)
+                            && (0.8..=1.2).contains(&v)),
+                    "speed requires Kokoro or Doubao, use 0.8–1.2"
                 );
                 ensure!(
-                    (self.engine != Engine::Kokoro
+                    (matches!(self.engine, Engine::Qwen | Engine::Qwen17)
                         || (l.seed.is_none() && l.temperature.is_none()))
                         && l.temperature.is_none_or(|v| (0.5..=1.).contains(&v)),
                     "seed and temperature are Qwen-only, use temperature 0.5–1.0"
+                );
+                ensure!(
+                    self.engine != Engine::Doubao || !l.polish.unwrap_or(false),
+                    "polish is for local voices only"
                 );
                 Ok(Utterance {
                     engine: self.engine,
@@ -205,7 +218,16 @@ impl Dialogue {
                     style: style.map(str::to_owned),
                     seed: l.seed.filter(|s| *s != 42),
                     temperature: l.temperature.filter(|t| *t != 0.9),
-                    speed: l.speed.filter(|s| *s != 1.),
+                    speed: l
+                        .speed
+                        .map(|v| {
+                            if self.engine == Engine::Doubao {
+                                (v * 100.).round() / 100.
+                            } else {
+                                v
+                            }
+                        })
+                        .filter(|s| *s != 1.),
                     polish: l.polish.unwrap_or(false),
                 })
             })
@@ -324,7 +346,8 @@ pub(super) fn status() -> Value {
     };
     json!({"kokoro":{"configured":kokoro,"voices":"3–57 female, 58–102 male"},
       "qwen":{"configured":qwen("qwen"),"voices":SPEAKERS},
-      "qwen17":{"configured":qwen("qwen17"),"voices":SPEAKERS}})
+      "qwen17":{"configured":qwen("qwen17"),"voices":SPEAKERS},
+      "doubao":doubao::status()})
 }
 
 struct Scratch(PathBuf);
@@ -369,7 +392,7 @@ pub(super) fn duration(bytes: &[u8]) -> Result<f64> {
     Ok(seconds)
 }
 
-async fn run(engine: Engine, lines: &[Utterance]) -> Result<(Vec<Vec<u8>>, Value)> {
+async fn run_local(engine: Engine, lines: &[Utterance]) -> Result<(Vec<Vec<u8>>, Value)> {
     let python = interpreter().context("use storyseed voices install kokoro, qwen or qwen17")?;
     let home = home()
         .filter(|p| p.is_dir())
@@ -382,6 +405,7 @@ async fn run(engine: Engine, lines: &[Utterance]) -> Result<(Vec<Vec<u8>>, Value
     cmd.creation_flags(0x08000000);
     let mut child = cmd
         .args(["-I", "-X", "utf8", "-c", include_str!("speech.py")])
+        .env_remove(doubao::KEY)
         .env("STORYSEED_VOICE_HOME", &home)
         .env("HF_HOME", home.join("hf_cache"))
         .current_dir(&dir.0)
@@ -481,7 +505,7 @@ pub(super) async fn synthesize(
     mut request: Dialogue,
     studio: Option<&str>,
 ) -> Result<Value> {
-    let _slot = SLOT.try_acquire().context("local speech is busy")?;
+    let _slot = SLOT.try_acquire().context("speech is busy")?;
     let (session, keys, unique, order, mut clips) = {
         let state = lock.lock().unwrap();
         let project = state.project()?;
@@ -522,8 +546,11 @@ pub(super) async fn synthesize(
         .unzip();
     let (waves, report) = if missing.is_empty() {
         (vec![], Value::Null)
+    } else if request.engine == Engine::Doubao {
+        ensure!(request.allow_cloud, "Doubao requires user consent and allow_cloud=true to send {} uncached line(s) for potentially paid synthesis", missing.len());
+        doubao::run(&missing).await?
     } else {
-        run(request.engine, &missing).await?
+        run_local(request.engine, &missing).await?
     };
     let mut seconds: Vec<_> = clips
         .iter()

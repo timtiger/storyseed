@@ -5,6 +5,7 @@
   "description": "Free and open-source StorySeed native drawing server for MCP clients",
   "license": "MIT",
   "repository": "https://github.com/timtiger/storyseed.git",
+  "bugs": { "url": "https://github.com/timtiger/storyseed/issues" },
   "bin": { "storyseed": "cli.cjs" },
   "dependencies": { "@seankit/ffmpeg": "9.0.2" },
   "files": ["cli.cjs", "bin/", "VIDEO-LICENSES.txt"],

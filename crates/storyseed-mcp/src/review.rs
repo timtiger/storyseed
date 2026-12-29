@@ -11,16 +11,27 @@ mod tests;
 
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+struct Recolor {
+    /// Exact base color from before.base_colors, e.g. #E45831.
+    from: String,
+    /// Replacement base color, e.g. #3865D2. Keeps gradient endpoints and opacity.
+    to: String,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct ReviewArgs {
     pub composition_id: String,
     /// One command number, counted from 1. Defaults to the latest stroke.
     stroke: Option<usize>,
     /// Inclusive [first,last] returned by draw_curves or draw_figure. Use instead of stroke.
     command_range: Option<[usize; 2]>,
-    /// Disjoint inclusive command ranges, e.g. [[45,45],[180,232]]. Use center or target to edit together.
+    /// Disjoint inclusive command ranges, e.g. [[45,45],[180,232]]. Supports center, target or recolor.
     command_ranges: Option<Vec<[usize; 2]>>,
     /// Select all draw_curves commands tagged with this object_id on this canvas.
     object_id: Option<String>,
+    /// Replace one base color in the selection. Use separately from layout edits.
+    recolor: Option<Recolor>,
     /// Move the selection center to [x,y] percent of the page.
     center: Option<[f32; 2]>,
     /// Fit and center in [left,top,right,bottom] percent. Use instead of center.
@@ -126,7 +137,16 @@ impl ReviewArgs {
             front: self.front,
             auto_place: self.auto_place,
         };
-        let review = c.review_ranges(ranges, edit, self.apply)?;
+        let (review, changed_commands) = if let Some(colors) = &self.recolor {
+            ensure!(
+                self.center.is_none() && self.target.is_none() && !self.front && !self.auto_place,
+                "use recolor separately from layout edits"
+            );
+            let (report, count) = c.recolor_ranges(ranges, &colors.from, &colors.to, self.apply)?;
+            (report, Some(count))
+        } else {
+            (c.review_ranges(ranges, edit, self.apply)?, None)
+        };
         let applied = self.apply && review.after.is_some();
         let proposed = encode(&review.range);
         let current = if applied { &proposed } else { &original };
@@ -135,6 +155,9 @@ impl ReviewArgs {
             "command_ranges":current,
             "units":"percent","before":describe(&review.before,size)
         });
+        if let Some(count) = changed_commands {
+            report["changed_commands"] = json!(count);
+        }
         if current.len() == 1 {
             report["command_range"] = json!(current[0]);
         }

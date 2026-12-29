@@ -1,11 +1,15 @@
 //! Inspect and revise freehand commands without flattening the scene.
-use super::{scale_draw_command, Canvas, DrawCommand};
-use anyhow::{ensure, Result};
+use super::{parse_hex_rgb, scale_draw_command, Canvas, DrawCommand, SceneState};
+use anyhow::{ensure, Context, Result};
 use serde::Serialize;
+use std::collections::BTreeMap;
 use std::ops::Range;
 
 #[derive(Debug, Serialize)]
 pub struct Measurement {
+    /// Base paint by command, independent of opacity, lighting and occlusion.
+    pub base_colors: BTreeMap<String, usize>,
+    pub base_color_count: usize,
     /// Pixel edges, right and bottom exclusive.
     pub bounds_px: Option<[u32; 4]>,
     pub visible_bounds_px: Option<[u32; 4]>,
@@ -35,17 +39,32 @@ pub struct Review<R = Range<usize>> {
     pub range: R,
 }
 
-fn supported(c: &DrawCommand) -> bool {
-    matches!(
-        c,
-        DrawCommand::CurveStroke { .. }
-            | DrawCommand::Fur { .. }
-            | DrawCommand::Graphite { .. }
-            | DrawCommand::Watercolor { .. }
-            | DrawCommand::FillPath { .. }
-            | DrawCommand::SmoothFill { .. }
-            | DrawCommand::LitFill { .. }
-    )
+type SelectionReview = Review<Vec<Range<usize>>>;
+
+fn base_color(c: &DrawCommand) -> Option<&str> {
+    match c {
+        DrawCommand::CurveStroke { brush, .. } => Some(&brush.color),
+        DrawCommand::Fur { color, .. }
+        | DrawCommand::Graphite { color, .. }
+        | DrawCommand::Watercolor { color, .. }
+        | DrawCommand::FillPath { color, .. }
+        | DrawCommand::SmoothFill { color, .. }
+        | DrawCommand::LitFill { color, .. } => Some(color),
+        _ => None,
+    }
+}
+
+fn hex([r, g, b]: [u8; 3]) -> String {
+    format!("#{r:02X}{g:02X}{b:02X}")
+}
+
+fn edit_rgb(value: &str) -> Result<[u8; 3]> {
+    let digits = value.strip_prefix('#').unwrap_or(value);
+    ensure!(
+        matches!(digits.len(), 3 | 6) && digits.bytes().all(|b| b.is_ascii_hexdigit()),
+        "use a hex color such as #3865D2"
+    );
+    parse_hex_rgb(digits)
 }
 
 fn extend(rect: &mut Option<[u32; 4]>, x: u32, y: u32) {
@@ -156,8 +175,22 @@ impl Canvas {
             "choose existing strokes"
         );
         let range = ranges[0].clone();
-        ensure!(commands[range.start..].iter().all(supported),
+        ensure!(commands[range.start..].iter().all(|c| base_color(c).is_some()),
             "select draw_curves or draw_figure strokes after the last layer change, effect or other unsupported command");
+        let mut counts = BTreeMap::new();
+        for i in ranges.iter().cloned().flatten() {
+            let rgb = parse_hex_rgb(base_color(&commands[i]).context("unsupported stroke")?)?;
+            *counts.entry(rgb).or_insert(0usize) += 1;
+        }
+        // Bound the response for drawings with many distinct shades.
+        let base_color_count = counts.len();
+        let mut colors: Vec<_> = counts.into_iter().collect();
+        colors.sort_by_key(|&(_, n)| std::cmp::Reverse(n));
+        let base_colors = colors
+            .into_iter()
+            .take(16)
+            .map(|(rgb, n)| (hex(rgb), n))
+            .collect();
         let layer_index = self
             .layers
             .iter()
@@ -283,6 +316,8 @@ impl Canvas {
         };
         Ok((
             Measurement {
+                base_colors,
+                base_color_count,
                 bounds_px: bounds,
                 visible_bounds_px: visible,
                 painted_pixels,
@@ -309,6 +344,53 @@ impl Canvas {
             after: result.after,
             range: result.range[0].clone(),
         })
+    }
+
+    /// Replace exact base colors in the selected commands, preserving gradient
+    /// endpoints, light, texture, opacity, object IDs and command order.
+    pub fn recolor_ranges(
+        &mut self,
+        ranges: Vec<Range<usize>>,
+        from: &str,
+        to: &str,
+        apply: bool,
+    ) -> Result<(SelectionReview, usize)> {
+        let (from, to) = (edit_rgb(from)?, edit_rgb(to)?);
+        let (before, _) = self.measure_paint(&ranges, false)?;
+        let mut scene = self.scene.clone();
+        let replacement = hex(to);
+        let mut matched = 0;
+        for i in ranges.iter().cloned().flatten() {
+            let color = match &mut scene.commands[i] {
+                DrawCommand::CurveStroke { brush, .. } => &mut brush.color,
+                DrawCommand::Fur { color, .. }
+                | DrawCommand::Graphite { color, .. }
+                | DrawCommand::Watercolor { color, .. }
+                | DrawCommand::FillPath { color, .. }
+                | DrawCommand::SmoothFill { color, .. }
+                | DrawCommand::LitFill { color, .. } => color,
+                _ => anyhow::bail!("unsupported stroke"),
+            };
+            if parse_hex_rgb(color)? == from {
+                matched += 1;
+                color.clone_from(&replacement);
+            }
+        }
+        ensure!(matched > 0, "no matching base color in selection");
+        if from == to {
+            return Ok((
+                Review {
+                    before,
+                    after: None,
+                    range: ranges,
+                },
+                0,
+            ));
+        }
+        Ok((
+            self.finish_review(scene, ranges, before, false, apply)?,
+            matched,
+        ))
     }
 
     pub fn review_ranges(
@@ -426,11 +508,22 @@ impl Canvas {
         } else {
             ranges
         };
+        self.finish_review(scene, result, before, edit.auto_place, apply)
+    }
+
+    fn finish_review(
+        &mut self,
+        scene: SceneState,
+        result: Vec<Range<usize>>,
+        before: Measurement,
+        auto_place: bool,
+        apply: bool,
+    ) -> Result<SelectionReview> {
         let mut staged = Canvas::new(self.width, self.height, self.dpi, None)?;
         staged.id = self.id.clone();
         staged.restore_scene(scene)?;
         let (after, _) = staged.measure_paint(&result, false)?;
-        if edit.auto_place {
+        if auto_place {
             ensure!(
                 !after.touches_edge && after.covered_percent == 0.,
                 "automatic placement could not clear the edges, try a smaller target"

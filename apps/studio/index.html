@@ -73,9 +73,11 @@ textarea{font:inherit;color:inherit;background:#2b2c31;border:1px solid #424349;
 <select id="lineChoice" aria-label="选择对白"></select>
 <div class="castFields">
 <label>说话角色<select id="speaker"></select></label>
-<label>本地模型<select id="engine"><option value="kokoro">Kokoro</option><option value="qwen">千问 0.6B</option><option value="qwen17">千问 1.7B</option></select></label>
+<label>配音模型<select id="engine"><option value="kokoro">Kokoro</option><option value="qwen">千问 0.6B</option><option value="qwen17">千问 1.7B</option><option value="doubao">豆包 2.0 · 云端计费</option></select></label>
 <label>音色<select id="voice"></select></label>
 </div>
+<label id="customField" hidden>火山引擎音色 ID<input id="customVoice" maxlength="80" placeholder="填写语音合成 2.0 音色 ID"></label>
+<p id="cloudNotice" class="hint" hidden>新试听会将台词、音色、语速和表演提示发送至火山引擎，可能按字符计费。已有录音可离线复用。</p>
 <label>台词<textarea rows="2" id="dubText" maxlength="56"></textarea></label>
 <label id="direction" hidden>表演提示<input id="style" maxlength="100" placeholder="轻声问朋友，带一点好奇，句尾微微上扬"></label>
 <details id="tuning"><summary>调整语气和停顿</summary>
@@ -83,7 +85,7 @@ textarea{font:inherit;color:inherit;background:#2b2c31;border:1px solid #424349;
 <label id="rateField">语速倍数<input id="rate" type="number" min="0.8" max="1.2" step="any"></label>
 <label id="tempField">采样温度<input id="temperature" type="number" min="0.5" max="1" step="any"></label>
 <label id="seedField">随机种子<input id="seed" type="number" min="0" max="4294967295" step="1"></label>
-<label class="check"><input id="polish" type="checkbox">缩短首尾空白，平衡音量</label>
+<label id="polishField" class="check"><input id="polish" type="checkbox">缩短首尾空白，平衡音量</label>
 </div>
 <small id="tuningTip"></small></details>
 <div class="row takes"><label>原录音<audio controls id="originalAudio"></audio></label><label>新试听<audio controls id="takeAudio"></audio></label></div>
@@ -117,6 +119,8 @@ textarea{font:inherit;color:inherit;background:#2b2c31;border:1px solid #424349;
 <p id="qwenStatus"></p><code>storyseed voices install qwen</code>
 <p id="qwen17Status"></p><code>storyseed voices install qwen17</code>
 <p class="hint">安装完成后状态会自动刷新。可用 storyseed voices status 检查目录。</p></details>
+<details><summary id="doubaoStatus">豆包 2.0 · 云端计费</summary>
+<p class="hint">开通火山引擎豆包语音合成 2.0，在启动 StorySeed 的环境中设置 <code>STORYSEED_DOUBAO_API_KEY</code> 并重启。音色权限与费用以火山引擎控制台为准。请勿在台词或音色栏填写密钥。</p></details>
 <label>原声 <output id="gainLabel"></output><input type="range" id="gain" min="0" max="2" step=".01"></label>
 <div class="row"><strong>附加音轨</strong><button class="push" id="addTrack">＋ 添加音轨</button></div>
 <div class="tracklist" id="tracks"></div>
@@ -208,9 +212,10 @@ function show(id,at){
   $('image').src='preview?id='+encodeURIComponent(page.id)+(page.frames&&at!==null?'&frame='+$('frame').value:'')+'&v='+Date.now()
  }else if(file)$(file.kind==='image'?'image':'player').src='media?source='+encodeURIComponent(id)
 }
+const modelNames={qwen:'千问 0.6B',qwen17:'千问 1.7B',kokoro:'Kokoro',doubao:'豆包 2.0'}
 function sourceName(file){
  const v=file.speech
- return v ? ({qwen:'千问 0.6B',qwen17:'千问 1.7B',kokoro:'Kokoro'}[v.engine]+' · '+v.voice+' · '+v.text+' · '+file.source) : file.name
+ return v ? (modelNames[v.engine]+' · '+v.voice+' · '+v.text+' · '+file.source) : file.name
 }
 function populate(){
  const current=$('source').value
@@ -223,6 +228,7 @@ let shot, selectedLine=0, take, dubDirty=false, dubRevision
 const say=text=>$('dubInfo').textContent=text
 const recording=id=>data.sources.find(f=>f.source===id)?.speech
 function modelStatus(){
+ $('doubaoStatus').textContent='豆包 2.0 · 云端计费 · '+(data.speech?.doubao?.configured?'已设置密钥':'待配置')
  for(const [key,title] of [['kokoro','Kokoro · 147 MB'],['qwen','千问 0.6B · 2.49 GB'],['qwen17','千问 1.7B · 4.52 GB']]){
   $(key+'Status').textContent=title+' · '+(data.speech?.[key]?.configured?'已配置':'待安装')
  }
@@ -230,22 +236,29 @@ function modelStatus(){
 const nativeVoice={vivian:'普通话 · 明亮女声',serena:'普通话 · 温柔女声',uncle_fu:'普通话 · 低沉男声',dylan:'北京话 · 男声',eric:'四川话 · 男声',ryan:'英语 · 男声',aiden:'英语 · 男声',ono_anna:'日语 · 女声',sohee:'韩语 · 女声'}
 function voices(preferred){
  const engine=$('engine').value
- const entries=engine==='kokoro'?Array.from({length:100},(_,i)=>[String(i+3),(i<55?'女声 ':'男声 ')+(i+3)]):
+ const cloud=engine==='doubao'
+ const entries=cloud?[...data.speech.doubao.voices,['','其他音色 ID…']]:
+  engine==='kokoro'?Array.from({length:100},(_,i)=>[String(i+3),(i<55?'女声 ':'男声 ')+(i+3)]):
   data.speech[engine].voices.map(v=>[v,nativeVoice[v]+' · '+v])
  options('voice',entries)
  $('voice').value=preferred||data.cast?.[engine]?.[$('speaker').value]||entries[0][0]
+ $('customField').hidden=!cloud||!!$('voice').value
+ $('customVoice').value=$('customField').hidden?'':preferred||data.cast?.[engine]?.[$('speaker').value]||''
 }
 function tuning(rec){
- const engine=$('engine').value,k=engine==='kokoro'
- $('direction').hidden=engine!=='qwen17'
- $('rateField').hidden=!k
- $('tempField').hidden=$('seedField').hidden=$('another').hidden=$('three').hidden=k
+ const engine=$('engine').value,k=engine==='kokoro',cloud=engine==='doubao'
+ $('cloudNotice').hidden=!cloud
+ $('listen').textContent=cloud?'豆包试听':'生成试听'
+ $('direction').hidden=!cloud&&engine!=='qwen17'
+ $('rateField').hidden=!k&&!cloud
+ $('polishField').hidden=cloud
+ $('tempField').hidden=$('seedField').hidden=$('another').hidden=$('three').hidden=k||cloud
  $('rate').value=rec?.speed??1
  $('seed').value=rec?.seed??42
  $('temperature').value=rec?.temperature??0.9
  $('style').value=rec?.style||''
- $('polish').checked=rec?.polish??!rec
- $('tuningTip').textContent=k?'语速范围 0.8 到 1.2，1 为原速。':'温度范围 0.5 到 1。换一遍读法会改变种子并生成新录音，保留已有素材。'
+ $('polish').checked=!cloud&&(rec?.polish??!rec)
+ $('tuningTip').textContent=k||cloud?'语速范围 0.8 到 1.2，1 为原速。':'温度范围 0.5 到 1。换一遍读法会改变种子并生成新录音，保留已有素材。'
 }
 const gaps=new Map()
 function resetTake(){
@@ -258,8 +271,8 @@ function choices(source){
  const text=$('dubText').value.trim()
  const matches=data.sources.filter(f=>f.speech?.text===text)
  const labels=matches.map(({source,speech:v})=>{
-  const model={kokoro:'Kokoro',qwen:'千问 0.6B',qwen17:'千问 1.7B'}[v.engine]
-  const params=v.engine==='kokoro'?'语速 '+(v.speed??1):'种子 '+(v.seed??42)+' · 温度 '+(v.temperature??0.9)
+  const model=modelNames[v.engine]
+  const params=['kokoro','doubao'].includes(v.engine)?'语速 '+(v.speed??1):'种子 '+(v.seed??42)+' · 温度 '+(v.temperature??0.9)
   const original=source===shot.dialogue[selectedLine].source?'当前原声 · ':''
   return [source,(gaps.has(source)?'复听开头 · ':'')+original+model+' · '+v.voice+' · '+params+(v.polish?' · 平衡':'')+' · '+source+(v.style?' · '+v.style:'')]
  })
@@ -323,16 +336,21 @@ $('shot').onchange=()=>{if(discardLine())loadShot();else $('shot').value=shot.id
 $('lineChoice').onchange=()=>{if(discardLine())loadLine();else $('lineChoice').value=selectedLine}
 function changeLine(){
  resetTake();dubDirty=true;choices()
+ if($('engine').value==='doubao'){
+  say(data.speech.doubao.configured?'可先从已有录音中挑选，或确认后生成新试听。':'未设置豆包密钥。可复用已有录音，设置方法见「声音 → 豆包 2.0」。')
+  return
+ }
  say(data.speech[$('engine').value].configured?'点击生成试听，确认后再应用。':'模型尚未配置。可复用工程已有录音，生成新台词请展开「本地配音模型」。')
 }
 $('speaker').onchange=()=>{voices();changeLine()}
 $('engine').onchange=()=>{voices();tuning();changeLine()}
-$('voice').onchange=changeLine
+$('voice').onchange=()=>{$('customField').hidden=$('engine').value!=='doubao'||!!$('voice').value;changeLine()}
+$('customVoice').oninput=changeLine
 for(const id of ['dubText','style','seed','rate','temperature','polish'])$(id).oninput=changeLine
 const playback=['takeAudio','originalAudio','player']
 for(const id of playback)$(id).onplay=()=>playback.forEach(other=>{if(id!==other)$(other).pause()})
 $('another').onclick=()=>{
- if(busy||$('engine').value==='kokoro')return
+ if(busy||$('another').hidden)return
  $('seed').value=(Number($('seed').value)+1)>>>0
  changeLine()
  return $('listen').onclick()
@@ -343,22 +361,28 @@ async function audition(count){
  if(busy)return
  const character=$('speaker').value,text=$('dubText').value.trim(),engine=$('engine').value
  if(!text||/[\r\n]/.test(text)){say('请输入一行台词，最多 56 字');return}
- const line={character,text,polish:$('polish').checked}
- for(const id of engine==='kokoro'?['rate']:['temperature','seed']){
+ const cloud=engine==='doubao'
+ if(cloud&&count!==1)return
+ const voice=$('voice').value||(cloud?$('customVoice').value.trim():'')
+ if(!voice){say('请选择音色或填写音色 ID');return}
+ const line={character,text,polish:!cloud&&$('polish').checked}
+ for(const id of engine==='kokoro'||cloud?['rate']:['temperature','seed']){
   if(!$(id).value||!$(id).reportValidity()){ $('tuning').open=true;say('请检查语音参数范围');return }
   line[id==='rate'?'speed':id]=Number($(id).value)
  }
- if(engine==='qwen17')line.style=$('style').value.trim()
- resetTake();lock(true);$('player').pause();$('originalAudio').pause();say('正在本机生成试听，千问可能需要几分钟…')
+ if(engine==='qwen17'||cloud)line.style=$('style').value.trim()
+ const allow_cloud=cloud&&data.speech.doubao.configured
+ if(allow_cloud&&!confirm('若没有匹配的录音，将把这句台词及配音参数发送至火山引擎，可能产生费用。继续吗？'))return
+ resetTake();lock(true);$('player').pause();$('originalAudio').pause();say(cloud?'正在检查录音并准备豆包试听…':'正在本机生成试听，千问可能需要几分钟…')
  try{
   const lines=count===1?[line]:[0,1,2].map(i=>({...line,seed:(line.seed+i)>>>0}))
-  const result=await api('audition',{engine,voices:{[character]:$('voice').value},lines,alternatives:true})
+  const result=await api('audition',{engine,voices:{[character]:voice},lines,alternatives:true,allow_cloud})
   data=await api('state');populate()
   const cue=result.takes[0]
   for(const t of result.takes)if(t.opening_gap_ms)gaps.set(t.source,t.opening_gap_ms)
   choices(cue.source);listenTo(cue.source)
   say((result.created?'已生成':'已复用')+' · '+result.takes.map(t=>t.seconds.toFixed(2)+' 秒').join(' / ')+(dirty?' · 请先保存剪辑，再重新载入并改稿。':count===3?' · 在同一句的录音中切换版本。':' · 可播放试听'))
- }catch(e){say(data.speech[engine].configured?e.message:'生成失败，请检查台词和「本地配音模型」安装状态。')}
+ }catch(e){say(data.speech[engine].configured?e.message:cloud?'未能复用录音。请检查音色 ID 和「声音 → 豆包 2.0」配置。':'生成失败，请检查台词和「本地配音模型」安装状态。')}
  finally{lock(false)}
 }
 $('applyLine').onclick=async()=>{

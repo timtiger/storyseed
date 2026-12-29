@@ -2,7 +2,7 @@
 
 **Give your AI a canvas.** Draw, revise and animate with an MCP assistant. StorySeed renders locally and saves an editable project alongside your PNG or MP4.
 
-[Live demos](https://timtiger.github.io/storyseed/) · [简体中文](README.zh-CN.md) · [Gallery & recipes](docs/showcase/README.md)
+[Live demos](https://timtiger.github.io/storyseed/) · [简体中文](README.zh-CN.md) · [Gallery & recipes](docs/showcase/README.md) · [Feedback](#feedback)
 
 ## Quick start
 
@@ -41,6 +41,16 @@ Check that your assistant can see StorySeed’s `create_project` tool. Then try 
 Try a revision using the same starter with a new right caption. [See the exact fields and 24 starters](docs/starters.md). For a video, start with the [six-shot script](docs/examples/summit.json) and [animation and voice guide](docs/video.md).
 
 Rendering runs on your computer. Your AI client may use a cloud model. Silent MP4 export works without Python. New local speech requires separate models. [Build from source](#build) or [package a local build](#local-installable-mcp).
+
+## Feedback
+
+Trouble installing, finding the tools, or using the result? [Open a GitHub issue](https://github.com/timtiger/storyseed/issues/new/choose) or comment on the StorySeed post that brought you here. One sentence helps. For example, “I exported a comic for my slides and the second speech bubble was cut off.” Include your OS and MCP client if you know them.
+
+You can ask your assistant for a draft.
+
+> Summarize my StorySeed task, expected result and actual outcome in one sentence for my review. Do not send it. Omit artwork, chat history, personal details, paths, secrets, Studio URLs and full logs.
+
+Review before posting. Issues and public comments are visible to others.
 
 ## Gallery
 

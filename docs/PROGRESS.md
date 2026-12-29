@@ -1,5 +1,12 @@
 # StorySeed 项目进度与交接
 
+## 2026-12-29 绘画与配音更新
+
+- 支持按对象名称或多段笔画选择范围，预演移动、缩放和局部换色。参见[画稿检查与编辑](review-drawing.md)。
+- 新增[石墨绘画研究脚本](graphite-study.md)和[评估方法](assess-graphite.md)。可编辑画稿、数字回放和实体设备验证分别记录。
+- Studio 与 MCP 增加可选的豆包语音合成，云端合成需要授权。参见[视频制作](video.md)。
+- 发布流程校验安装包和 MCP 版本一致性。Windows 本地测试通过，跨平台构建和发布状态以对应提交的 Actions 记录为准。
+
 ## 2026-12-29 野花多段改稿验证
 
 本地 draw_curves 支持可选 object_id，review_drawing 支持按名称或 command_ranges 检查、平移、等比缩放。标签随工程及撤销历史保存。未改石墨研究脚本。详见 [野花示例](review-drawing.md#野花示例)。

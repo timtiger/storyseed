@@ -1,5 +1,7 @@
 # StorySeed
 
+[Feedback / 使用反馈](https://github.com/timtiger/storyseed/issues/new/choose) · Even if setup failed, tell us what you tried and what happened. Issues are public. Omit secrets, local paths, Studio URLs, artwork and full logs.
+
 Run the free, open-source StorySeed drawing engine as a local MCP server over standard input and output.
 Requires Node.js 18+ and Windows x64, Linux x64 (glibc 2.39+) or macOS 11+ on Apple Silicon.
 All three native engines are bundled. Drawing, video editing and playback of existing dialogue work without Python.

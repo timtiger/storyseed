@@ -2,6 +2,7 @@ mod fur;
 mod graphite;
 mod lighting;
 mod paper;
+mod path_spans;
 mod preview;
 pub mod review;
 mod watercolor;
@@ -5770,25 +5771,13 @@ impl Canvas {
             let cw = self.width;
             let ch = self.height;
 
-            let min_x = pts_2d.iter().map(|p| p.0).fold(f32::MAX, f32::min) as i32;
-            let max_x = pts_2d.iter().map(|p| p.0).fold(f32::MIN, f32::max).ceil() as i32;
-            let min_y = pts_2d.iter().map(|p| p.1).fold(f32::MAX, f32::min) as i32;
-            let max_y = pts_2d.iter().map(|p| p.1).fold(f32::MIN, f32::max).ceil() as i32;
-
             let layer = self.active_layer_mut()?;
-            for py in min_y.max(0)..=max_y.min(ch as i32 - 1) {
-                for px in min_x.max(0)..=max_x.min(cw as i32 - 1) {
-                    if point_in_polygon(px as f32 + 0.5, py as f32 + 0.5, &pts_2d) {
-                        let idx = (py as u32 * cw + px as u32) as usize * 4;
-                        alpha_blend_pixel(
-                            &mut layer.pixels,
-                            idx,
-                            [fr, fg, fb, fa],
-                            BlendMode::Normal,
-                        );
-                    }
+            path_spans::for_each_span(&pts_2d, cw, ch, |py, span| {
+                for px in span {
+                    let idx = (py as usize * cw as usize + px as usize) * 4;
+                    alpha_blend_pixel(&mut layer.pixels, idx, [fr, fg, fb, fa], BlendMode::Normal);
                 }
-            }
+            });
         }
 
         if let Some(stroke_color) = stroke {

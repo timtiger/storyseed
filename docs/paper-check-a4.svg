@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+  <title>StorySeed A4 camera test chart</title>
+  <desc>Print at 100 percent. Verify the 100 mm bar. Five groups of six lines per gap. Camera target only.</desc>
+  <defs>
+    <g id="sample" fill="none" stroke="black" stroke-width=".3" stroke-linecap="butt">
+      <path d="M0 0v10 M1.3 0v10 M2.6 0v10 M3.9 0v10 M5.2 0v10 M6.5 0v10"/>
+      <path d="M12 0v10 M12.8 0v10 M13.6 0v10 M14.4 0v10 M15.2 0v10 M16 0v10"/>
+      <path d="M22 0v10 M22.6 0v10 M23.2 0v10 M23.8 0v10 M24.4 0v10 M25 0v10"/>
+    </g>
+  </defs>
+  <rect width="210" height="297" fill="white"/>
+  <g fill="none" stroke="black" stroke-width=".3">
+    <rect x="12" y="12" width="186" height="273"/>
+    <path d="M55 103h100 M55 100v6 M155 100v6 M105 101v4"/>
+  </g>
+  <use href="#sample" x="18" y="18"/>
+  <use href="#sample" x="167" y="18"/>
+  <use href="#sample" x="92.5" y="143.5"/>
+  <use href="#sample" x="18" y="269"/>
+  <use href="#sample" x="167" y="269"/>
+  <g font-family="Arial,sans-serif" text-anchor="middle" fill="#111" font-size="4">
+    <text x="105" y="25">STORYSEED  /  A4  /  TOP</text>
+    <text x="105" y="95">100 mm</text>
+    <text x="105" y="135">6 lines each  ·  stroke 0.3 mm</text>
+    <text x="105" y="164">Gaps from left to right  ·  1.0 / 0.5 / 0.3 mm</text>
+    <text x="105" y="220">Draw three pencil tones below</text>
+    <text x="105" y="277">BOTTOM  /  PRINT AT 100%</text>
+  </g>
+  <g fill="none" stroke="#777" stroke-width=".25">
+    <rect x="65" y="225" width="20" height="15"/>
+    <rect x="95" y="225" width="20" height="15"/>
+    <rect x="125" y="225" width="20" height="15"/>
+  </g>
+</svg>

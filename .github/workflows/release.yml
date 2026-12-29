@@ -120,7 +120,7 @@ jobs:
           import os, runpy
           from pathlib import Path
           launcher = Path(os.environ["RUNNER_TEMP"]) / "check/node_modules/.bin/storyseed"
-          runpy.run_path("scripts/package-release.py")["smoke_test"](launcher)
+          runpy.run_path("scripts/package-release.py")["smoke_test"](launcher, os.environ["VERSION"])
           PY
       - name: Publish and verify the exact tarball
         env:
