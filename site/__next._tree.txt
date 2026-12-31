@@ -1,0 +1,2 @@
+:HL["/storyseed/site/_next/static/css/b43c2d1556abd4e8.css","style"]
+0:{"buildId":"CoZNQIefuR3bH0qDDQYbs","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":true},"staleTime":300}

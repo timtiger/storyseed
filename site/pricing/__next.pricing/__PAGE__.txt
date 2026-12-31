@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[1017,["398","static/chunks/398-064c78eb73d651f1.js","907","static/chunks/app/pricing/page-8f5c7ef6ada470dc.js"],""]
+3:I[2617,[],"OutletBoundary"]
+4:"$Sreact.suspense"
+0:{"buildId":"CoZNQIefuR3bH0qDDQYbs","rsc":["$","$1","c",{"children":[["$","main",null,{"children":["$","section",null,{"className":"bg-white","children":["$","div",null,{"className":"mx-auto max-w-6xl px-6 py-16 lg:px-10","children":[["$","div",null,{"className":"max-w-3xl space-y-5","children":[["$","div",null,{"className":"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors border-transparent bg-zinc-100 text-zinc-900 w-fit","children":"StorySeed"}],["$","h1",null,{"className":"text-4xl font-semibold tracking-tight text-zinc-900 sm:text-5xl","children":"Free & open source"}],["$","p",null,{"className":"text-pretty text-lg leading-8 text-zinc-600","children":"Create as many canvases as your device supports, reuse assets and export up to 8K with optional supersampling."}],["$","$L2",null,{"className":"underline","href":"/docs/install","children":"Get started"}]]}],"$undefined"]}]}]}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"loading":null,"isPartial":false}
+5:null

@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[2617,[],"ViewportBoundary"]
+3:I[2617,[],"MetadataBoundary"]
+4:"$Sreact.suspense"
+5:I[5827,[],"IconMark"]
+0:{"buildId":"CoZNQIefuR3bH0qDDQYbs","rsc":["$","$1","h",{"children":[null,["$","$L2",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","div",null,{"hidden":true,"children":["$","$L3",null,{"children":["$","$4",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"StorySeed"}],["$","meta","1",{"name":"description","content":"MCP-native AI drawing engine for static visual generation, project-aware composition workflows, and installable local tooling."}],["$","link","2",{"rel":"icon","href":"/storyseed/site/chameleon.png"}],["$","link","3",{"rel":"apple-touch-icon","href":"/storyseed/site/chameleon.png"}],["$","$L5","4",{}]]}]}]}],null]}],"loading":null,"isPartial":false}
