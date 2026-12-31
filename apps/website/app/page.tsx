@@ -1,3 +1,4 @@
+import ImageAsset from "next/image";
 import Link from "next/link";
 import { ArrowRight, Brush, Download, Image, Layers3, Puzzle, ShieldCheck } from "lucide-react";
 
@@ -60,20 +61,30 @@ const highlights = [
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-zinc-50 text-zinc-950">
+    <main className="min-h-screen bg-zinc-50 text-zinc-900">
       <PageHero
+        artwork={
+          <ImageAsset
+            src="/images/examples/example-logo.png"
+            alt=""
+            width={1024}
+            height={1024}
+            loading="eager"
+            className="mx-auto w-4/5 max-w-72 mix-blend-multiply md:w-full md:max-w-none"
+          />
+        }
         eyebrow="Free & open source"
         title="The drawing engine built for AI"
         description="StorySeed lets your AI assistant create, edit, and export images — right from the chat. Install it once, and start drawing with natural language."
       >
-        <div className="flex flex-wrap gap-3">
-          <Link href="/docs/install" className={cn(buttonVariants({ size: "lg" }))}>
+        <div className="flex flex-wrap justify-center gap-2 pt-2 min-[360px]:gap-3 md:justify-start">
+          <Link href="/docs/install" className={cn(buttonVariants({ size: "lg" }), "rounded-full bg-action px-3 hover:bg-blue-700 min-[360px]:px-4 sm:px-6")}>
             Get started
             <Download className="size-4" />
           </Link>
           <Link
             href="/examples"
-            className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "rounded-full border-action bg-transparent px-3 text-action hover:bg-action hover:text-white min-[360px]:px-4 sm:px-6")}
           >
             See examples
             <ArrowRight className="size-4" />
@@ -81,7 +92,7 @@ export default function Home() {
         </div>
       </PageHero>
 
-      <section className="border-b border-zinc-200 bg-white">
+      <section className="bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-10">
           <div className="max-w-3xl space-y-6">
             <div className="space-y-4">
@@ -107,7 +118,7 @@ export default function Home() {
             </div>
           </div>
 
-          <Card className="w-full max-w-xl border-zinc-200 bg-zinc-950 text-zinc-50 shadow-lg">
+          <Card className="min-w-0 w-full max-w-xl rounded-3xl border-0 bg-black text-zinc-50 shadow-none">
             <CardHeader>
               <CardTitle className="text-zinc-50">Quick start</CardTitle>
               <CardDescription className="text-zinc-400">
@@ -147,7 +158,7 @@ python -m pip install ./path/to/storyseed.whl
           {featureCards.map((item) => {
             const Icon = item.icon;
             return (
-              <Card key={item.title} className="border-zinc-200">
+              <Card key={item.title} className="rounded-3xl border-0 shadow-none">
                 <CardHeader className="space-y-4">
                   <div className="flex size-12 items-center justify-center rounded-xl bg-zinc-100">
                     <Icon className="size-5 text-zinc-700" />
@@ -165,10 +176,10 @@ python -m pip install ./path/to/storyseed.whl
         </div>
       </section>
 
-      <section className="border-y border-zinc-200 bg-white">
+      <section className="bg-white">
         <div className="mx-auto grid max-w-6xl gap-6 px-6 py-20 lg:grid-cols-3 lg:px-10">
           {highlights.map((item) => (
-            <Card key={item.title} className="border-zinc-200 bg-zinc-50">
+            <Card key={item.title} className="border-0 shadow-none">
               <CardHeader>
                 <CardTitle>{item.title}</CardTitle>
               </CardHeader>
@@ -180,8 +191,8 @@ python -m pip install ./path/to/storyseed.whl
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-20 lg:px-10">
-        <Card className="border-zinc-900 bg-zinc-900 text-white">
+      <section className="mb-20 bg-black py-16">
+        <Card className="mx-auto max-w-6xl border-0 bg-black text-white shadow-none lg:px-4">
           <CardHeader>
             <Badge variant="outline" className="w-fit border-zinc-700 text-zinc-300">
               What&apos;s next

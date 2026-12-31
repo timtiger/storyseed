@@ -7,6 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "StorySeed",
+  icons: { icon: "/chameleon.png", apple: "/chameleon.png" },
   description:
     "MCP-native AI drawing engine for static visual generation, project-aware composition workflows, and installable local tooling.",
 };

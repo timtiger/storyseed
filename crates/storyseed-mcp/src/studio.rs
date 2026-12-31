@@ -243,6 +243,15 @@ pub(super) async fn start(state: Arc<Mutex<ServerState>>) -> Result<Value> {
             &format!("{key}/"),
             get(|| async { Html(include_str!("../../../apps/studio/index.html")) }),
         )
+        .route(
+            &format!("{key}/chameleon.png"),
+            get(|| async {
+                (
+                    [("content-type", "image/png")],
+                    Bytes::from_static(include_bytes!("../../../apps/studio/chameleon.png")),
+                )
+            }),
+        )
         .route(&format!("{key}/state"), get(info))
         .route(&format!("{key}/preview"), get(preview))
         .route(&format!("{key}/media"), get(play))
